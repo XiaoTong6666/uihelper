@@ -34,6 +34,7 @@ version = providers.gradleProperty("uihelper.version").orElse(gitCommitCount).ge
 android {
     namespace = "io.github.xiaotong6666.uihelper"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         minSdk = 29

@@ -1,19 +1,19 @@
-# Independent consumer smoke test
+# Standalone consumer
 
-This is a separate Android/Gradle project. It consumes uihelper through its public
-Maven coordinates with includeBuild substitution; it does not read Duck's
-version catalog or import Duck symbols.
+This Android application demonstrates the public uihelper API independently of
+any host application. It includes adaptive navigation, cards, dialogs, checklist
+rows, icon tiles, inline settings choices and bounded list items.
 
-From the uihelper root:
+The application supports source and binary dependencies. Source consumption
+uses Gradle composite substitution; binary consumption resolves the library
+and asset plugin through Maven coordinates without requiring their source
+checkouts.
 
-    ./gradlew -p smoke :consumer:assembleDebug
+| Gradle property | Purpose |
+| --- | --- |
+| `uihelper.smoke.binary` | Select binary dependency resolution instead of composite substitution. |
+| `uihelper.version` | Library publication version for binary consumption. |
+| `uihelper.glasmio.pluginVersion` | Asset plugin publication version. |
 
-The dependency coordinate automatically uses `git rev-list --count HEAD` from
-the parent uihelper checkout. For a binary AAR test, publish with a unique
-local version, remove the includeBuild line, add mavenLocal() to the smoke
-settings repositories, and pass the same `-Puihelper.version=...` to the
-consumer build. No editing of its build.gradle.kts is necessary. A fresh
-online resolution may be needed for a new Maven publication; an uncached BOM
-POM cannot be resolved with --offline on first use.
-
-The consumer compiles the three-mode API and native navigation, card, settings and dialog surfaces without importing Glasmio or Duck-specific types. API 29/30 fallback is covered by the library unit tests. Runtime rendering still requires a device test.
+The application uses its own resource directory and symbol retention declaration.
+Release assets are reduced by the plugin; Debug assets remain intact.

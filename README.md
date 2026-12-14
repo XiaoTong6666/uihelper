@@ -228,3 +228,64 @@ If a future change makes a business page import `material.primitive` or `miuix.p
 
 - lift the abstraction into `adaptive`, or
 - keep the logic inside an app-specific skin widget layer
+
+### Optional Glasmio symbol shrinking
+
+Glasmio 0.1.6 ships the full SFCompose symbol archive as Android assets, so R8
+cannot remove unused symbols. Applications can opt in to the uihelper Gradle
+plugin, which transforms the final merged **release** assets before AGP
+compresses and packages them. Debug builds retain the original archive.
+
+For a source checkout, register the plugin build in `settings.gradle.kts` (inside `pluginManagement`; the path is chosen by the consumer):
+
+```kotlin
+includeBuild("uihelper/gradle/sfcompose-plugin")
+```
+
+In the Android application's `plugins` block, after the Android application
+plugin or its convention plugin:
+
+```kotlin
+id("io.github.xiaotong6666.uihelper.glasmio-assets")
+```
+
+Alternatively, publish the plugin with `publishToMavenLocal` (or your Maven
+repository), add that repository to `pluginManagement.repositories` and declare
+the plugin ID with its published version. The library AAR can be resolved
+separately from the same or another repository. No uihelper checkout is required
+in the consuming build.
+
+The plugin scans Kotlin, Java and XML sources in the host's project modules
+and the application's configured Android variant source directories.
+uihelper automatically publishes source-derived symbol candidates as generated
+AAR assets; the shrinker intersects these with the actual SFCompose name catalog.
+A versioned manifest also retains literals used by the
+Glasmio 0.1.6 components and its public `SfSymbol` enum. Aliases, locale/RTL
+counterparts, system variants and shared fill images are preserved, and retained
+symbol payload bytes are verified against the original archive. Only the symbol
+catalog and shard layout are rebuilt; the runtime renderer and other assets are
+unchanged. Requires Python 3 (standard library only) and AGP 9.5.3.
+
+Optional Gradle properties:
+
+- `uihelper.glasmio.keep=house,star.fill`: retain dynamically constructed names or
+  names used by binary dependencies or generated sources. Unknown explicit names
+  fail the build instead of silently dropping them.
+- `uihelper.glasmio.sourceRoots`: optional path-separator-delimited additional
+  source roots. No particular checkout path is assumed or required.
+- `uihelper.glasmio.python=python3`: Python executable.
+- `uihelper.glasmio.shrink=false`: disable the transform.
+
+Libraries and application modules can also ship
+`src/main/assets/glasmio/sfcompose-keep/<unique-module-name>.txt` (one name or
+glob per line, with optional `#` comments). The declarations are discovered
+from the merged release assets, including published AAR dependencies. Both
+these files and `uihelper.glasmio.keep` accept case-sensitive glob patterns
+such as `speaker.wave.*.fill`; unmatched patterns fail the build.
+
+This is conservative source-literal selection, not a whole-program string
+analysis. Dynamic symbol names must be explicitly retained. The supported
+archive is fingerprinted; an upstream version change requires reviewing the
+manifest and archive format before enabling shrinking again.
+
+The [standalone consumer](smoke/README.md) illustrates the public library and plugin integration.

@@ -9,7 +9,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -17,10 +16,12 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.icons.SfIcon
 
 @Composable
-fun GlasmioActivityIndicator() {
+fun GlasmioActivityIndicator(modifier: Modifier = Modifier, size: Dp = 36.dp) {
     val transition = rememberInfiniteTransition(label = "Activity")
     val rotation = transition.animateFloat(
         initialValue = 0f, targetValue = 360f,
@@ -29,10 +30,10 @@ fun GlasmioActivityIndicator() {
     GlasmioContent {
         SfIcon(
             "progress.indicator", null,
-            modifier = Modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
+            modifier = modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
                 .graphicsLayer { rotationZ = rotation.value },
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            size = 36.dp,
+            tint = LocalGlassColors.current.secondaryContent,
+            size = size,
         )
     }
 }

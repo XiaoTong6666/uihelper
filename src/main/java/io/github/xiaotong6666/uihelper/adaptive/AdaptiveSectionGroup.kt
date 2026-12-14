@@ -12,6 +12,7 @@ package io.github.xiaotong6666.uihelper.adaptive
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -39,6 +40,8 @@ val LocalAdaptiveSectionGeometry = compositionLocalOf {
         bottomRadius = AdaptiveSectionGroupDefaults.OuterRadius,
     )
 }
+
+internal val LocalGlasmioSectionIndex = compositionLocalOf<Int?> { null }
 
 @DslMarker
 annotation class AdaptiveSectionGroupDsl
@@ -91,6 +94,15 @@ fun AdaptiveSectionGroup(
                             bottomRadius = if (index == entries.lastIndex) materialOuterRadius else materialInnerRadius,
                         ),
                     ) {
+                        entry.content()
+                    }
+                }
+            }
+        },
+        glasmio = {
+            GlasmioInsetSurface(modifier = modifier.fillMaxWidth()) {
+                entries.forEachIndexed { index, entry ->
+                    CompositionLocalProvider(LocalGlasmioSectionIndex provides index) {
                         entry.content()
                     }
                 }

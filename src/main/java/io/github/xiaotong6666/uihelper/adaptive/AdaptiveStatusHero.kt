@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioFeatureSurface
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixHeroIconMode
 import io.github.xiaotong6666.uihelper.miuix.primitive.StatusHeroCardMiuix
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
@@ -63,6 +64,8 @@ fun AdaptiveStatusHeroCard(
     actionContent: (@Composable ColumnScope.(contentColor: Color) -> Unit)? = null,
     miuixHeroIconMode: MiuixHeroIconMode = MiuixHeroIconMode.Preserve,
     miuixMetaContentEndPadding: Dp = 108.dp,
+    glasmioIcon: ImageVector = icon,
+    glasmioActionContent: (@Composable ColumnScope.(contentColor: Color) -> Unit)? = actionContent,
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> {
@@ -92,7 +95,28 @@ fun AdaptiveStatusHeroCard(
             )
         }
 
-        UiMode.Material, UiMode.Glasmio -> {
+        UiMode.Glasmio -> {
+            val contentColor = MaterialTheme.colorScheme.onSurface
+            GlasmioFeatureSurface(modifier = modifier.fillMaxWidth(), onClick = onClick) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        AdaptiveIcon(glasmioIcon, null, Modifier.size(30.dp), tint = accentColor)
+                        WrapSafeText(title, style = MaterialTheme.typography.headlineSmall, color = contentColor)
+                    }
+                    WrapSafeText(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    metaContent?.invoke(this, contentColor)
+                }
+                glasmioActionContent?.let { action ->
+                    AdaptiveHorizontalDivider()
+                    action(contentColor)
+                }
+            }
+        }
+
+        UiMode.Material -> {
             val containerColor = when (tone) {
                 StatusHeroTone.Danger -> MaterialTheme.colorScheme.errorContainer
                 StatusHeroTone.Warning -> MaterialTheme.colorScheme.tertiaryContainer

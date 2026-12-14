@@ -24,6 +24,8 @@ import androidx.compose.foundation.OverscrollFactory
 import androidx.compose.foundation.rememberPlatformOverscrollFactory
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.neoruaa.glasmio.core.glasmioColorScheme
 import io.github.neoruaa.glasmio.core.glasmioTypography
 import io.github.neoruaa.glasmio.core.GlasmioShapes
@@ -52,6 +54,7 @@ fun AdaptiveTheme(
     darkTheme: Boolean,
     materialColorScheme: ColorScheme? = null,
     themeController: ThemeController? = null,
+    glassTypography: Typography? = null,
     content: @Composable () -> Unit,
 ) {
     val colorSchemeMode = remember(darkTheme) {
@@ -72,7 +75,7 @@ fun AdaptiveTheme(
         darkTheme -> darkColorScheme()
         else -> lightColorScheme()
     }
-    val typography = if (glass) remember { glasmioTypography() } else MaterialTheme.typography
+    val typography = if (glass) glassTypography ?: remember { glasmioTypography() } else MaterialTheme.typography
     val shapes = if (glass) remember { GlasmioShapes().materialShapes() } else MaterialTheme.shapes
     CompositionLocalProvider(
         LocalUiMode provides mode,
@@ -82,7 +85,7 @@ fun AdaptiveTheme(
             MiuixTheme(controller = themeController ?: defaultMiuixController) {
                 CompositionLocalProvider(
                     LocalContentColor provides MiuixTheme.colorScheme.onBackground,
-                    content = content,
+                    content = { if (glass) GlasmioContent(content) else content() },
                 )
             }
         }

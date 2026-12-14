@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import io.github.neoruaa.glasmio.core.IosTypography
+import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,6 +98,40 @@ fun AdaptiveDetailValueRow(
                         ),
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     )
+                }
+            }
+        },
+        glasmio = {
+            GlasmioContent {
+                val colors = LocalGlassColors.current
+                Row(
+                    modifier = modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .padding(vertical = materialVerticalPadding),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    AdaptiveIcon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.padding(top = 2.dp).size(18.dp),
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Text(label, Modifier.fillMaxWidth(), color = colors.secondaryContent, style = IosTypography.subheadline)
+                        Text(value, Modifier.fillMaxWidth().then(valueModifier), color = colors.content, style = IosTypography.body)
+                        detail?.takeIf { it.isNotBlank() }?.let { raw ->
+                            Text(
+                                raw,
+                                modifier = Modifier.fillMaxWidth(),
+                                color = colors.secondaryContent,
+                                style = if (detailMonospace) IosTypography.footnote.copy(fontFamily = FontFamily.Monospace)
+                                else IosTypography.footnote,
+                            )
+                        }
+                    }
                 }
             }
         },

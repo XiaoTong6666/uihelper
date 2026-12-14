@@ -14,12 +14,28 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.sp
+import io.github.neoruaa.glasmio.core.GlasmioTheme
+import io.github.neoruaa.glasmio.ui.GlasmioButtonDefaults
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -54,9 +70,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioActivityIndicator
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioAdaptiveIcon
 import io.github.neoruaa.glasmio.glass.GlassEmphasis
+import io.github.neoruaa.glasmio.icons.SfIcon
+import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.ui.GlasmioButton
+import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
 import io.github.neoruaa.glasmio.ui.GlasmioCard
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
@@ -210,7 +231,8 @@ fun AdaptiveIcon(
     tint: Color = LocalContentColor.current,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> Icon(imageVector, contentDescription, modifier, tint)
+        UiMode.Glasmio -> GlasmioContent { GlasmioAdaptiveIcon(imageVector, contentDescription, modifier, tint) }
+        UiMode.Material -> Icon(imageVector, contentDescription, modifier, tint)
         UiMode.Miuix -> MiuixIcon(resolveMiuixIcon(imageVector), contentDescription, modifier, tint)
     }
 }
@@ -282,6 +304,7 @@ fun AdaptiveButton(
                 modifier = modifier,
                 enabled = enabled,
                 emphasis = if (prominent) GlassEmphasis.Prominent else GlassEmphasis.Regular,
+                size = GlasmioButtonSize.Large,
                 content = content,
             )
         }
@@ -309,6 +332,163 @@ fun AdaptiveButton(
     }
 }
 
+// Mirrors the Large button's text metrics for fit decisions only (GlassButtons.kt).
+// The native button still provides the actual typography and glass interaction.
+@Composable
+private fun glasmioActionLabelStyle(): TextStyle = MaterialTheme.typography.labelLarge.copy(
+    fontSize = 17.sp,
+    lineHeight = 18.sp,
+    letterSpacing = GlasmioTheme.letterSpacing(0.sp),
+    fontWeight = FontWeight(510),
+)
+
+private val GlassActionHorizontalChrome = 62.dp // 2 * 20 padding + 18 icon + 4 native gap
+private val CardActionContentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+private val CardActionIconSize = 18.dp
+private val CardActionIconSpacing = 8.dp
+
+@Composable
+private fun cardActionLabelStyle(): TextStyle = when (LocalUiMode.current) {
+    UiMode.Miuix -> MiuixTheme.textStyles.button
+    UiMode.Material, UiMode.Glasmio -> MaterialTheme.typography.labelLarge
+}
+
+internal fun fitsCardActionRow(
+    width: Dp,
+    requiredWidths: List<Dp>,
+    weights: List<Float>,
+    spacing: Dp,
+): Boolean {
+    val available = width - spacing * (requiredWidths.size - 1)
+    val totalWeight = weights.sum()
+    return requiredWidths.indices.all { index ->
+        requiredWidths[index] <= available * (weights[index] / totalWeight)
+    }
+}
+
+/**
+ * Keep a weighted action row when all localized labels fit. On narrow windows or large
+ * fonts, give every action its own full-width line rather than truncating its meaning.
+ */
+@Composable
+fun AdaptiveCardActionGroup(
+    labels: List<String>,
+    weights: List<Float>,
+    modifier: Modifier = Modifier,
+    spacing: Dp = 12.dp,
+    labelStyle: TextStyle = cardActionLabelStyle(),
+    content: @Composable (index: Int, modifier: Modifier) -> Unit,
+) {
+    require(labels.size == weights.size && weights.all { it.isFinite() && it > 0f })
+    if (labels.isEmpty()) return
+    val mode = LocalUiMode.current
+    val group: @Composable () -> Unit = {
+        BoxWithConstraints(modifier = modifier) {
+            val measurer = rememberTextMeasurer()
+            val style = if (mode == UiMode.Glasmio) glasmioActionLabelStyle() else labelStyle
+            val density = LocalDensity.current
+            val direction = LocalLayoutDirection.current
+            val chrome = if (mode == UiMode.Glasmio) {
+                GlassActionHorizontalChrome
+            } else {
+                val padding = if (mode == UiMode.Miuix) MiuixButtonDefaults.InsideMargin else CardActionContentPadding
+                padding.calculateLeftPadding(direction) + padding.calculateRightPadding(direction) +
+                    CardActionIconSize + CardActionIconSpacing
+            }
+            val requiredWidths = labels.map { label ->
+                val labelWidth = with(density) {
+                    measurer.measure(label, style = style, softWrap = false, maxLines = 1).size.width.toDp()
+                }
+                labelWidth + chrome
+            }
+            if (fitsCardActionRow(maxWidth, requiredWidths, weights, spacing)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = Alignment.CenterVertically) {
+                    labels.indices.forEach { index -> content(index, Modifier.weight(weights[index])) }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
+                    labels.indices.forEach { index -> content(index, Modifier.fillMaxWidth()) }
+                }
+            }
+        }
+    }
+    if (mode == UiMode.Glasmio) GlasmioContent { group() } else group()
+}
+
+/** Preserve the native pill while allowing the host constraints to grow for wrapped text. */
+@Composable
+private fun GlasmioCardActionButton(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    prominent: Boolean,
+) {
+    GlasmioContent {
+        BoxWithConstraints(modifier = modifier, propagateMinConstraints = true) {
+            val density = LocalDensity.current
+            val measurer = rememberTextMeasurer()
+            val style = glasmioActionLabelStyle()
+            val textWidth = with(density) {
+                (maxWidth - GlassActionHorizontalChrome).roundToPx().coerceAtLeast(1)
+            }
+            val measured = measurer.measure(label, style = style, constraints = Constraints(maxWidth = textWidth))
+            val height = with(density) { measured.size.height.toDp() } + 16.dp
+            GlasmioButton(
+                onClick = onClick,
+                modifier = Modifier.heightIn(min = maxOf(GlasmioButtonDefaults.LargeHeight, height)),
+                enabled = enabled,
+                emphasis = if (prominent) GlassEmphasis.Prominent else GlassEmphasis.Regular,
+                size = GlasmioButtonSize.Large,
+            ) {
+                AdaptiveIcon(icon, null, Modifier.size(18.dp))
+                Text(label, modifier = Modifier.weight(1f, fill = false))
+            }
+        }
+    }
+}
+
+/** Compact icon-and-label action with the native button treatment of each skin. */
+@Composable
+fun AdaptiveCardActionButton(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    prominent: Boolean = false,
+    singleLineLabel: Boolean = false,
+    labelStyle: TextStyle = cardActionLabelStyle(),
+    materialColors: ButtonColors = ButtonDefaults.buttonColors(),
+) {
+    if (LocalUiMode.current == UiMode.Glasmio) {
+        GlasmioCardActionButton(label, icon, onClick, modifier, enabled, prominent)
+        return
+    }
+    val content: @Composable RowScope.() -> Unit = {
+        AdaptiveIcon(icon, null, Modifier.size(CardActionIconSize))
+        Spacer(Modifier.width(CardActionIconSpacing))
+        val maxLines = if (singleLineLabel) 1 else Int.MAX_VALUE
+        val overflow = if (singleLineLabel) TextOverflow.Ellipsis else TextOverflow.Clip
+        WrapSafeText(label, modifier = Modifier.weight(1f, fill = false), style = labelStyle, maxLines = maxLines, overflow = overflow)
+    }
+    val padding = CardActionContentPadding
+    if (LocalUiMode.current == UiMode.Material && !prominent) {
+        FilledTonalButton(onClick = onClick, modifier = modifier, enabled = enabled, contentPadding = padding, content = content)
+    } else {
+        AdaptiveButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            prominent = prominent,
+            materialColors = materialColors,
+            materialContentPadding = padding,
+            content = content,
+        )
+    }
+}
+
 @Composable
 fun AdaptiveTonalButton(
     onClick: () -> Unit,
@@ -318,7 +498,7 @@ fun AdaptiveTonalButton(
 ) {
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioContent {
-            GlasmioButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+            GlasmioButton(onClick = onClick, modifier = modifier, enabled = enabled, size = GlasmioButtonSize.Large, content = content)
         }
 
         UiMode.Material -> FilledTonalButton(
@@ -453,7 +633,11 @@ fun AdaptiveHorizontalDivider(
     miuixColor: Color = Color.Unspecified,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> if (materialColor == Color.Unspecified) {
+        UiMode.Glasmio -> GlasmioContent {
+            HorizontalDivider(modifier = modifier, thickness = thickness, color = LocalGlassColors.current.separator)
+        }
+
+        UiMode.Material -> if (materialColor == Color.Unspecified) {
             HorizontalDivider(modifier = modifier, thickness = materialThickness)
         } else {
             HorizontalDivider(modifier = modifier, thickness = materialThickness, color = materialColor)
@@ -515,7 +699,9 @@ fun AdaptiveInfiniteProgressIndicator(
     materialStrokeWidth: Dp = 2.5.dp,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> CircularProgressIndicator(
+        UiMode.Glasmio -> GlasmioActivityIndicator(modifier = modifier, size = size)
+
+        UiMode.Material -> CircularProgressIndicator(
             modifier = modifier.size(size),
             strokeWidth = materialStrokeWidth,
         )
@@ -537,7 +723,22 @@ fun AdaptiveExpandIcon(
     miuixSize: Dp = 20.dp,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> {
+        UiMode.Glasmio -> GlasmioContent {
+            val rotation = animateFloatAsState(
+                targetValue = if (expanded) 180f else 0f,
+                animationSpec = materialAnimationSpec,
+                label = "GlasmioExpandIcon",
+            )
+            SfIcon(
+                "chevron.down",
+                contentDescription,
+                modifier = modifier.rotate(rotation.value),
+                size = 18.dp,
+                tint = LocalGlassColors.current.tertiaryContent,
+            )
+        }
+
+        UiMode.Material -> {
             val rotation = animateFloatAsState(
                 targetValue = if (expanded) 180f else 0f,
                 animationSpec = materialAnimationSpec,

@@ -85,6 +85,40 @@ publishing {
     }
 }
 
+// Publish symbol candidates as assets so binary consumers need no library checkout.
+@CacheableTask
+abstract class GenerateSymbolCandidates : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val literal = Regex("\"([a-zA-Z0-9.-]+)\"")
+        val names = sources.files.flatMap { file ->
+            literal.findAll(file.readText()).map { it.groupValues[1] }.toList()
+        }.toSortedSet()
+        val declaration = output.file("glasmio/sfcompose-candidates/io.github.xiaotong6666.uihelper.txt").get().asFile
+        declaration.parentFile.mkdirs()
+        declaration.writeText(names.joinToString("\n", postfix = "\n"))
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val generate = tasks.register<GenerateSymbolCandidates>(
+            "generate${variant.name.replaceFirstChar(Char::uppercaseChar)}SymbolCandidates",
+        ) {
+            sources.from(fileTree("src/main") { include("**/*.kt", "**/*.java") })
+            output.set(layout.buildDirectory.dir("generated/sfcompose/${variant.name}"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(generate, GenerateSymbolCandidates::output)
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -98,8 +132,10 @@ dependencies {
     implementation(libs.androidx.navigationevent.compose)
     implementation(libs.commonmark)
     implementation(libs.appiconloader)
+    api(libs.glasmio.core)
     implementation(libs.glasmio.ui)
     implementation(libs.glasmio.scaffold)
+    implementation(libs.glasmio.preference)
     api(libs.miuix.ui)
     implementation(libs.miuix.icons)
     implementation(libs.miuix.blur)

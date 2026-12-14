@@ -58,6 +58,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -69,8 +71,16 @@ import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsDropdownItemMiuix
 import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsNavigationItemMiuix
 import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsToggleItemMiuix
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
+import io.github.neoruaa.glasmio.core.IosTypography
+import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
+import io.github.neoruaa.glasmio.icons.SfIcon
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioAdaptiveIcon
+import io.github.neoruaa.glasmio.preference.GlasmioPreferenceGroupTitle
+import io.github.neoruaa.glasmio.preference.GlasmioSwitchPreference
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioListRow
+import io.github.neoruaa.glasmio.ui.GlasmioPopUpButton
 import io.github.neoruaa.glasmio.ui.GlasmioSwitch
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -85,6 +95,13 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
+
+/** Keep text readable on narrow windows with large system fonts; controls move below the prose. */
+@Composable
+private fun stackGlasmioSettingAccessory(): Boolean {
+    val scale = LocalDensity.current.fontScale
+    return scale >= 1.8f || (scale >= 1.5f && LocalConfiguration.current.screenWidthDp <= 400)
+}
 
 private val NativeSettingsMiuixItemInset = 16.dp
 private val NativeSettingsMiuixItemPadding =
@@ -107,7 +124,7 @@ fun NativeSettingsSection(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(adaptiveValue(material = 10.dp, miuix = 2.dp)),
+        verticalArrangement = Arrangement.spacedBy(adaptiveValue(material = 10.dp, miuix = 2.dp, glasmio = 0.dp)),
     ) {
         when (LocalUiMode.current) {
             UiMode.Miuix -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -124,7 +141,11 @@ fun NativeSettingsSection(
                 }
             }
 
-            UiMode.Material, UiMode.Glasmio -> Row(
+            UiMode.Glasmio -> GlasmioContent {
+                GlasmioPreferenceGroupTitle(listOfNotNull(title, badge).joinToString("  "), Modifier.semantics { heading() })
+            }
+
+            UiMode.Material -> Row(
                 modifier = Modifier.padding(start = 24.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -270,23 +291,24 @@ fun NativeSettingsItem(
         }
 
         UiMode.Glasmio -> GlasmioContent {
-            GlasmioListRow(
-                titleContent = { Text(headline, style = MaterialTheme.typography.bodyLarge) },
+            val colors = LocalGlassColors.current
+            GlasmioPreferenceEntry(
+                title = { Text(headline, style = IosTypography.body, color = colors.content) },
                 modifier = modifier,
                 onClick = onClick,
-                enabled = enabled,
-                leading = leadingContent,
-                subtitleContent = supportingContent?.let { supporting ->
+                isEnabled = enabled,
+                icon = leadingContent?.let { leading -> { GlasmioSettingsIconSlot { leading() } } },
+                content = supportingContent?.let { supporting ->
                     @Composable {
                         CompositionLocalProvider(
-                            LocalTextStyle provides MaterialTheme.typography.bodySmall,
-                            LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant,
+                            LocalTextStyle provides IosTypography.subheadline,
+                            LocalContentColor provides colors.secondaryContent,
                             content = supporting,
                         )
                     }
                 },
-                trailing = trailingContent,
-                showTopSeparator = index > 0,
+                trailingContent = trailingContent ?: onClick?.let { { GlasmioSettingsAccessory("chevron.forward") } },
+                showTopSeparator = (LocalNativeSettingsGroupPosition.current?.index ?: index) > 0,
             )
         }
 
@@ -365,13 +387,14 @@ fun NativeSettingsNavigationItem(
         )
 
         UiMode.Glasmio -> GlasmioContent {
-            GlasmioListRow(
-                title = title,
+            GlasmioPreferenceEntry(
+                title = { Text(title, style = IosTypography.body, color = LocalGlassColors.current.content) },
                 modifier = modifier,
-                subtitle = description,
-                leading = icon?.let { { Icon(it, contentDescription = null) } },
+                description = description,
+                icon = icon?.let { { GlasmioSettingsIcon(it) } },
                 onClick = onClick,
-                showTopSeparator = false,
+                trailingContent = { GlasmioSettingsAccessory("chevron.forward") },
+                showTopSeparator = (LocalNativeSettingsGroupPosition.current?.index ?: 0) > 0,
             )
         }
 
@@ -630,14 +653,31 @@ fun NativeSettingsToggleItem(
         )
 
         UiMode.Glasmio -> GlasmioContent {
-            GlasmioListRow(
-                title = title,
-                modifier = modifier,
-                subtitle = description,
-                leading = icon?.let { { Icon(it, contentDescription = null, tint = materialIconTint) } },
-                trailing = { GlasmioSwitch(checked, onCheckedChange) },
-                showTopSeparator = false,
-            )
+            if (stackGlasmioSettingAccessory()) {
+                GlasmioPreferenceEntry(
+                    title = { Text(title, style = IosTypography.body, color = LocalGlassColors.current.content) },
+                    modifier = modifier,
+                    description = description,
+                    icon = icon?.let { { GlasmioSettingsIcon(it) } },
+                    content = {
+                        Box(Modifier.padding(top = 8.dp)) {
+                            GlasmioSwitch(checked = checked, onCheckedChange = onCheckedChange)
+                        }
+                    },
+                    onClick = { onCheckedChange(!checked) },
+                    showTopSeparator = (LocalNativeSettingsGroupPosition.current?.index ?: 0) > 0,
+                )
+            } else {
+                GlasmioSwitchPreference(
+                    title = { Text(title, style = IosTypography.body, color = LocalGlassColors.current.content) },
+                    modifier = modifier,
+                    description = description,
+                    icon = icon?.let { { GlasmioSettingsIcon(it) } },
+                    checked = checked,
+                    onCheckedChange = onCheckedChange,
+                    showTopSeparator = (LocalNativeSettingsGroupPosition.current?.index ?: 0) > 0,
+                )
+            }
         }
 
         UiMode.Material -> {
@@ -706,7 +746,31 @@ fun NativeSettingsDropdownItem(
             onItemSelected = onItemSelected,
         )
 
-        UiMode.Material, UiMode.Glasmio -> {
+        UiMode.Glasmio -> GlasmioContent {
+            val safeIndex = selectedIndex.coerceIn(0, items.lastIndex)
+            val stacked = stackGlasmioSettingAccessory()
+            val picker: @Composable () -> Unit = {
+                GlasmioPopUpButton(
+                    selected = safeIndex,
+                    items = items.indices.toList(),
+                    onSelected = onItemSelected,
+                    label = { items[it] },
+                )
+            }
+            GlasmioPreferenceEntry(
+                title = { Text(title, style = IosTypography.body, color = LocalGlassColors.current.content) },
+                modifier = modifier,
+                description = description,
+                icon = icon?.let { { GlasmioSettingsIcon(it) } },
+                showTopSeparator = (LocalNativeSettingsGroupPosition.current?.index ?: 0) > 0,
+                content = if (stacked) {
+                    { Box(Modifier.padding(top = 8.dp)) { picker() } }
+                } else null,
+                trailingContent = if (stacked) null else picker,
+            )
+        }
+
+        UiMode.Material -> {
             var expanded by remember { mutableStateOf(false) }
             var anchorOffset by remember { mutableStateOf(IntOffset.Zero) }
             val haptics = LocalHapticFeedback.current
@@ -781,12 +845,47 @@ fun NativeSettingsDropdownItem(
 }
 
 @Composable
+private fun GlasmioSettingsIconSlot(content: @Composable () -> Unit) {
+    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { content() }
+}
+
+@Composable
+private fun GlasmioSettingsIcon(icon: ImageVector, tint: Color = LocalGlassColors.current.accent) {
+    GlasmioSettingsIconSlot {
+        // Use native symbols where the library ships an equivalent; preserve custom vectors otherwise.
+        GlasmioAdaptiveIcon(icon, null, modifier = Modifier.size(23.dp), tint = tint, size = 23.dp)
+    }
+}
+
+@Composable
+fun GlasmioSettingsAccessory(symbol: String, contentDescription: String? = null, accent: Boolean = false) {
+    GlasmioContent {
+        val colors = LocalGlassColors.current
+        SfIcon(
+            symbol,
+            contentDescription,
+            size = 18.dp,
+            tint = if (accent) colors.accent else colors.tertiaryContent,
+            mirrored = symbol == "chevron.forward",
+        )
+    }
+}
+
+@Composable
+fun glasmioSettingsAccentColor(): Color = LocalGlassColors.current.accent
+
+@Composable
 fun NativeSettingsIconTile(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     materialTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     miuixTint: Color = MaterialTheme.colorScheme.primary,
+    glasmioTint: Color? = null,
 ) {
+    if (LocalUiMode.current == UiMode.Glasmio) {
+        GlasmioContent { Box(modifier) { GlasmioSettingsIcon(icon, glasmioTint ?: LocalGlassColors.current.accent) } }
+        return
+    }
     NativeSettingsIconTile(modifier = modifier) {
         AdaptiveIcon(
             imageVector = icon,
@@ -802,7 +901,7 @@ fun NativeSettingsIconTile(
     content: @Composable BoxScope.() -> Unit,
 ) {
     Box(
-        modifier = modifier.size(28.dp),
+        modifier = modifier.size(adaptiveValue(material = 28.dp, miuix = 28.dp, glasmio = 24.dp)),
         contentAlignment = Alignment.Center,
         content = content,
     )
@@ -812,7 +911,8 @@ fun NativeSettingsIconTile(
 fun adaptiveMonochromeIconColor(
     materialColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> materialColor
+    UiMode.Material -> materialColor
+    UiMode.Glasmio -> LocalGlassColors.current.secondaryContent
     UiMode.Miuix -> MiuixTheme.colorScheme.onBackground
 }
 
@@ -825,6 +925,22 @@ fun NativeSettingsFootnote(
     materialTitleStyle: TextStyle = MaterialTheme.typography.labelMedium,
     materialBodyStyle: TextStyle = MaterialTheme.typography.bodySmall,
 ) {
+    if (LocalUiMode.current == UiMode.Glasmio) {
+        GlasmioContent {
+            val colors = LocalGlassColors.current
+            Row(
+                modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                icon?.let { GlasmioAdaptiveIcon(it, null, Modifier.size(16.dp), tint = colors.secondaryContent, size = 16.dp) }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    title?.let { Text(it, style = IosTypography.footnote, color = colors.secondaryContent) }
+                    Text(text, style = IosTypography.footnote, color = colors.secondaryContent)
+                }
+            }
+        }
+        return
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()

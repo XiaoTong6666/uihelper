@@ -7,7 +7,9 @@
 
 package io.github.xiaotong6666.uihelper.adaptive
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -26,6 +28,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.neoruaa.glasmio.ui.GlasmioSegmentedControl
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
@@ -120,6 +124,9 @@ fun AdaptiveSingleChoiceButtonGroup(
                             role = Role.RadioButton
                             this.selected = selected
                         },
+                    // Equal-width choices have less room than standalone MIUIX buttons.
+                    // Preserve vertical padding, but leave space for the complete label.
+                    insideMargin = PaddingValues(horizontal = 4.dp, vertical = 13.dp),
                     colors = if (selected) {
                         ButtonDefaults.buttonColorsPrimary()
                     } else {
@@ -128,11 +135,44 @@ fun AdaptiveSingleChoiceButtonGroup(
                 ) {
                     MiuixText(
                         text = label,
+                        modifier = Modifier.fillMaxWidth(),
                         style = MiuixTheme.textStyles.button,
-                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
         }
+    }
+}
+
+/** A grouped preference with inline choices. Selection and callbacks are owned by the caller. */
+@Composable
+fun NativeSettingsChoiceGroup(
+    headline: String,
+    summary: String? = null,
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelectedIndexChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    leadingContent: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
+    choicePadding: PaddingValues = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+) {
+    NativeSettingsGroup(modifier = modifier) {
+        NativeSettingsItem(
+            headline = headline,
+            supportingContent = summary?.let { value -> { Text(value) } },
+            leadingContent = leadingContent,
+            enabled = enabled,
+        )
+        AdaptiveSingleChoiceButtonGroup(
+            labels = labels,
+            selectedIndex = selectedIndex,
+            onSelectedIndexChange = onSelectedIndexChange,
+            modifier = Modifier.padding(choicePadding),
+            enabled = enabled,
+        )
     }
 }

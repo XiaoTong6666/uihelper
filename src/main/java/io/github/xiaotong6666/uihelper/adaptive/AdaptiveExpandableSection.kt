@@ -51,6 +51,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
+import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
+import io.github.neoruaa.glasmio.core.IosTextStyle
+import io.github.neoruaa.glasmio.core.LocalGlassColors
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ExpandLess
@@ -136,6 +141,43 @@ fun AdaptiveExpandableSection(
                     MiuixDivider(modifier = Modifier.padding(horizontal = 16.dp))
                 }
             }
+        },
+        glasmio = {
+            val groupIndex = LocalGlasmioSectionIndex.current
+            val grouped = groupIndex != null
+            val section: @Composable () -> Unit = {
+                GlasmioPreferenceEntry(
+                    title = { GlasmioContentText(title, IosTextStyle.Body) },
+                    modifier = Modifier.semantics { heading() },
+                    icon = {
+                        AdaptiveIcon(icon, null, Modifier.size(20.dp), tint = LocalGlassColors.current.accent)
+                    },
+                    onClick = onToggle,
+                    showTopSeparator = groupIndex != null && groupIndex > 0,
+                    trailingContent = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            trailingContent()
+                            AdaptiveExpandIcon(expanded = expanded, materialAnimationSpec = materialIconRotationSpec)
+                        }
+                    },
+                )
+                AnimatedVisibility(
+                    visible = expanded,
+                    enter = expandVertically(tween(280), expandFrom = Alignment.Top) + fadeIn(tween(150)),
+                    exit = shrinkVertically(tween(280), shrinkTowards = Alignment.Top) + fadeOut(tween(150)),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                        content = content,
+                    )
+                }
+                if (showDivider && !grouped) AdaptiveHorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            }
+            if (grouped) Column(modifier.fillMaxWidth()) { section() }
+            else GlasmioInsetSurface(modifier = modifier.fillMaxWidth()) { section() }
         },
         material = {
             val interactionSource = remember { MutableInteractionSource() }

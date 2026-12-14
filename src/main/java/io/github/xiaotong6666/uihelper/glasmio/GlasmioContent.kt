@@ -10,7 +10,6 @@ import android.os.Build
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.luminance
 import io.github.neoruaa.glasmio.core.GlasmioTheme
@@ -18,9 +17,6 @@ import io.github.neoruaa.glasmio.core.LocalGlasmioDisplayCutoutFixEnabled
 import io.github.neoruaa.glasmio.glass.LocalBlurBackdrop
 import io.github.neoruaa.glasmio.glass.LocalGlassBackdrop
 import io.github.neoruaa.glasmio.glass.render.backdrops.rememberCanvasBackdrop
-import io.github.neoruaa.glasmio.icons.GlasmioIconResolver
-import io.github.neoruaa.glasmio.icons.LocalGlasmioIconResolver
-import io.github.neoruaa.glasmio.icons.MaterialGlasmioIconResolver
 
 private val LocalGlasmioThemeInstalled = staticCompositionLocalOf { false }
 
@@ -38,11 +34,9 @@ fun GlasmioContent(content: @Composable () -> Unit) {
     }
     val scheme = MaterialTheme.colorScheme
     val surface = rememberCanvasBackdrop(scheme.surface)
-    val icons = remember { GlasmioIconResolver(MaterialGlasmioIconResolver::resolve) }
     CompositionLocalProvider(
         LocalGlasmioThemeInstalled provides true,
         LocalGlasmioDisplayCutoutFixEnabled provides false,
-        LocalGlasmioIconResolver provides icons,
         LocalGlassBackdrop providesDefault surface,
         LocalBlurBackdrop providesDefault surface,
     ) {

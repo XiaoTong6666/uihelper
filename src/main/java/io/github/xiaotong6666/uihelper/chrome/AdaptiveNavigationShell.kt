@@ -631,6 +631,8 @@ fun AdaptiveNavigationShell(
             GlasmioShellChrome(
                 items = items,
                 selectedIndex = activePageIndex,
+                settledIndex = settledPage,
+                pagerScrolling = pagerState.isScrollInProgress,
                 onSelected = onPageSelected,
                 hideBottomBar = chromeSpec.hideBottomBar,
                 observeScroll = !chromeSpec.consumeOuterScroll && !pagerState.isScrollInProgress,
@@ -676,7 +678,9 @@ fun AdaptiveNavigationShell(
                             ) {
                                 // Only the active vertical scroller drives the native glass bar.
                                 Box(if (current) pageHandle.nestedScroll(Modifier.fillMaxSize()) else Modifier.fillMaxSize()) {
-                                    content(page, padding, current, Modifier)
+                                    GlasmioShellPage(items[page], page, padding) { bodyPadding ->
+                                        content(page, bodyPadding, current, Modifier)
+                                    }
                                 }
                             }
                         }

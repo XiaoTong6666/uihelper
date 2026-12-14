@@ -19,6 +19,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.neoruaa.glasmio.core.systemGray4
+import io.github.neoruaa.glasmio.core.systemGray5
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -36,7 +40,8 @@ enum class AdaptiveSurfaceTone {
 fun adaptiveInsetSurfaceColor(
     materialColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> materialColor
+    UiMode.Glasmio -> LocalGlassColors.current.systemGray5
+    UiMode.Material -> materialColor
 
     UiMode.Miuix -> {
         val colors = MiuixTheme.colorScheme
@@ -50,7 +55,13 @@ fun adaptiveInsetSurfaceColor(
 
 @Composable
 fun adaptiveSurfaceColor(tone: AdaptiveSurfaceTone): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> when (tone) {
+    UiMode.Glasmio -> when (tone) {
+        AdaptiveSurfaceTone.Low -> LocalGlassColors.current.elevatedBackground
+        AdaptiveSurfaceTone.High -> LocalGlassColors.current.systemGray5
+        AdaptiveSurfaceTone.Highest -> LocalGlassColors.current.systemGray4
+    }
+
+    UiMode.Material -> when (tone) {
         AdaptiveSurfaceTone.Low -> MaterialTheme.colorScheme.surfaceContainerLow
         AdaptiveSurfaceTone.High -> MaterialTheme.colorScheme.surfaceContainerHigh
         AdaptiveSurfaceTone.Highest -> MaterialTheme.colorScheme.surfaceContainerHighest
@@ -74,7 +85,9 @@ fun AdaptiveTonalSurface(
     content: @Composable () -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> Surface(
+        UiMode.Glasmio -> GlasmioInsetSurface(modifier = modifier, contentPadding = contentPadding, color = adaptiveSurfaceColor(tone)) { content() }
+
+        UiMode.Material -> Surface(
             modifier = modifier,
             color = adaptiveSurfaceColor(tone),
             shape = materialShape,

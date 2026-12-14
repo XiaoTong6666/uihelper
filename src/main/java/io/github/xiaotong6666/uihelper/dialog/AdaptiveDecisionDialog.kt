@@ -65,7 +65,7 @@ fun AdaptiveDecisionDialog(
     materialContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Glasmio -> {
             if (!show) return
             AlertDialog(
                 onDismissRequest = onDismissRequest,

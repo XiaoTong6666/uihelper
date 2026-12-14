@@ -60,7 +60,7 @@ fun AdaptiveClickableCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Glasmio -> {
             val body: @Composable ColumnScope.() -> Unit = {
                 Column(modifier = Modifier.padding(materialContentPadding), content = content)
             }
@@ -157,7 +157,7 @@ fun AdaptiveSummaryCard(
             }
         }
 
-        UiMode.Material -> ElevatedCard(
+        UiMode.Material, UiMode.Glasmio -> ElevatedCard(
             modifier = modifier,
             shape = materialShape,
             colors = CardDefaults.elevatedCardColors(containerColor = materialContainerColor),

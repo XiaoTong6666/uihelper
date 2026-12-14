@@ -624,7 +624,7 @@ fun AdaptiveNavigationShell(
             }
         }
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Glasmio -> {
             val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
             val surfaces = materialSurfaceLadder()
             val pageHostHandle = remember(scrollBehavior, isTopBarScrollable) {

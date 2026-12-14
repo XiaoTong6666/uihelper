@@ -120,7 +120,7 @@ fun NativeSettingsSection(
                 }
             }
 
-            UiMode.Material -> Row(
+            UiMode.Material, UiMode.Glasmio -> Row(
                 modifier = Modifier.padding(start = 24.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -164,7 +164,7 @@ fun NativeSettingsGroup(
             Column(modifier = Modifier.fillMaxWidth(), content = content)
         }
 
-        UiMode.Material -> Column(
+        UiMode.Material, UiMode.Glasmio -> Column(
             modifier = modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             content = content,
@@ -261,7 +261,7 @@ fun NativeSettingsItem(
             }
         }
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Glasmio -> {
             val materialSupporting: (@Composable () -> Unit)? = if (supportingContent == null) {
                 null
             } else {
@@ -335,7 +335,7 @@ fun NativeSettingsNavigationItem(
             onClick = onClick,
         )
 
-        UiMode.Material -> NativeSettingsItem(
+        UiMode.Material, UiMode.Glasmio -> NativeSettingsItem(
             headline = title,
             modifier = modifier,
             materialShapes = NativeSettingsItemShapes(index = 0, count = 1),
@@ -380,7 +380,7 @@ fun NativeSettingsMainSwitchItem(
             onToggle = { onCheckedChange(!checked) },
         )
 
-        UiMode.Material -> Surface(
+        UiMode.Material, UiMode.Glasmio -> Surface(
             modifier = modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.extraLarge)
@@ -472,7 +472,7 @@ fun NativeSettingsListPreference(
             onItemSelected = onItemSelected,
         )
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Glasmio -> {
             var dialogVisible by remember { mutableStateOf(false) }
             val safeIndex = selectedIndex.coerceIn(0, items.lastIndex)
             val haptics = LocalHapticFeedback.current
@@ -578,7 +578,7 @@ fun NativeSettingsToggleItem(
             onToggle = { onCheckedChange(!checked) },
         )
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Glasmio -> {
             val shapes = materialShapes ?: NativeSettingsItemShapes(index = 0, count = 1)
             NativeSettingsItem(
                 headline = title,
@@ -644,7 +644,7 @@ fun NativeSettingsDropdownItem(
             onItemSelected = onItemSelected,
         )
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Glasmio -> {
             var expanded by remember { mutableStateOf(false) }
             var anchorOffset by remember { mutableStateOf(IntOffset.Zero) }
             val haptics = LocalHapticFeedback.current
@@ -750,7 +750,7 @@ fun NativeSettingsIconTile(
 fun adaptiveMonochromeIconColor(
     materialColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ): Color = when (LocalUiMode.current) {
-    UiMode.Material -> materialColor
+    UiMode.Material, UiMode.Glasmio -> materialColor
     UiMode.Miuix -> MiuixTheme.colorScheme.onBackground
 }
 

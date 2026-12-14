@@ -72,7 +72,7 @@ fun AppIconImage(
 
         AppIconVariant.Detail -> when (LocalUiMode.current) {
             UiMode.Miuix -> 64.dp
-            UiMode.Material -> 48.dp
+            UiMode.Material, UiMode.Glasmio -> 48.dp
         }
     }
     val targetSizePx = with(density) { (displaySize ?: 48.dp).roundToPx() }
@@ -150,7 +150,7 @@ fun AppIconImage(
 @Composable
 private fun PlaceHolderBox(modifier: Modifier = Modifier) {
     val containerColor = when (LocalUiMode.current) {
-        UiMode.Material -> MaterialTheme.colorScheme.secondaryContainer
+        UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.secondaryContainer
         UiMode.Miuix -> MiuixTheme.colorScheme.secondaryContainer
     }
 

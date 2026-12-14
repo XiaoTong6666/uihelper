@@ -75,7 +75,7 @@ fun AdaptiveFloatingActionButton(
     if (!visible) return
 
     when (LocalUiMode.current) {
-        UiMode.Material -> SmallExtendedFloatingActionButton(
+        UiMode.Material, UiMode.Glasmio -> SmallExtendedFloatingActionButton(
             modifier = modifier,
             expanded = expanded,
             onClick = onClick,
@@ -129,7 +129,7 @@ fun CardListItem(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> TonalCardMaterial(
+        UiMode.Material, UiMode.Glasmio -> TonalCardMaterial(
             modifier = modifier,
             onClick = onClick,
         ) {
@@ -209,7 +209,7 @@ fun StatusActionCard(
                     .then(clickableModifier),
             ) {
                 when (LocalUiMode.current) {
-                    UiMode.Material -> Text(
+                    UiMode.Material, UiMode.Glasmio -> Text(
                         text = summary,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
@@ -238,7 +238,7 @@ fun StatusActionCard(
 
         if (footer != null) {
             when (LocalUiMode.current) {
-                UiMode.Material -> HorizontalDivider(
+                UiMode.Material, UiMode.Glasmio -> HorizontalDivider(
                     modifier = Modifier.padding(vertical = 8.dp),
                     thickness = Dp.Hairline,
                 )
@@ -278,7 +278,7 @@ fun LoadableContentHost(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     when (LocalUiMode.current) {
-                        UiMode.Material -> Text(
+                        UiMode.Material, UiMode.Glasmio -> Text(
                             text = message,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -287,7 +287,7 @@ fun LoadableContentHost(
                     }
                     if (onActionClick != null && actionLabel.isNotBlank()) {
                         when (LocalUiMode.current) {
-                            UiMode.Material -> TextButton(onClick = onActionClick) { Text(actionLabel) }
+                            UiMode.Material, UiMode.Glasmio -> TextButton(onClick = onActionClick) { Text(actionLabel) }
                             UiMode.Miuix -> MiuixTextButton(text = actionLabel, onClick = onActionClick)
                         }
                     }
@@ -301,7 +301,7 @@ fun LoadableContentHost(
                 contentAlignment = Alignment.Center,
             ) {
                 when (LocalUiMode.current) {
-                    UiMode.Material -> LoadingIndicator()
+                    UiMode.Material, UiMode.Glasmio -> LoadingIndicator()
                     UiMode.Miuix -> InfiniteProgressIndicator()
                 }
             }

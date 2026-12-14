@@ -376,7 +376,7 @@ fun rememberLoadingDialog(): LoadingDialogHandle {
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> LoadingDialogMiuix(visible, message)
-        UiMode.Material -> LoadingDialogMaterial(visible, message)
+        UiMode.Material, UiMode.Glasmio -> LoadingDialogMaterial(visible, message)
     }
 
     return remember {
@@ -447,7 +447,7 @@ private fun rememberConfirmDialog(
             messageContent = messageContent,
         )
 
-        UiMode.Material -> ConfirmDialogMaterial(
+        UiMode.Material, UiMode.Glasmio -> ConfirmDialogMaterial(
             visuals = handle.visuals,
             confirm = { coroutineScope.launch { resultChannel.send(ConfirmResult.Confirmed) } },
             dismiss = { coroutineScope.launch { resultChannel.send(ConfirmResult.Canceled) } },

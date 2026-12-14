@@ -87,8 +87,22 @@ fun AdaptiveContent(
     miuix: @Composable () -> Unit,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Material, UiMode.Glasmio -> material()
+        UiMode.Miuix -> miuix()
+    }
+}
+
+/** Explicit third-skin override; the two-slot overload retains its Material fallback. */
+@Composable
+fun AdaptiveContent(
+    material: @Composable () -> Unit,
+    miuix: @Composable () -> Unit,
+    glasmio: @Composable () -> Unit,
+) {
+    when (LocalUiMode.current) {
         UiMode.Material -> material()
         UiMode.Miuix -> miuix()
+        UiMode.Glasmio -> glasmio()
     }
 }
 
@@ -104,7 +118,7 @@ fun AdaptiveText(
     softWrap: Boolean = true,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> Text(
+        UiMode.Material, UiMode.Glasmio -> Text(
             text = text,
             modifier = modifier,
             style = style,
@@ -129,49 +143,57 @@ fun AdaptiveText(
 @Composable
 @ReadOnlyComposable
 fun <T> adaptiveValue(material: T, miuix: T): T = when (LocalUiMode.current) {
-    UiMode.Material -> material
+    UiMode.Material, UiMode.Glasmio -> material
     UiMode.Miuix -> miuix
 }
 
 @Composable
 @ReadOnlyComposable
+fun <T> adaptiveValue(material: T, miuix: T, glasmio: T): T = when (LocalUiMode.current) {
+    UiMode.Material -> material
+    UiMode.Miuix -> miuix
+    UiMode.Glasmio -> glasmio
+}
+
+@Composable
+@ReadOnlyComposable
 fun adaptivePrimaryColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material -> MaterialTheme.colorScheme.primary
+    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.primary
     UiMode.Miuix -> MiuixTheme.colorScheme.primary
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveErrorColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material -> MaterialTheme.colorScheme.error
+    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.error
     UiMode.Miuix -> MiuixTheme.colorScheme.error
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveOnSurfaceColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material -> MaterialTheme.colorScheme.onSurface
+    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurface
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurface
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveSecondaryTextColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material -> MaterialTheme.colorScheme.onSurfaceVariant
+    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurfaceVariant
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurfaceVariantSummary
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveActionContentColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material -> MaterialTheme.colorScheme.onSurfaceVariant
+    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurfaceVariant
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurfaceVariantActions
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveContainerContentColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material -> MaterialTheme.colorScheme.onSurface
+    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurface
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurfaceContainer
 }
 
@@ -183,7 +205,7 @@ fun AdaptiveIcon(
     tint: Color = LocalContentColor.current,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> Icon(imageVector, contentDescription, modifier, tint)
+        UiMode.Material, UiMode.Glasmio -> Icon(imageVector, contentDescription, modifier, tint)
         UiMode.Miuix -> MiuixIcon(resolveMiuixIcon(imageVector), contentDescription, modifier, tint)
     }
 }
@@ -198,7 +220,7 @@ fun AdaptiveIcon(
     // MIUIX and Material both ultimately consume a Compose Painter. Keeping the dispatch here
     // prevents feature code from depending on the concrete icon widget family.
     when (LocalUiMode.current) {
-        UiMode.Material -> Icon(painter, contentDescription, modifier, tint)
+        UiMode.Material, UiMode.Glasmio -> Icon(painter, contentDescription, modifier, tint)
         UiMode.Miuix -> MiuixIcon(painter, contentDescription, modifier, tint)
     }
 }
@@ -214,7 +236,7 @@ fun AdaptiveFilledIconButton(
     content: @Composable () -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> FilledIconButton(
+        UiMode.Material, UiMode.Glasmio -> FilledIconButton(
             onClick = onClick,
             modifier = modifier,
             colors = IconButtonDefaults.filledIconButtonColors(
@@ -245,7 +267,7 @@ fun AdaptiveButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> Button(
+        UiMode.Material, UiMode.Glasmio -> Button(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
@@ -276,7 +298,7 @@ fun AdaptiveTonalButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> FilledTonalButton(
+        UiMode.Material, UiMode.Glasmio -> FilledTonalButton(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
@@ -301,7 +323,7 @@ fun AdaptiveTextButton(
     enabled: Boolean = true,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> TextButton(
+        UiMode.Material, UiMode.Glasmio -> TextButton(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
@@ -333,7 +355,7 @@ fun AdaptiveCardSurface(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Glasmio -> {
             val colors = if (materialContainerColor == Color.Unspecified) {
                 CardDefaults.cardColors()
             } else {
@@ -379,7 +401,7 @@ fun Modifier.adaptiveSurfaceBackground(
     miuixColor: Color,
     miuixCornerRadius: Dp,
 ): Modifier = when (LocalUiMode.current) {
-    UiMode.Material -> background(materialColor, materialShape)
+    UiMode.Material, UiMode.Glasmio -> background(materialColor, materialShape)
     UiMode.Miuix -> squircleBackground(miuixColor, miuixCornerRadius)
 }
 
@@ -388,7 +410,7 @@ fun Modifier.adaptiveSurfaceClip(
     materialShape: Shape,
     miuixCornerRadius: Dp,
 ): Modifier = when (LocalUiMode.current) {
-    UiMode.Material -> clip(materialShape)
+    UiMode.Material, UiMode.Glasmio -> clip(materialShape)
     UiMode.Miuix -> squircleClip(miuixCornerRadius)
 }
 
@@ -402,7 +424,7 @@ fun AdaptiveHorizontalDivider(
     miuixColor: Color = Color.Unspecified,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> if (materialColor == Color.Unspecified) {
+        UiMode.Material, UiMode.Glasmio -> if (materialColor == Color.Unspecified) {
             HorizontalDivider(modifier = modifier, thickness = materialThickness)
         } else {
             HorizontalDivider(modifier = modifier, thickness = materialThickness, color = materialColor)
@@ -424,7 +446,7 @@ fun AdaptiveVerticalDivider(
     miuixColor: Color = Color.Unspecified,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> if (materialColor == Color.Unspecified) {
+        UiMode.Material, UiMode.Glasmio -> if (materialColor == Color.Unspecified) {
             VerticalDivider(modifier = modifier, thickness = thickness)
         } else {
             VerticalDivider(modifier = modifier, thickness = thickness, color = materialColor)
@@ -447,7 +469,7 @@ fun AdaptiveCircularProgressIndicator(
     materialStrokeWidth: Dp = 2.5.dp,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> CircularProgressIndicator(
+        UiMode.Material, UiMode.Glasmio -> CircularProgressIndicator(
             modifier = modifier.size(materialSize),
             strokeWidth = materialStrokeWidth,
         )
@@ -464,7 +486,7 @@ fun AdaptiveInfiniteProgressIndicator(
     materialStrokeWidth: Dp = 2.5.dp,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> CircularProgressIndicator(
+        UiMode.Material, UiMode.Glasmio -> CircularProgressIndicator(
             modifier = modifier.size(size),
             strokeWidth = materialStrokeWidth,
         )
@@ -486,7 +508,7 @@ fun AdaptiveExpandIcon(
     miuixSize: Dp = 20.dp,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Glasmio -> {
             val rotation = animateFloatAsState(
                 targetValue = if (expanded) 180f else 0f,
                 animationSpec = materialAnimationSpec,

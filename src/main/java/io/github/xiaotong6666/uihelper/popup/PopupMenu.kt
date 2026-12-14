@@ -164,7 +164,7 @@ fun PopupMenu(
     if (!hasPopupMenuItems(groups)) return
 
     when (LocalUiMode.current) {
-        UiMode.Material -> MaterialPopupMenu(expanded, onDismissRequest, groups)
+        UiMode.Material, UiMode.Glasmio -> MaterialPopupMenu(expanded, onDismissRequest, groups)
         UiMode.Miuix -> MiuixPopupMenu(expanded, onDismissRequest, groups, alignment)
     }
 }
@@ -183,7 +183,7 @@ fun PopupMenuIconButton(
 
     Box(modifier = modifier) {
         when (LocalUiMode.current) {
-            UiMode.Material -> {
+            UiMode.Material, UiMode.Glasmio -> {
                 IconButton(
                     onClick = { expanded = true },
                     colors = materialChromeIconButtonColors(),

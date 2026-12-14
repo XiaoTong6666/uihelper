@@ -58,7 +58,7 @@ fun AdaptiveDetailSectionTitle(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MiuixSectionTitle(text, modifier, topPadding, bottomPadding)
-        UiMode.Material -> MaterialDetailSectionTitle(text, modifier, topPadding, bottomPadding)
+        UiMode.Material, UiMode.Glasmio -> MaterialDetailSectionTitle(text, modifier, topPadding, bottomPadding)
     }
 }
 
@@ -66,7 +66,7 @@ fun AdaptiveDetailSectionTitle(
 fun AdaptiveMetricSummaryCard(metrics: List<DetailMetric>, modifier: Modifier = Modifier) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MiuixMetricSummaryCard(metrics.map { MiuixMetricItem(it.value, it.label) }, modifier)
-        UiMode.Material -> MaterialMetricSummaryCard(metrics, modifier)
+        UiMode.Material, UiMode.Glasmio -> MaterialMetricSummaryCard(metrics, modifier)
     }
 }
 
@@ -75,7 +75,7 @@ fun AdaptiveMetricSummaryCard(metrics: List<DetailMetric>, modifier: Modifier = 
 fun AdaptiveTextRowsCard(rows: List<DetailTextRow>, modifier: Modifier = Modifier) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MiuixTextRowsCard(rows.map { MiuixTextRow(it.title, it.summary) }, modifier)
-        UiMode.Material -> MaterialTextRowsCard(rows, modifier)
+        UiMode.Material, UiMode.Glasmio -> MaterialTextRowsCard(rows, modifier)
     }
 }
 
@@ -98,7 +98,7 @@ fun AdaptiveDetailSectionsCard(
             labelWidth = labelWidth,
         )
 
-        UiMode.Material -> MaterialDetailSectionsCard(sections, modifier, labelWidth)
+        UiMode.Material, UiMode.Glasmio -> MaterialDetailSectionsCard(sections, modifier, labelWidth)
     }
 }
 
@@ -111,7 +111,7 @@ fun AdaptiveHeaderContentCard(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MiuixHeaderContentCard(title, summary, modifier, content)
-        UiMode.Material -> MaterialHeaderContentCard(title, summary, modifier, content)
+        UiMode.Material, UiMode.Glasmio -> MaterialHeaderContentCard(title, summary, modifier, content)
     }
 }
 
@@ -119,7 +119,7 @@ fun AdaptiveHeaderContentCard(
 fun AdaptiveInsetTextPanel(text: String, modifier: Modifier = Modifier, monospace: Boolean = false) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MiuixInsetTextPanel(text, modifier, monospace)
-        UiMode.Material -> MaterialInsetTextPanel(text, modifier, monospace)
+        UiMode.Material, UiMode.Glasmio -> MaterialInsetTextPanel(text, modifier, monospace)
     }
 }
 
@@ -145,7 +145,7 @@ fun LazyListScope.adaptiveGroupedTextRows(
                     rowPadding = miuixRowPadding,
                 )
 
-                UiMode.Material -> MaterialGroupedTextRow(
+                UiMode.Material, UiMode.Glasmio -> MaterialGroupedTextRow(
                     row = row,
                     index = index,
                     count = rows.size,

@@ -63,7 +63,7 @@ fun AdaptiveTheme(
     )
 
     CompositionLocalProvider(
-        LocalUiMode provides uiMode,
+        LocalUiMode provides uiMode.supportedOrFallback(),
         LocalAdaptiveOverscrollBaseline provides overscrollBaseline,
     ) {
         MaterialTheme(colorScheme = materialColorScheme ?: if (darkTheme) darkColorScheme() else lightColorScheme()) {
@@ -156,7 +156,7 @@ fun AdaptiveInteractionRuntime(content: @Composable () -> Unit) {
 internal fun adaptiveOverscrollFactory(
     uiMode: UiMode,
     platformOverscrollFactory: OverscrollFactory?,
-): OverscrollFactory? = if (uiMode == UiMode.Material) {
+): OverscrollFactory? = if (uiMode != UiMode.Miuix) {
     platformOverscrollFactory
 } else {
     MiuixOverscrollFactory

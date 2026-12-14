@@ -36,7 +36,7 @@ enum class AdaptiveSurfaceTone {
 fun adaptiveInsetSurfaceColor(
     materialColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ): Color = when (LocalUiMode.current) {
-    UiMode.Material -> materialColor
+    UiMode.Material, UiMode.Glasmio -> materialColor
 
     UiMode.Miuix -> {
         val colors = MiuixTheme.colorScheme
@@ -50,7 +50,7 @@ fun adaptiveInsetSurfaceColor(
 
 @Composable
 fun adaptiveSurfaceColor(tone: AdaptiveSurfaceTone): Color = when (LocalUiMode.current) {
-    UiMode.Material -> when (tone) {
+    UiMode.Material, UiMode.Glasmio -> when (tone) {
         AdaptiveSurfaceTone.Low -> MaterialTheme.colorScheme.surfaceContainerLow
         AdaptiveSurfaceTone.High -> MaterialTheme.colorScheme.surfaceContainerHigh
         AdaptiveSurfaceTone.Highest -> MaterialTheme.colorScheme.surfaceContainerHighest
@@ -74,7 +74,7 @@ fun AdaptiveTonalSurface(
     content: @Composable () -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> Surface(
+        UiMode.Material, UiMode.Glasmio -> Surface(
             modifier = modifier,
             color = adaptiveSurfaceColor(tone),
             shape = materialShape,

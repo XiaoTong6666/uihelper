@@ -44,7 +44,7 @@ fun LazyTabContent(
     content: LazyListScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> LazyColumn(
+        UiMode.Material, UiMode.Glasmio -> LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .then(pageModifier),
@@ -96,7 +96,7 @@ fun LoadingContentPane(
                 contentAlignment = Alignment.Center,
             ) {
                 when (LocalUiMode.current) {
-                    UiMode.Material -> androidx.compose.material3.LoadingIndicator()
+                    UiMode.Material, UiMode.Glasmio -> androidx.compose.material3.LoadingIndicator()
                     UiMode.Miuix -> InfiniteProgressIndicator()
                 }
             }

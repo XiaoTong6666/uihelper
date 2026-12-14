@@ -15,24 +15,24 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 /** Preserve a project's Material typography while mapping the same semantic role to native MIUIX. */
 @Composable
 fun adaptiveTitleStyle(materialStyle: TextStyle): TextStyle = when (LocalUiMode.current) {
-    UiMode.Material -> materialStyle
+    UiMode.Material, UiMode.Glasmio -> materialStyle
     UiMode.Miuix -> MiuixTheme.textStyles.title3
 }
 
 @Composable
 fun adaptiveHeadlineStyle(materialStyle: TextStyle): TextStyle = when (LocalUiMode.current) {
-    UiMode.Material -> materialStyle
+    UiMode.Material, UiMode.Glasmio -> materialStyle
     UiMode.Miuix -> MiuixTheme.textStyles.headline1
 }
 
 @Composable
 fun adaptiveBodyStyle(materialStyle: TextStyle): TextStyle = when (LocalUiMode.current) {
-    UiMode.Material -> materialStyle
+    UiMode.Material, UiMode.Glasmio -> materialStyle
     UiMode.Miuix -> MiuixTheme.textStyles.body2
 }
 
 @Composable
 fun adaptiveFootnoteStyle(materialStyle: TextStyle): TextStyle = when (LocalUiMode.current) {
-    UiMode.Material -> materialStyle
+    UiMode.Material, UiMode.Glasmio -> materialStyle
     UiMode.Miuix -> MiuixTheme.textStyles.footnote1
 }

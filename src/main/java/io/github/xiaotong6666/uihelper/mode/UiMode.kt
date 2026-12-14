@@ -16,15 +16,25 @@
 
 package io.github.xiaotong6666.uihelper.mode
 
+import android.os.Build
 import androidx.compose.runtime.staticCompositionLocalOf
 
 enum class UiMode(val value: String) {
     Miuix("miuix"),
     Material("material"),
+    Glasmio("glasmio"),
     ;
 
+    fun isSupported(sdk: Int = Build.VERSION.SDK_INT): Boolean = this != Glasmio || sdk >= 31
+
+    fun supportedOrFallback(sdk: Int = Build.VERSION.SDK_INT): UiMode =
+        if (isSupported(sdk)) this else Material
+
     companion object {
+        fun available(sdk: Int = Build.VERSION.SDK_INT): List<UiMode> = entries.filter { it.isSupported(sdk) }
+
         fun fromValue(value: String): UiMode = when (value) {
+            Glasmio.value -> Glasmio
             Material.value -> Material
             else -> Miuix
         }

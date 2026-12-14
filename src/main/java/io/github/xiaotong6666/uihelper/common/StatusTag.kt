@@ -55,7 +55,7 @@ fun StatusTag(
     contentColor: Color,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> MaterialStatusTag(
+        UiMode.Material, UiMode.Glasmio -> MaterialStatusTag(
             label = label,
             modifier = modifier,
             backgroundColor = backgroundColor,

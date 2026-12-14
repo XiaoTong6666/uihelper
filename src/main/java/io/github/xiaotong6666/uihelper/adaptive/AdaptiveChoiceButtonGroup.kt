@@ -51,7 +51,7 @@ fun AdaptiveSingleChoiceButtonGroup(
     if (labels.isEmpty()) return
 
     when (LocalUiMode.current) {
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Glasmio -> {
             val haptic = LocalHapticFeedback.current
             Row(
                 modifier = modifier.fillMaxWidth(),

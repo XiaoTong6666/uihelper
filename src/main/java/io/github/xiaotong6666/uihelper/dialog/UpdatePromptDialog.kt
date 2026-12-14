@@ -51,7 +51,7 @@ fun UpdatePromptDialog(
             onDismissFinished = onDismissFinished,
         )
 
-        UiMode.Material -> UpdatePromptDialogMaterial(
+        UiMode.Material, UiMode.Glasmio -> UpdatePromptDialogMaterial(
             show = show,
             title = title,
             summary = summary,

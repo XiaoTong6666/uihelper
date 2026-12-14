@@ -58,7 +58,7 @@ fun MetadataHeader(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             when (LocalUiMode.current) {
-                UiMode.Material -> Row(
+                UiMode.Material, UiMode.Glasmio -> Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -89,7 +89,7 @@ fun MetadataHeader(
 
             metadataLines.forEach { line ->
                 when (LocalUiMode.current) {
-                    UiMode.Material -> androidx.compose.material3.Text(
+                    UiMode.Material, UiMode.Glasmio -> androidx.compose.material3.Text(
                         text = line,
                         color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall,

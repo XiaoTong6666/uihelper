@@ -79,7 +79,7 @@ fun AdaptiveDetailsDialog(
             }
         }
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Glasmio -> {
             if (!show) return
             Dialog(onDismissRequest = onDismiss) {
                 Card(

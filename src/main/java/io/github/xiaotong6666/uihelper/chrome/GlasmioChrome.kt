@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.State
@@ -40,6 +41,7 @@ import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.core.IosPageHorizontalPadding
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
+import io.github.neoruaa.glasmio.glass.createAnimatedBlurComposeRenderEffect
 import io.github.neoruaa.glasmio.glass.LocalBlurBackdrop
 import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
 import io.github.neoruaa.glasmio.scaffold.GlasmioNavigationScaffold
@@ -126,7 +128,12 @@ fun AdaptiveGlasmioLargeTitle() {
             scaleX = 1f - .04f * fraction
             scaleY = scaleX
             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, .5f)
-        }.padding(horizontal = 4.dp, vertical = 6.dp),
+            val blurPx = 6.dp.toPx() * fraction
+            clip = blurPx >= 0.5f
+            renderEffect = if (clip) {
+                createAnimatedBlurComposeRenderEffect(blurPx, android.graphics.Shader.TileMode.CLAMP, size)
+            } else null
+        }.offset(y = (-10).dp).padding(horizontal = 4.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

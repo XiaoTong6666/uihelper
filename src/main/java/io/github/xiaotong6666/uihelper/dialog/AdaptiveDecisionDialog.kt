@@ -35,6 +35,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
+import io.github.neoruaa.glasmio.ui.GlasmioAlertDialog
+import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonSpec
+import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonRole
 import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -65,7 +69,21 @@ fun AdaptiveDecisionDialog(
     materialContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> {
+        UiMode.Glasmio -> GlasmioContent {
+            GlasmioAlertDialog(
+                visible = show,
+                title = title,
+                message = message,
+                modifier = modifier,
+                onDismissRequest = onDismissRequest,
+                buttons = listOf(
+                    GlasmioAlertButtonSpec(dismissLabel, onDismissButton, GlasmioAlertButtonRole.Cancel),
+                    GlasmioAlertButtonSpec(confirmLabel, onConfirm),
+                ),
+            )
+        }
+
+        UiMode.Material -> {
             if (!show) return
             AlertDialog(
                 onDismissRequest = onDismissRequest,

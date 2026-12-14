@@ -79,7 +79,26 @@ fun AdaptiveDetailsDialog(
             }
         }
 
-        UiMode.Material, UiMode.Glasmio -> {
+        UiMode.Glasmio -> GlasmioDetailSheet(
+            title = title,
+            closeLabel = closeLabel,
+            onDismiss = onDismiss,
+            visible = show,
+            modifier = modifier,
+            scrollContent = false,
+            onDismissFinished = onDismissFinished,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                WrapSafeText(text = summary, style = MaterialTheme.typography.bodyMedium)
+            }
+            content()
+        }
+
+        UiMode.Material -> {
             if (!show) return
             Dialog(onDismissRequest = onDismiss) {
                 Card(

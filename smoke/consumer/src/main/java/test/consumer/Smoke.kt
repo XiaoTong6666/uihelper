@@ -3,6 +3,16 @@
 package test.consumer
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoiceButtonGroup
+import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsGroup
+import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsToggleItem
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
+import io.github.xiaotong6666.uihelper.chrome.BindAdaptivePageScroll
+import io.github.xiaotong6666.uihelper.glasmio.AdaptiveBackdropHost
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material3.Button
@@ -51,10 +61,11 @@ sealed interface DemoRoute : NavKey {
 }
 
 @Composable
-fun ReusableConsumer() {
+fun ReusableConsumer(mode: UiMode = UiMode.Material) {
     val routes = rememberNavigator<DemoRoute>(DemoRoute.Home)
-    AdaptiveTheme(uiMode = UiMode.Material, darkTheme = false, materialColorScheme = lightColorScheme()) {
+    AdaptiveTheme(uiMode = mode, darkTheme = false) {
         AdaptiveInteractionRuntime {
+            AdaptiveBackdropHost {
             val expanded = rememberExpandableSectionState(identity = "stable-section")
             val retainedPayload = rememberRetainedDialogPayload("payload")
             materialCompatibilityColorSchemeFromMiuix(lightColorScheme())
@@ -78,7 +89,19 @@ fun ReusableConsumer() {
                 pageSyncMode = NavigationShellPageSyncMode.VisiblePage,
                 backBehavior = NavigationShellBackBehavior.Disabled,
             ) { _, _, _, _ ->
-                Column {
+                val scroll = rememberScrollState()
+                BindAdaptivePageScroll(scroll)
+                Column(Modifier.verticalScroll(scroll)) {
+                    AdaptiveContent(
+                        material = { Text("Material") },
+                        miuix = { Text("MIUIX") },
+                        glasmio = { Text("Glasmio") },
+                    )
+                    Text(adaptiveValue("Material", "MIUIX", "Glasmio"))
+                    AdaptiveSingleChoiceButtonGroup(listOf("A", "B"), 0, {})
+                    NativeSettingsGroup {
+                        NativeSettingsToggleItem(false, "Toggle", "Native row", onCheckedChange = {})
+                    }
                     WrapSafeText("very_long_identifier_abcdefghijklmnopqrstuvwxyz")
                     LabeledValueLayout(
                         label = { Text("Label") },
@@ -140,5 +163,6 @@ fun ReusableConsumer() {
                 Text("Consumer-owned body")
             }
         }
+    }
     }
 }

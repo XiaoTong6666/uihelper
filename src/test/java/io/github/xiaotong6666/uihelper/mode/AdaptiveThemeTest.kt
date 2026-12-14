@@ -33,6 +33,11 @@ class AdaptiveThemeTest {
     }
 
     @Test
+    fun glasmioDoesNotInstallMiuixOverscrollFactory() {
+        assertNull(adaptiveOverscrollFactory(UiMode.Glasmio, null))
+    }
+
+    @Test
     fun miuixAlwaysUsesMiuixOverscrollFactory() {
         assertSame(
             MiuixOverscrollFactory,

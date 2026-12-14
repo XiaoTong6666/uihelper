@@ -34,8 +34,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.utils.overScrollVertical
-import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 @Composable
 fun LazyTabContent(
@@ -55,8 +53,7 @@ fun LazyTabContent(
         UiMode.Miuix -> LazyColumn(
             modifier = Modifier
                 .fillMaxHeight()
-                .scrollEndHaptic()
-                .overScrollVertical()
+                .adaptiveVerticalScrollFeedback()
                 .then(pageModifier),
             contentPadding = contentPadding,
             overscrollEffect = null,

@@ -30,10 +30,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
+import io.github.xiaotong6666.uihelper.mode.LocalMiuixConfig
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import io.github.xiaotong6666.uihelper.miuix.primitive.miuixCardPressFeedback
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
@@ -56,7 +57,7 @@ fun AdaptiveClickableCard(
     miuixCornerRadius: Dp = 16.dp,
     miuixContainerColor: Color = Color.Unspecified,
     miuixContentPadding: PaddingValues = PaddingValues(0.dp),
-    miuixPressTransformEnabled: Boolean = true,
+    miuixPressTransformEnabled: Boolean = LocalMiuixConfig.current.cardPressTransformEnabled,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
@@ -94,11 +95,7 @@ fun AdaptiveClickableCard(
                 cornerRadius = miuixCornerRadius,
                 insideMargin = miuixContentPadding,
                 colors = colors,
-                pressFeedbackType = if (miuixPressTransformEnabled) {
-                    PressFeedbackType.Tilt
-                } else {
-                    PressFeedbackType.None
-                },
+                pressFeedbackType = miuixCardPressFeedback(miuixPressTransformEnabled),
                 showIndication = true,
                 onClick = onClick,
                 content = content,

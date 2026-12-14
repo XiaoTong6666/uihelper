@@ -44,7 +44,6 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
 enum class MiuixHeroIconMode {
     Preserve,
@@ -98,7 +97,7 @@ fun StatusHeroCardMiuix(
         // The native TiltFeedback rotates toward the
         // touch position and springs back. Passive status cards have no press feedback.
         onClick = onClick,
-        pressFeedbackType = if (onClick != null) PressFeedbackType.Tilt else PressFeedbackType.None,
+        pressFeedbackType = miuixCardPressFeedback(clickable = onClick != null),
         // MIUIX Card defaults showIndication to false. Tilt alone changes geometry,
         // but does not draw the pressed highlight expected on an actionable card.
         showIndication = onClick != null,

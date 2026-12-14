@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
 import io.github.xiaotong6666.uihelper.adaptive.UiContentSpacing
 import io.github.xiaotong6666.uihelper.material.materialAccentIconButtonColors
 import io.github.xiaotong6666.uihelper.material.materialChromeIconButtonColors
@@ -54,7 +55,6 @@ import io.github.xiaotong6666.uihelper.material.scaffold.ExpressiveScaffold
 import io.github.xiaotong6666.uihelper.material.scaffold.expressiveTopAppBarColors
 import io.github.xiaotong6666.uihelper.material.scaffold.materialScaffoldEdgeToEdgeInsets
 import io.github.xiaotong6666.uihelper.material.scaffold.materialTopBarEdgeToEdgeInsets
-import io.github.xiaotong6666.uihelper.miuix.effect.LocalMiuixBlurEnabled
 import io.github.xiaotong6666.uihelper.miuix.effect.MiuixBlurredChrome
 import io.github.xiaotong6666.uihelper.miuix.effect.miuixChromeColor
 import io.github.xiaotong6666.uihelper.miuix.effect.rememberMiuixBlurBackdrop
@@ -69,8 +69,6 @@ import io.github.xiaotong6666.uihelper.popup.hasPopupMenuItems
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.overScrollVertical
-import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixTopAppBar
@@ -285,7 +283,7 @@ private fun DetailPageHostMiuix(
     content: @Composable (PaddingValues, Modifier) -> Unit,
 ) {
     val scrollBehavior = MiuixScrollBehavior()
-    val blurBackdrop = rememberMiuixBlurBackdrop(LocalMiuixBlurEnabled.current)
+    val blurBackdrop = rememberMiuixBlurBackdrop()
     val blurActive = blurBackdrop != null
     val topBar: @Composable () -> Unit = {
         MiuixBlurredChrome(backdrop = blurBackdrop) {
@@ -364,24 +362,24 @@ private fun DetailPageBodyMiuix(
     scrollModifier: Modifier,
     content: @Composable () -> Unit,
 ) {
+    val spacing = UiContentSpacing.current
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
             .miuixDetailHorizontalInsets()
-            .scrollEndHaptic()
-            .overScrollVertical()
+            .adaptiveVerticalScrollFeedback()
             .then(scrollModifier),
         contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
-            top = contentPadding.calculateTopPadding() + UiContentSpacing.PageTop,
-            bottom = contentPadding.calculateBottomPadding() + UiContentSpacing.DetailBottom,
+            start = spacing.detailHorizontal,
+            end = spacing.detailHorizontal,
+            top = contentPadding.calculateTopPadding() + spacing.pageTop,
+            bottom = contentPadding.calculateBottomPadding() + spacing.detailBottom,
         ),
-        verticalArrangement = Arrangement.spacedBy(UiContentSpacing.DetailItemGap),
+        verticalArrangement = Arrangement.spacedBy(spacing.detailItemGap),
         overscrollEffect = null,
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.detailItemGap)) {
                 content()
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
             }

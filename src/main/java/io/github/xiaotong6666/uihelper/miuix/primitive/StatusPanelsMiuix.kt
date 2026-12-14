@@ -61,7 +61,6 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Ok
 import top.yukonga.miuix.kmp.icon.extended.Report
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
 @Composable
 fun StatusChipMiuix(
@@ -161,7 +160,7 @@ fun HomeStatusCardMiuix(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.defaultColors(color = containerColor),
             onClick = onClick,
-            pressFeedbackType = if (onClick != null) PressFeedbackType.Tilt else PressFeedbackType.None,
+            pressFeedbackType = miuixCardPressFeedback(clickable = onClick != null),
             showIndication = onClick != null,
             insideMargin = PaddingValues(0.dp),
         ) {

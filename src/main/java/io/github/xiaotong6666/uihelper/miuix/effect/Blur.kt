@@ -20,10 +20,12 @@ package io.github.xiaotong6666.uihelper.miuix.effect
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalWithComputedDefaultOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import io.github.xiaotong6666.uihelper.mode.LocalMiuixConfig
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -33,11 +35,11 @@ import top.yukonga.miuix.kmp.shader.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 val LocalMiuixBlurActive = staticCompositionLocalOf { false }
-val LocalMiuixBlurEnabled = staticCompositionLocalOf { false }
+val LocalMiuixBlurEnabled = compositionLocalWithComputedDefaultOf { LocalMiuixConfig.currentValue.blurEnabled }
 val LocalMiuixBlurBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 
 @Composable
-fun rememberMiuixBlurBackdrop(enabled: Boolean): LayerBackdrop? {
+fun rememberMiuixBlurBackdrop(enabled: Boolean = LocalMiuixBlurEnabled.current): LayerBackdrop? {
     // RenderEffect exists on API 31, but MIUIX's backdrop pipeline also needs
     // RuntimeShader (API 33). Never make chrome transparent without that effect.
     if (!enabled || !isRuntimeShaderSupported()) return null
@@ -60,11 +62,11 @@ fun MiuixBlurredChrome(
         modifier.textureBlur(
             backdrop = backdrop,
             shape = RectangleShape,
-            blurRadius = 25f,
+            blurRadius = LocalMiuixConfig.current.blurRadius,
             colors = BlurColors(
                 blendColors = listOf(
                     BlendColorEntry(
-                        color = MiuixTheme.colorScheme.surface.copy(alpha = 0.87f),
+                        color = MiuixTheme.colorScheme.surface.copy(alpha = LocalMiuixConfig.current.blurSurfaceAlpha),
                     ),
                 ),
             ),

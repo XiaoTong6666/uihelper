@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.github.neoruaa.glasmio.icons.SfIcon
 import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
@@ -27,10 +28,12 @@ import io.github.neoruaa.glasmio.ui.GlasmioSheetToolbarButton
 import io.github.neoruaa.glasmio.ui.GlasmioSheetTopToolbar
 import io.github.neoruaa.glasmio.ui.LocalGlasmioSheetContentPadding
 import io.github.neoruaa.glasmio.ui.rememberGlasmioSheetState
+import io.github.xiaotong6666.uihelper.mode.LocalContentSpacingConfig
+import io.github.xiaotong6666.uihelper.mode.LocalGlasmioConfig
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import kotlinx.coroutines.flow.first
 
-/** Native sheet with a fixed action area. Disable outer scrolling for caller-owned scrollers. */
+/** Native sheet with a fixed action area. [fitContent] controls the detent independently of [scrollContent]. */
 @Composable
 fun GlasmioDetailSheet(
     title: String,
@@ -40,11 +43,15 @@ fun GlasmioDetailSheet(
     modifier: Modifier = Modifier,
     visible: Boolean = true,
     scrollContent: Boolean = true,
+    fitContent: Boolean = LocalGlasmioConfig.current.sheetFitContent,
     onDismissFinished: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     GlasmioContent {
         val sheetState = rememberGlasmioSheetState(skipPartiallyExpanded = true)
+        val scrollState = rememberScrollState()
+        val spacing = LocalContentSpacingConfig.current
+        val blurDistance = with(LocalDensity.current) { 24.dp.toPx().coerceAtLeast(1f) }
         var wasVisible by remember { mutableStateOf(visible) }
         val finished by rememberUpdatedState(onDismissFinished)
         LaunchedEffect(visible) {
@@ -60,6 +67,8 @@ fun GlasmioDetailSheet(
             visible = visible,
             modifier = modifier,
             sheetState = sheetState,
+            fitContent = fitContent,
+            topBarBlurProgress = if (scrollContent) (scrollState.value / blurDistance).coerceIn(0f, 1f) else 0f,
             onDismissRequest = onDismiss,
             topBar = {
                 GlasmioSheetTopToolbar(title, actions = {
@@ -69,17 +78,17 @@ fun GlasmioDetailSheet(
         ) {
             val padding = LocalGlasmioSheetContentPadding.current
             Column(
-                modifier = Modifier.fillMaxWidth().weight(1f)
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = !fitContent)
+                    .then(if (scrollContent) Modifier.verticalScroll(scrollState) else Modifier)
                     .padding(top = padding.calculateTopPadding())
-                    .then(if (scrollContent) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    .padding(horizontal = spacing.sheetHorizontal, vertical = spacing.sheetVertical),
+                verticalArrangement = Arrangement.spacedBy(spacing.sheetBodyGap),
                 content = content,
             )
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.sheetHorizontal, vertical = spacing.sheetVertical)
                     .padding(bottom = padding.calculateBottomPadding()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(spacing.sheetActionGap),
                 content = actions,
             )
         }

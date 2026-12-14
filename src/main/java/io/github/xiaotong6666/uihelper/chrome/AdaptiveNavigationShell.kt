@@ -86,6 +86,9 @@ import io.github.xiaotong6666.uihelper.material.scaffold.ExpressiveScaffold
 import io.github.xiaotong6666.uihelper.material.scaffold.expressiveTopAppBarColors
 import io.github.xiaotong6666.uihelper.material.scaffold.materialScaffoldEdgeToEdgeInsets
 import io.github.xiaotong6666.uihelper.material.scaffold.materialTopBarEdgeToEdgeInsets
+import io.github.xiaotong6666.uihelper.mode.LocalGlasmioConfig
+import io.github.xiaotong6666.uihelper.mode.LocalMiuixConfig
+import io.github.xiaotong6666.uihelper.miuix.effect.LocalMiuixBlurEnabled
 import io.github.xiaotong6666.uihelper.miuix.effect.LocalMiuixBlurActive
 import io.github.xiaotong6666.uihelper.miuix.effect.LocalMiuixBlurBackdrop
 import io.github.xiaotong6666.uihelper.miuix.effect.MiuixBlurredChrome
@@ -248,13 +251,14 @@ fun AdaptiveNavigationShell(
     onSelectedIndexChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     topBarMode: NavigationShellTopBarMode = NavigationShellTopBarMode.Scrollable,
-    enableMiuixBlur: Boolean = false,
-    enableMiuixFloatingBottomBar: Boolean = false,
+    enableMiuixBlur: Boolean = LocalMiuixBlurEnabled.current,
+    enableMiuixFloatingBottomBar: Boolean = LocalMiuixConfig.current.floatingBottomBar,
     navigationRail: Boolean? = null,
     swipeNavigationEnabled: Boolean = true,
     backBehavior: NavigationShellBackBehavior = NavigationShellBackBehavior.FirstPage,
     onBackRequested: ((currentPage: Int) -> Unit)? = null,
     pageSyncMode: NavigationShellPageSyncMode = NavigationShellPageSyncMode.SelectedPage,
+    autoCompactGlasmioNavigationBar: Boolean = LocalGlasmioConfig.current.autoCompactNavigationBar,
     content: @Composable (pageIndex: Int, contentPadding: PaddingValues, isCurrentPage: Boolean, pageModifier: Modifier) -> Unit,
 ) {
     if (items.isEmpty()) return
@@ -636,6 +640,7 @@ fun AdaptiveNavigationShell(
                 onSelected = onPageSelected,
                 hideBottomBar = chromeSpec.hideBottomBar,
                 observeScroll = !chromeSpec.consumeOuterScroll && !pagerState.isScrollInProgress,
+                autoCompactNavigationBar = autoCompactGlasmioNavigationBar,
                 useNavigationRail = useNavigationRail,
                 topBar = chromeSpec.glasmioTopBar,
                 modifier = Modifier.fillMaxSize().then(modifier),

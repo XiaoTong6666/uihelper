@@ -35,6 +35,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.LocalContentColor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -47,7 +50,11 @@ private data class AdaptiveOverscrollBaseline(
 )
 
 private val LocalAdaptiveOverscrollBaseline = staticCompositionLocalOf<AdaptiveOverscrollBaseline?> { null }
+private object DisabledHapticFeedback : HapticFeedback {
+    override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
+}
 
+/** Installs consumer-owned appearance, interaction and layout defaults. */
 @Composable
 fun AdaptiveTheme(
     uiMode: UiMode,
@@ -55,6 +62,11 @@ fun AdaptiveTheme(
     materialColorScheme: ColorScheme? = null,
     themeController: ThemeController? = null,
     glassTypography: Typography? = null,
+    glasmioConfig: GlasmioConfig = GlasmioConfig(),
+    miuixConfig: MiuixConfig = MiuixConfig(),
+    interactionConfig: InteractionConfig = InteractionConfig(),
+    responsiveConfig: ResponsiveConfig = ResponsiveConfig(),
+    contentSpacing: ContentSpacingConfig = ContentSpacingConfig(),
     content: @Composable () -> Unit,
 ) {
     val colorSchemeMode = remember(darkTheme) {
@@ -80,6 +92,13 @@ fun AdaptiveTheme(
     CompositionLocalProvider(
         LocalUiMode provides mode,
         LocalAdaptiveOverscrollBaseline provides overscrollBaseline,
+        LocalGlasmioConfig provides glasmioConfig,
+        LocalMiuixConfig provides miuixConfig,
+        LocalInteractionConfig provides interactionConfig,
+        LocalResponsiveConfig provides responsiveConfig,
+        LocalContentSpacingConfig provides contentSpacing,
+        LocalHapticFeedback provides if (interactionConfig.hapticFeedbackEnabled) LocalHapticFeedback.current else DisabledHapticFeedback,
+        LocalOverscrollFactory provides if (interactionConfig.overscrollEnabled) LocalOverscrollFactory.current else null,
     ) {
         MaterialTheme(colorScheme = scheme, typography = typography, shapes = shapes) {
             MiuixTheme(controller = themeController ?: defaultMiuixController) {
@@ -160,7 +179,7 @@ fun AdaptiveInteractionRuntime(content: @Composable () -> Unit) {
 
     CompositionLocalProvider(
         LocalIndication provides if (uiMode == UiMode.Miuix) miuixIndication else materialIndication,
-        LocalOverscrollFactory provides adaptiveOverscrollFactory(
+        LocalOverscrollFactory provides if (!LocalInteractionConfig.current.overscrollEnabled) null else adaptiveOverscrollFactory(
             uiMode = uiMode,
             platformOverscrollFactory = platformOverscrollFactory,
         ),

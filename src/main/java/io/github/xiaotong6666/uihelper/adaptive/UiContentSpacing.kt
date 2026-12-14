@@ -16,21 +16,28 @@
 
 package io.github.xiaotong6666.uihelper.adaptive
 
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import io.github.xiaotong6666.uihelper.mode.ContentSpacingConfig
+import io.github.xiaotong6666.uihelper.mode.LocalContentSpacingConfig
 
 /**
  * Per-screen spacing presets for consumers that need to preserve their existing dimensions.
  * These values intentionally do not enforce a uniform spacing scale across screens.
  */
 object UiContentSpacing {
-    val MiuixHorizontal = 12.dp
-    val MaterialHorizontal = 16.dp
-    val PageTop = 12.dp
-    val DashboardItemGapMiuix = 12.dp
-    val DashboardItemGapMaterial = 16.dp
-    val DashboardBottom = 16.dp
-    val SettingsItemGap = 6.dp
-    val SettingsBottom = 24.dp
-    val DetailItemGap = 12.dp
-    val DetailBottom = 20.dp
+    private val defaults = ContentSpacingConfig()
+    val current: ContentSpacingConfig
+        @Composable @ReadOnlyComposable get() = LocalContentSpacingConfig.current
+
+    val MiuixHorizontal = defaults.miuixHorizontal
+    val MaterialHorizontal = defaults.materialHorizontal
+    val PageTop = defaults.pageTop
+    val DashboardItemGapMiuix = defaults.dashboardItemGapMiuix
+    val DashboardItemGapMaterial = defaults.dashboardItemGapMaterial
+    val DashboardBottom = defaults.dashboardBottom
+    val SettingsItemGap = defaults.settingsItemGap
+    val SettingsBottom = defaults.settingsBottom
+    val DetailItemGap = defaults.detailItemGap
+    val DetailBottom = defaults.detailBottom
 }

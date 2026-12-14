@@ -105,6 +105,7 @@ import io.github.neoruaa.glasmio.ui.GlasmioSidebarToggleIcon
 import io.github.xiaotong6666.uihelper.R
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
+import io.github.xiaotong6666.uihelper.glasmio.LocalGlasmioNavigationBackdrop
 
 internal class GlasmioPageScrollRegistry {
     val states = mutableStateMapOf<Int, ScrollableState>()
@@ -429,6 +430,7 @@ internal fun GlasmioShellChrome(
     onSelected: (Int) -> Unit,
     hideBottomBar: Boolean,
     observeScroll: Boolean,
+    autoCompactNavigationBar: Boolean,
     useNavigationRail: Boolean,
     modifier: Modifier = Modifier,
     topBar: ComposableContent? = null,
@@ -436,7 +438,7 @@ internal fun GlasmioShellChrome(
 ) {
     val registry = remember { GlasmioPageScrollRegistry() }
     GlasmioContent {
-        val backdrop = rememberLayerBackdrop()
+        val backdrop = LocalGlasmioNavigationBackdrop.current ?: rememberLayerBackdrop()
         val motion = remember { GlasmioNavHeaderMotion(selectedIndex) { _, _, _ -> GlasmioNavigationOperation.Tab } }
         LaunchedEffect(selectedIndex, settledIndex, pagerScrolling) {
             if (motion.interactionKey != selectedIndex) {
@@ -450,8 +452,11 @@ internal fun GlasmioShellChrome(
         val showBottom = !hideBottomBar && !showSidebar
         val navigationScroll = rememberGlasmioNavigationScrollState(
             scrollState = registry.states[selectedIndex],
-            enabled = observeScroll && showBottom,
+            enabled = observeScroll && showBottom && autoCompactNavigationBar,
         )
+        LaunchedEffect(navigationScroll, autoCompactNavigationBar) {
+            if (!autoCompactNavigationBar) navigationScroll.expand()
+        }
         val pageHandle = remember(navigationScroll) {
             PageHostHandle(nestedScrollConnection = navigationScroll.nestedScrollConnection)
         }

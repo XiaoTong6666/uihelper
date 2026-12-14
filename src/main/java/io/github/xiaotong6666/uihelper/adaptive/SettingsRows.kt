@@ -77,12 +77,12 @@ import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
 import io.github.neoruaa.glasmio.icons.SfIcon
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioAdaptiveIcon
 import io.github.neoruaa.glasmio.preference.GlasmioPreferenceGroupTitle
-import io.github.neoruaa.glasmio.preference.GlasmioSwitchPreference
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioListRow
 import io.github.neoruaa.glasmio.ui.GlasmioPopUpButton
 import io.github.neoruaa.glasmio.ui.GlasmioSwitch
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.LocalGlasmioConfig
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.popup.OffsetAnchoredPopupMenu
 import io.github.xiaotong6666.uihelper.popup.PopupMenuAlignment
@@ -433,6 +433,7 @@ fun NativeSettingsMainSwitchItem(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
+    glasmioOnTintColor: Color = LocalGlasmioConfig.current.switchOnTintColor,
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsToggleItemMiuix(
@@ -448,7 +449,9 @@ fun NativeSettingsMainSwitchItem(
                 GlasmioListRow(
                     title = title,
                     subtitle = description,
-                    trailing = { GlasmioSwitch(checked, onCheckedChange) },
+                    trailing = {
+                        GlasmioSwitch(checked, onCheckedChange, onTintColor = glasmioOnTintColor)
+                    },
                     showTopSeparator = false,
                 )
             }
@@ -642,6 +645,7 @@ fun NativeSettingsToggleItem(
     materialShapes: ListItemShapes? = null,
     materialColors: ListItemColors = NativeSettingsItemColors(),
     materialIconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    glasmioOnTintColor: Color = LocalGlasmioConfig.current.switchOnTintColor,
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsToggleItemMiuix(
@@ -653,31 +657,26 @@ fun NativeSettingsToggleItem(
         )
 
         UiMode.Glasmio -> GlasmioContent {
-            if (stackGlasmioSettingAccessory()) {
-                GlasmioPreferenceEntry(
-                    title = { Text(title, style = IosTypography.body, color = LocalGlassColors.current.content) },
-                    modifier = modifier,
-                    description = description,
-                    icon = icon?.let { { GlasmioSettingsIcon(it) } },
-                    content = {
-                        Box(Modifier.padding(top = 8.dp)) {
-                            GlasmioSwitch(checked = checked, onCheckedChange = onCheckedChange)
-                        }
-                    },
-                    onClick = { onCheckedChange(!checked) },
-                    showTopSeparator = (LocalNativeSettingsGroupPosition.current?.index ?: 0) > 0,
-                )
-            } else {
-                GlasmioSwitchPreference(
-                    title = { Text(title, style = IosTypography.body, color = LocalGlassColors.current.content) },
-                    modifier = modifier,
-                    description = description,
-                    icon = icon?.let { { GlasmioSettingsIcon(it) } },
+            val stacked = stackGlasmioSettingAccessory()
+            val switch: @Composable () -> Unit = {
+                GlasmioSwitch(
                     checked = checked,
                     onCheckedChange = onCheckedChange,
-                    showTopSeparator = (LocalNativeSettingsGroupPosition.current?.index ?: 0) > 0,
+                    onTintColor = glasmioOnTintColor,
                 )
             }
+            GlasmioPreferenceEntry(
+                title = { Text(title, style = IosTypography.body, color = LocalGlassColors.current.content) },
+                modifier = modifier,
+                description = description,
+                icon = icon?.let { { GlasmioSettingsIcon(it) } },
+                content = if (stacked) {
+                    { Box(Modifier.padding(top = 8.dp)) { switch() } }
+                } else null,
+                trailingContent = if (stacked) null else switch,
+                onClick = { onCheckedChange(!checked) },
+                showTopSeparator = (LocalNativeSettingsGroupPosition.current?.index ?: 0) > 0,
+            )
         }
 
         UiMode.Material -> {
@@ -850,7 +849,7 @@ private fun GlasmioSettingsIconSlot(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun GlasmioSettingsIcon(icon: ImageVector, tint: Color = LocalGlassColors.current.accent) {
+private fun GlasmioSettingsIcon(icon: ImageVector, tint: Color = glasmioSettingsAccentColor()) {
     GlasmioSettingsIconSlot {
         // Use native symbols where the library ships an equivalent; preserve custom vectors otherwise.
         GlasmioAdaptiveIcon(icon, null, modifier = Modifier.size(23.dp), tint = tint, size = 23.dp)
@@ -872,7 +871,12 @@ fun GlasmioSettingsAccessory(symbol: String, contentDescription: String? = null,
 }
 
 @Composable
-fun glasmioSettingsAccentColor(): Color = LocalGlassColors.current.accent
+fun glasmioSettingsAccentColor(): Color {
+    val config = LocalGlasmioConfig.current
+    val colors = LocalGlassColors.current
+    return config.settingsIconTint.takeIf { it != Color.Unspecified }
+        ?: if (config.monochromeSettingsIcons) colors.content else colors.accent
+}
 
 @Composable
 fun NativeSettingsIconTile(
@@ -883,7 +887,7 @@ fun NativeSettingsIconTile(
     glasmioTint: Color? = null,
 ) {
     if (LocalUiMode.current == UiMode.Glasmio) {
-        GlasmioContent { Box(modifier) { GlasmioSettingsIcon(icon, glasmioTint ?: LocalGlassColors.current.accent) } }
+        GlasmioContent { Box(modifier) { GlasmioSettingsIcon(icon, glasmioTint ?: glasmioSettingsAccentColor()) } }
         return
     }
     NativeSettingsIconTile(modifier = modifier) {

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.luminance
+import io.github.xiaotong6666.uihelper.mode.LocalGlasmioConfig
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.core.LocalGlasmioDisplayCutoutFixEnabled
 import io.github.neoruaa.glasmio.glass.LocalBlurBackdrop
@@ -44,6 +45,7 @@ fun GlasmioContent(content: @Composable () -> Unit) {
             isDark = scheme.background.luminance() < 0.5f,
             colorScheme = scheme,
             typography = MaterialTheme.typography,
+            appearance = LocalGlasmioConfig.current.appearance,
             content = content,
         )
     }

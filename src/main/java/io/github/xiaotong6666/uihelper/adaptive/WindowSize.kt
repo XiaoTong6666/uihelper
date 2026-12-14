@@ -19,6 +19,8 @@ package io.github.xiaotong6666.uihelper.adaptive
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
+import io.github.xiaotong6666.uihelper.mode.LocalResponsiveConfig
+import io.github.xiaotong6666.uihelper.mode.ResponsiveConfig
 
 @Composable
 fun shouldShowSplitPane(): Boolean {
@@ -26,8 +28,13 @@ fun shouldShowSplitPane(): Boolean {
     val density = LocalResources.current.displayMetrics.density
     val widthDp = windowInfo.containerSize.width / density
     val heightDp = windowInfo.containerSize.height / density
-    return shouldUseNavigationRail(widthDp, heightDp)
+    return shouldUseNavigationRail(widthDp, heightDp, LocalResponsiveConfig.current)
 }
 
 /** Maintain the configured 840dp / landscape-600dp transition independent of UI font scaling. */
-internal fun shouldUseNavigationRail(widthDp: Float, heightDp: Float): Boolean = widthDp >= 840f || (widthDp >= 600f && widthDp > 0f && heightDp / widthDp < 1.2f)
+internal fun shouldUseNavigationRail(
+    widthDp: Float,
+    heightDp: Float,
+    config: ResponsiveConfig = ResponsiveConfig(),
+): Boolean = widthDp >= config.navigationRailWidth.value ||
+    (widthDp >= config.landscapeNavigationRailWidth.value && widthDp > 0f && heightDp / widthDp < config.landscapeAspectRatio)

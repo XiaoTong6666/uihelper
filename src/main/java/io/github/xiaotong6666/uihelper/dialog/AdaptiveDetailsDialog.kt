@@ -86,6 +86,7 @@ fun AdaptiveDetailsDialog(
             visible = show,
             modifier = modifier,
             scrollContent = false,
+            fitContent = false,
             onDismissFinished = onDismissFinished,
         ) {
             Row(

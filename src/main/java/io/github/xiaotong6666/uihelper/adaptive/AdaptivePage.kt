@@ -33,6 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.xiaotong6666.uihelper.mode.LocalContentSpacingConfig
+import io.github.xiaotong6666.uihelper.mode.LocalInteractionConfig
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.utils.overScrollVertical
@@ -40,20 +42,24 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 @Composable
 fun Modifier.adaptiveVerticalScrollFeedback(): Modifier = when (LocalUiMode.current) {
-    UiMode.Miuix -> this.scrollEndHaptic().overScrollVertical()
+    UiMode.Miuix -> {
+        val config = LocalInteractionConfig.current
+        this.then(if (config.hapticFeedbackEnabled) Modifier.scrollEndHaptic() else Modifier)
+            .then(if (config.overscrollEnabled) Modifier.overScrollVertical() else Modifier)
+    }
     UiMode.Material, UiMode.Glasmio -> this
 }
 
 @Composable
 fun Modifier.adaptiveViewportOverscroll(materialEffect: OverscrollEffect?): Modifier = when (LocalUiMode.current) {
     UiMode.Miuix -> this
-    UiMode.Material, UiMode.Glasmio -> if (materialEffect != null) this.overscroll(materialEffect) else this
+    UiMode.Material, UiMode.Glasmio -> if (materialEffect != null && LocalInteractionConfig.current.overscrollEnabled) this.overscroll(materialEffect) else this
 }
 
 @Composable
 fun adaptiveScrollableOverscrollEffect(materialEffect: OverscrollEffect?): OverscrollEffect? = when (LocalUiMode.current) {
     UiMode.Miuix -> null
-    UiMode.Material, UiMode.Glasmio -> materialEffect
+    UiMode.Material, UiMode.Glasmio -> materialEffect.takeIf { LocalInteractionConfig.current.overscrollEnabled }
 }
 
 @Composable
@@ -66,10 +72,7 @@ fun AdaptiveScrollColumn(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberScrollState()
-    val scrollFeedbackModifier = when (LocalUiMode.current) {
-        UiMode.Miuix -> Modifier.scrollEndHaptic().overScrollVertical()
-        UiMode.Material, UiMode.Glasmio -> Modifier
-    }
+    val scrollFeedbackModifier = Modifier.adaptiveVerticalScrollFeedback()
 
     Column(
         modifier = Modifier
@@ -89,9 +92,10 @@ fun SettingsSection(
     title: String,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val spacing = LocalContentSpacingConfig.current
     val horizontalPadding = when (LocalUiMode.current) {
-        UiMode.Miuix -> 12.dp
-        UiMode.Material, UiMode.Glasmio -> 16.dp
+        UiMode.Miuix -> spacing.miuixHorizontal
+        UiMode.Material, UiMode.Glasmio -> spacing.materialHorizontal
     }
 
     Column {

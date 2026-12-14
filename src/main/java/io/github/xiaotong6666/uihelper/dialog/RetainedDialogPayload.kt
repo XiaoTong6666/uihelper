@@ -28,13 +28,13 @@ class RetainedDialogPayload<T : Any> internal constructor(
  * Keeps the last non-null dialog payload alive while a skin with an exit animation is dismissing.
  *
  * The caller still owns visibility and business state. Material drops the payload immediately by
- * default because its platform dialog has no retained hide transition here; MIUIX keeps it until
+ * default because its platform dialog has no retained hide transition here; MIUIX and Glasmio keep it until
  * [RetainedDialogPayload.onDismissFinished].
  */
 @Composable
 fun <T : Any> rememberRetainedDialogPayload(
     value: T?,
-    retainDuringExit: Boolean = LocalUiMode.current == UiMode.Miuix,
+    retainDuringExit: Boolean = LocalUiMode.current != UiMode.Material,
 ): RetainedDialogPayload<T> {
     var retained by remember { mutableStateOf<T?>(value) }
     val currentValue by rememberUpdatedState(value)

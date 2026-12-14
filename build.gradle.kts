@@ -98,6 +98,7 @@ dependencies {
     implementation(libs.androidx.navigationevent.compose)
     implementation(libs.commonmark)
     implementation(libs.appiconloader)
+    implementation(libs.glasmio.ui)
     api(libs.miuix.ui)
     implementation(libs.miuix.icons)
     implementation(libs.miuix.blur)

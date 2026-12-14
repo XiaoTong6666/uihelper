@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
+import io.github.neoruaa.glasmio.ui.GlasmioSegmentedControl
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.Button
@@ -51,7 +53,17 @@ fun AdaptiveSingleChoiceButtonGroup(
     if (labels.isEmpty()) return
 
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> {
+        UiMode.Glasmio -> GlasmioContent {
+            GlasmioSegmentedControl(
+                items = labels.mapIndexed { index, label -> index to label },
+                selected = selectedIndex,
+                onSelected = onSelectedIndexChange,
+                modifier = modifier.fillMaxWidth(),
+                enabled = enabled,
+            )
+        }
+
+        UiMode.Material -> {
             val haptic = LocalHapticFeedback.current
             Row(
                 modifier = modifier.fillMaxWidth(),

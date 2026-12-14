@@ -54,6 +54,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
+import io.github.neoruaa.glasmio.glass.GlassEmphasis
+import io.github.neoruaa.glasmio.ui.GlasmioButton
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -236,7 +241,11 @@ fun AdaptiveFilledIconButton(
     content: @Composable () -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> FilledIconButton(
+        UiMode.Glasmio -> GlasmioContent {
+            GlasmioIconButton(onClick = onClick, modifier = modifier) { content() }
+        }
+
+        UiMode.Material -> FilledIconButton(
             onClick = onClick,
             modifier = modifier,
             colors = IconButtonDefaults.filledIconButtonColors(
@@ -267,7 +276,17 @@ fun AdaptiveButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> Button(
+        UiMode.Glasmio -> GlasmioContent {
+            GlasmioButton(
+                onClick = onClick,
+                modifier = modifier,
+                enabled = enabled,
+                emphasis = if (prominent) GlassEmphasis.Prominent else GlassEmphasis.Regular,
+                content = content,
+            )
+        }
+
+        UiMode.Material -> Button(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
@@ -298,7 +317,11 @@ fun AdaptiveTonalButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> FilledTonalButton(
+        UiMode.Glasmio -> GlasmioContent {
+            GlasmioButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+        }
+
+        UiMode.Material -> FilledTonalButton(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
@@ -355,7 +378,13 @@ fun AdaptiveCardSurface(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> {
+        UiMode.Glasmio -> GlasmioContent {
+            GlasmioCard(modifier = modifier) {
+                Column(modifier = Modifier.padding(contentPadding), content = content)
+            }
+        }
+
+        UiMode.Material -> {
             val colors = if (materialContainerColor == Color.Unspecified) {
                 CardDefaults.cardColors()
             } else {

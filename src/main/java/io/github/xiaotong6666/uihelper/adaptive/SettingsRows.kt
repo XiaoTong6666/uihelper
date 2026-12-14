@@ -68,6 +68,10 @@ import androidx.compose.ui.unit.dp
 import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsDropdownItemMiuix
 import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsNavigationItemMiuix
 import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsToggleItemMiuix
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
+import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
+import io.github.neoruaa.glasmio.ui.GlasmioListRow
+import io.github.neoruaa.glasmio.ui.GlasmioSwitch
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.popup.OffsetAnchoredPopupMenu
@@ -164,7 +168,11 @@ fun NativeSettingsGroup(
             Column(modifier = Modifier.fillMaxWidth(), content = content)
         }
 
-        UiMode.Material, UiMode.Glasmio -> Column(
+        UiMode.Glasmio -> GlasmioContent {
+            GlasmioGroupedList(modifier = modifier, content = content)
+        }
+
+        UiMode.Material -> Column(
             modifier = modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             content = content,
@@ -261,7 +269,28 @@ fun NativeSettingsItem(
             }
         }
 
-        UiMode.Material, UiMode.Glasmio -> {
+        UiMode.Glasmio -> GlasmioContent {
+            GlasmioListRow(
+                titleContent = { Text(headline, style = MaterialTheme.typography.bodyLarge) },
+                modifier = modifier,
+                onClick = onClick,
+                enabled = enabled,
+                leading = leadingContent,
+                subtitleContent = supportingContent?.let { supporting ->
+                    @Composable {
+                        CompositionLocalProvider(
+                            LocalTextStyle provides MaterialTheme.typography.bodySmall,
+                            LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant,
+                            content = supporting,
+                        )
+                    }
+                },
+                trailing = trailingContent,
+                showTopSeparator = index > 0,
+            )
+        }
+
+        UiMode.Material -> {
             val materialSupporting: (@Composable () -> Unit)? = if (supportingContent == null) {
                 null
             } else {
@@ -335,7 +364,18 @@ fun NativeSettingsNavigationItem(
             onClick = onClick,
         )
 
-        UiMode.Material, UiMode.Glasmio -> NativeSettingsItem(
+        UiMode.Glasmio -> GlasmioContent {
+            GlasmioListRow(
+                title = title,
+                modifier = modifier,
+                subtitle = description,
+                leading = icon?.let { { Icon(it, contentDescription = null) } },
+                onClick = onClick,
+                showTopSeparator = false,
+            )
+        }
+
+        UiMode.Material -> NativeSettingsItem(
             headline = title,
             modifier = modifier,
             materialShapes = NativeSettingsItemShapes(index = 0, count = 1),
@@ -380,7 +420,18 @@ fun NativeSettingsMainSwitchItem(
             onToggle = { onCheckedChange(!checked) },
         )
 
-        UiMode.Material, UiMode.Glasmio -> Surface(
+        UiMode.Glasmio -> GlasmioContent {
+            GlasmioGroupedList(modifier = modifier) {
+                GlasmioListRow(
+                    title = title,
+                    subtitle = description,
+                    trailing = { GlasmioSwitch(checked, onCheckedChange) },
+                    showTopSeparator = false,
+                )
+            }
+        }
+
+        UiMode.Material -> Surface(
             modifier = modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.extraLarge)
@@ -578,7 +629,18 @@ fun NativeSettingsToggleItem(
             onToggle = { onCheckedChange(!checked) },
         )
 
-        UiMode.Material, UiMode.Glasmio -> {
+        UiMode.Glasmio -> GlasmioContent {
+            GlasmioListRow(
+                title = title,
+                modifier = modifier,
+                subtitle = description,
+                leading = icon?.let { { Icon(it, contentDescription = null, tint = materialIconTint) } },
+                trailing = { GlasmioSwitch(checked, onCheckedChange) },
+                showTopSeparator = false,
+            )
+        }
+
+        UiMode.Material -> {
             val shapes = materialShapes ?: NativeSettingsItemShapes(index = 0, count = 1)
             NativeSettingsItem(
                 headline = title,

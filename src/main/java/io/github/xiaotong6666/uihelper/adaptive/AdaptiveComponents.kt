@@ -77,6 +77,8 @@ import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsNavigationItemMiu
 import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsToggleItemMiuix
 import io.github.xiaotong6666.uihelper.miuix.primitive.StatusChipMiuix
 import io.github.xiaotong6666.uihelper.miuix.primitive.WarningBannerMiuix
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
+import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.model.GridActionItem
@@ -188,7 +190,8 @@ fun PrimaryActionButton(
 fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsGroupMiuix(content)
-        UiMode.Material, UiMode.Glasmio -> SettingsGroupMaterial(content)
+        UiMode.Glasmio -> GlasmioContent { GlasmioGroupedList(content = content) }
+        UiMode.Material -> SettingsGroupMaterial(content)
     }
 }
 

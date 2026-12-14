@@ -43,6 +43,7 @@ data class AppChromeSpec(
     val overlayContent: (@Composable (PaddingValues) -> Unit)? = null,
     val hideBottomBar: Boolean = false,
     val consumeOuterScroll: Boolean = false,
+    val glasmioTopBar: ComposableContent? = null,
 )
 
 internal class AppChromeState {

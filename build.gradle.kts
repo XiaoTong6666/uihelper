@@ -99,6 +99,7 @@ dependencies {
     implementation(libs.commonmark)
     implementation(libs.appiconloader)
     implementation(libs.glasmio.ui)
+    implementation(libs.glasmio.scaffold)
     api(libs.miuix.ui)
     implementation(libs.miuix.icons)
     implementation(libs.miuix.blur)

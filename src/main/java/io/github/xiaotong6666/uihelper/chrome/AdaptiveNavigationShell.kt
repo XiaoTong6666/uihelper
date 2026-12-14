@@ -148,6 +148,9 @@ data class NavigationShellItem(
      * [pagerSwipeExclusion] region to that child.
      */
     val pagerGesturePolicy: NavigationShellPagerGesturePolicy = NavigationShellPagerGesturePolicy.Default,
+    /** Optional Glasmio semantic symbol names; other skins keep their caller-owned vectors. */
+    val glasmioSymbol: String? = null,
+    val glasmioSelectedSymbol: String? = null,
 )
 
 enum class NavigationShellPagerGesturePolicy {
@@ -624,7 +627,66 @@ fun AdaptiveNavigationShell(
             }
         }
 
-        UiMode.Material, UiMode.Glasmio -> {
+        UiMode.Glasmio -> {
+            GlasmioShellChrome(
+                items = items,
+                selectedIndex = activePageIndex,
+                onSelected = onPageSelected,
+                hideBottomBar = chromeSpec.hideBottomBar,
+                observeScroll = !chromeSpec.consumeOuterScroll && !pagerState.isScrollInProgress,
+                useNavigationRail = useNavigationRail,
+                topBar = chromeSpec.glasmioTopBar,
+                modifier = Modifier.fillMaxSize().then(modifier),
+            ) { padding, pageHandle ->
+                CompositionLocalProvider(
+                    LocalAppChromeState provides appChromeState,
+                    LocalPagerSwipeExclusionRegistry provides pagerSwipeExclusions,
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().pagerSwipeExclusionHost(
+                            registry = pagerSwipeExclusions,
+                            page = settledPage,
+                            pagerState = pagerState,
+                            enabled = swipeNavigationEnabled && pageUsesRegionAwarePager,
+                            settleAnimationSpec = PagerNavigationSpringSpec,
+                        ),
+                    ) {
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxSize().pagerGestureOverride(
+                                pagerState = pagerState,
+                                mode = pagerMode,
+                                enabled = useCustomPagerGestures,
+                            ),
+                            beyondViewportPageCount = if (contentReady) minOf(3, items.lastIndex) else 0,
+                            overscrollEffect = null,
+                            userScrollEnabled = swipeNavigationEnabled && !pageUsesRegionAwarePager && !interceptPagerGestures,
+                            pageNestedScrollConnection = if (interceptPagerGestures) {
+                                PagerGestureNestedScrollConnection
+                            } else {
+                                pageNestedScrollConnection(pagerState, Orientation.Horizontal)
+                            },
+                            flingBehavior = flingBehavior(pagerState, snapAnimationSpec = PagerNavigationSpringSpec),
+                        ) { page ->
+                            if (!contentReady && page != settledPage) return@HorizontalPager
+                            val current = page == currentContentPageIndex
+                            CompositionLocalProvider(
+                                LocalPagerSwipeExclusionPage provides page,
+                                LocalGlasmioPageIndex provides page,
+                            ) {
+                                // Only the active vertical scroller drives the native glass bar.
+                                Box(if (current) pageHandle.nestedScroll(Modifier.fillMaxSize()) else Modifier.fillMaxSize()) {
+                                    content(page, padding, current, Modifier)
+                                }
+                            }
+                        }
+                        chromeSpec.overlayContent?.invoke(padding)
+                    }
+                }
+            }
+        }
+
+        UiMode.Material -> {
             val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
             val surfaces = materialSurfaceLadder()
             val pageHostHandle = remember(scrollBehavior, isTopBarScrollable) {

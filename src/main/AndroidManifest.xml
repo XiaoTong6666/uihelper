@@ -4,5 +4,5 @@
          uihelper/miuix/effect/Blur.kt and an opaque surface is used below 33. -->
     <!-- Glasmio has a minimum of API 31. AdaptiveTheme resolves it to Material below
          API 31; native Glasmio entry points are reached only through that mode. -->
-    <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur,io.github.neoruaa.glasmio.core,io.github.neoruaa.glasmio.icons,io.github.neoruaa.glasmio.glass,io.github.neoruaa.glasmio.ui" />
+    <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur,io.github.neoruaa.glasmio.core,io.github.neoruaa.glasmio.icons,io.github.neoruaa.glasmio.glass,io.github.neoruaa.glasmio.ui,io.github.neoruaa.glasmio.scaffold" />
 </manifest>

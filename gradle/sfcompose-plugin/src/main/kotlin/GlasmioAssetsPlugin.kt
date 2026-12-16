@@ -10,8 +10,16 @@ import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
-import org.gradle.api.tasks.*
-import org.gradle.kotlin.dsl.*
+import org.gradle.api.tasks.CacheableTask
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
+import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.register
 import org.gradle.process.ExecOperations
 import java.io.File
 import javax.inject.Inject
@@ -75,6 +83,10 @@ class GlasmioAssetsPlugin : Plugin<Project> {
 
     private fun Project.configureAssets() {
         if (!providers.gradleProperty("uihelper.glasmio.shrink").map(String::toBooleanStrict).getOrElse(true)) return
+        val shrinkDebug = providers.gradleProperty("uihelper.glasmio.shrinkDebug")
+            .map(String::toBooleanStrict)
+            .getOrElse(false)
+        val buildTypes = if (shrinkDebug) setOf("release", "debug") else setOf("release")
         val keepSymbols = providers.gradleProperty("uihelper.glasmio.keep")
             .map { value -> value.split(',').map(String::trim).filter(String::isNotEmpty) }
             .orElse(emptyList())
@@ -93,13 +105,13 @@ class GlasmioAssetsPlugin : Plugin<Project> {
         } + additionalSources.map { root ->
             fileTree(root) { include("**/*.kt", "**/*.java", "**/*.xml") }
         }
-        fun resource(name: String): String =
-            checkNotNull(GlasmioAssetsPlugin::class.java.classLoader.getResourceAsStream(name)) { "Missing $name" }
-                .bufferedReader().use { it.readText() }
+        fun resource(name: String): String = checkNotNull(GlasmioAssetsPlugin::class.java.classLoader.getResourceAsStream(name)) { "Missing $name" }
+            .bufferedReader().use { it.readText() }
         val script = resource("shrink.py")
         val names = resource("glasmio-0.1.6.txt")
         val components = extensions.getByType<ApplicationAndroidComponentsExtension>()
-        components.onVariants(components.selector().withBuildType("release")) { variant ->
+        components.onVariants { variant ->
+            if (variant.buildType !in buildTypes) return@onVariants
             val task = tasks.register<ShrinkGlasmioAssets>("shrink${variant.name.replaceFirstChar(Char::uppercaseChar)}GlasmioAssets") {
                 packager.set(script)
                 manifest.set(names)

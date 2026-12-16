@@ -19,9 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import io.github.neoruaa.glasmio.core.IosTypography
-import io.github.neoruaa.glasmio.core.LocalGlassColors
-import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +29,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.neoruaa.glasmio.core.IosTypography
+import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
@@ -127,8 +127,11 @@ fun AdaptiveDetailValueRow(
                                 raw,
                                 modifier = Modifier.fillMaxWidth(),
                                 color = colors.secondaryContent,
-                                style = if (detailMonospace) IosTypography.footnote.copy(fontFamily = FontFamily.Monospace)
-                                else IosTypography.footnote,
+                                style = if (detailMonospace) {
+                                    IosTypography.footnote.copy(fontFamily = FontFamily.Monospace)
+                                } else {
+                                    IosTypography.footnote
+                                },
                             )
                         }
                     }

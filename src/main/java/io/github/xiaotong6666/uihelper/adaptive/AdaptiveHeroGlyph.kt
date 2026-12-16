@@ -2,6 +2,9 @@
  * Copyright (C) 2026 XiaoTong6666
  * Licensed under the Apache License, Version 2.0
  */
+
+@file:Suppress("ktlint:standard:function-naming")
+
 package io.github.xiaotong6666.uihelper.adaptive
 
 import androidx.compose.foundation.background
@@ -60,6 +63,7 @@ fun AdaptiveHeroGlyph(
                 ) { content(colors.onSurface) }
             }
         }
+
         UiMode.Glasmio -> GlasmioContent {
             val colors = LocalGlassColors.current
             Box(
@@ -70,6 +74,7 @@ fun AdaptiveHeroGlyph(
                 contentAlignment = Alignment.Center,
             ) { content(colors.content) }
         }
+
         UiMode.Material -> Box(
             modifier.size(containerSize).background(
                 if (surfaceColor == Color.Unspecified) MaterialTheme.colorScheme.surfaceContainer else surfaceColor,

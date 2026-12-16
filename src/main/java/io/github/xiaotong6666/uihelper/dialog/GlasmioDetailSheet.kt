@@ -2,6 +2,9 @@
  * Copyright (C) 2026 XiaoTong6666
  * Licensed under the Apache License, Version 2.0
  */
+
+@file:Suppress("ktlint:standard:function-naming")
+
 package io.github.xiaotong6666.uihelper.dialog
 
 import androidx.compose.foundation.layout.Arrangement
@@ -28,9 +31,9 @@ import io.github.neoruaa.glasmio.ui.GlasmioSheetToolbarButton
 import io.github.neoruaa.glasmio.ui.GlasmioSheetTopToolbar
 import io.github.neoruaa.glasmio.ui.LocalGlasmioSheetContentPadding
 import io.github.neoruaa.glasmio.ui.rememberGlasmioSheetState
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.xiaotong6666.uihelper.mode.LocalContentSpacingConfig
 import io.github.xiaotong6666.uihelper.mode.LocalGlasmioConfig
-import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import kotlinx.coroutines.flow.first
 
 /** Native sheet with a fixed action area. [fitContent] controls the detent independently of [scrollContent]. */
@@ -55,8 +58,9 @@ fun GlasmioDetailSheet(
         var wasVisible by remember { mutableStateOf(visible) }
         val finished by rememberUpdatedState(onDismissFinished)
         LaunchedEffect(visible) {
-            if (visible) wasVisible = true
-            else if (wasVisible) {
+            if (visible) {
+                wasVisible = true
+            } else if (wasVisible) {
                 snapshotFlow { !sheetState.isVisible && !sheetState.isAnimationRunning }.first { it }
                 wasVisible = false
                 finished()

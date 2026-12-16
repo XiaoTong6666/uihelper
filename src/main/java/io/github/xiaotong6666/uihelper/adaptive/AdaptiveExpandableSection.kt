@@ -50,12 +50,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
-import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
-import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
-import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
 import io.github.neoruaa.glasmio.core.IosTextStyle
 import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
+import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ExpandLess
@@ -176,8 +176,11 @@ fun AdaptiveExpandableSection(
                 }
                 if (showDivider && !grouped) AdaptiveHorizontalDivider(Modifier.padding(horizontal = 16.dp))
             }
-            if (grouped) Column(modifier.fillMaxWidth()) { section() }
-            else GlasmioInsetSurface(modifier = modifier.fillMaxWidth()) { section() }
+            if (grouped) {
+                Column(modifier.fillMaxWidth()) { section() }
+            } else {
+                GlasmioInsetSurface(modifier = modifier.fillMaxWidth()) { section() }
+            }
         },
         material = {
             val interactionSource = remember { MutableInteractionSource() }

@@ -2,25 +2,28 @@
  * Copyright (C) 2026 XiaoTong6666
  * Licensed under the Apache License, Version 2.0
  */
+
+@file:Suppress("ktlint:standard:function-naming")
+
 package io.github.xiaotong6666.uihelper.glasmio
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Transition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
-import com.kyant.capsule.ContinuousRoundedRectangle
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,28 +32,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
-import io.github.neoruaa.glasmio.core.IosTypography
+import androidx.compose.ui.unit.dp
+import com.kyant.capsule.ContinuousRoundedRectangle
+import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.core.IosTextStyle
 import io.github.neoruaa.glasmio.core.IosTextVariant
-import io.github.neoruaa.glasmio.core.GlasmioTheme
+import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.core.LocalGlassDimensions
 import io.github.neoruaa.glasmio.core.systemGray5
 import io.github.neoruaa.glasmio.glass.GlassSurface
 import io.github.neoruaa.glasmio.glass.NavigationGlassMaterial
-import io.github.neoruaa.glasmio.ui.GlasmioListRow
-import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
 import io.github.neoruaa.glasmio.icons.SfIcon
+import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.ui.GlasmioListRow
 
-private fun collapsedEnter(): EnterTransition =
-    expandVertically(tween(280, delayMillis = 90), expandFrom = Alignment.Top) +
-        fadeIn(tween(150, delayMillis = 90))
+private fun collapsedEnter(): EnterTransition = expandVertically(tween(280, delayMillis = 90), expandFrom = Alignment.Top) +
+    fadeIn(tween(150, delayMillis = 90))
 
-private fun collapsedExit(): ExitTransition =
-    shrinkVertically(tween(280), shrinkTowards = Alignment.Top) + fadeOut(tween(150))
+private fun collapsedExit(): ExitTransition = shrinkVertically(tween(280), shrinkTowards = Alignment.Top) + fadeOut(tween(150))
 
 /** Share the same expansion state as the header to coordinate overview and detail motion. */
 @Composable
@@ -155,10 +156,15 @@ fun GlasmioCardRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     trailing?.invoke()
-                    if (showDisclosure) SfIcon(
-                        "chevron.forward", null, size = 18.dp,
-                        tint = LocalGlassColors.current.tertiaryContent, mirrored = true,
-                    )
+                    if (showDisclosure) {
+                        SfIcon(
+                            "chevron.forward",
+                            null,
+                            size = 18.dp,
+                            tint = LocalGlassColors.current.tertiaryContent,
+                            mirrored = true,
+                        )
+                    }
                 }
             }
             GlasmioPreferenceEntry(
@@ -237,7 +243,6 @@ fun GlasmioFeatureSurface(
     }
 }
 
-
 /** Compact nested content, distinct from the outer regular-radius card. */
 @Composable
 fun GlasmioInsetSurface(
@@ -275,9 +280,13 @@ fun GlasmioContentText(
             text = text,
             modifier = modifier,
             style = style,
-            color = if (color != Color.Unspecified) color else when (role) {
-                IosTextStyle.Caption1, IosTextStyle.Caption2, IosTextStyle.Footnote, IosTextStyle.Subheadline -> colors.secondaryContent
-                else -> colors.content
+            color = if (color != Color.Unspecified) {
+                color
+            } else {
+                when (role) {
+                    IosTextStyle.Caption1, IosTextStyle.Caption2, IosTextStyle.Footnote, IosTextStyle.Subheadline -> colors.secondaryContent
+                    else -> colors.content
+                }
             },
             maxLines = maxLines,
             overflow = overflow,

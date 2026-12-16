@@ -47,8 +47,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
 import io.github.xiaotong6666.uihelper.adaptive.UiContentSpacing
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
 import io.github.xiaotong6666.uihelper.material.materialAccentIconButtonColors
 import io.github.xiaotong6666.uihelper.material.materialChromeIconButtonColors
 import io.github.xiaotong6666.uihelper.material.scaffold.ExpressiveScaffold

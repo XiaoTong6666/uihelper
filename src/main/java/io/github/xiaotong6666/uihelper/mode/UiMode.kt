@@ -27,8 +27,7 @@ enum class UiMode(val value: String) {
 
     fun isSupported(sdk: Int = Build.VERSION.SDK_INT): Boolean = this != Glasmio || sdk >= 31
 
-    fun supportedOrFallback(sdk: Int = Build.VERSION.SDK_INT): UiMode =
-        if (isSupported(sdk)) this else Material
+    fun supportedOrFallback(sdk: Int = Build.VERSION.SDK_INT): UiMode = if (isSupported(sdk)) this else Material
 
     companion object {
         fun available(sdk: Int = Build.VERSION.SDK_INT): List<UiMode> = entries.filter { it.isSupported(sdk) }

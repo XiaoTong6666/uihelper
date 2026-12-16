@@ -4,104 +4,106 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+@file:Suppress("ktlint:standard:function-naming")
+
 package io.github.xiaotong6666.uihelper.chrome
 
-import androidx.compose.foundation.gestures.ScrollableState
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.ScrollState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.captionBar
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
-import androidx.compose.runtime.State
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.semantics.heading
-import io.github.neoruaa.glasmio.core.IosTypography
-import io.github.neoruaa.glasmio.core.IosPageHorizontalPadding
-import io.github.neoruaa.glasmio.core.LocalGlassColors
-import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
-import io.github.neoruaa.glasmio.glass.createAnimatedBlurComposeRenderEffect
-import io.github.neoruaa.glasmio.glass.LocalBlurBackdrop
-import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
-import io.github.neoruaa.glasmio.scaffold.GlasmioNavigationScaffold
-import io.github.neoruaa.glasmio.scaffold.GlasmioHeaderSpec
-import io.github.neoruaa.glasmio.scaffold.GlasmioHeaderGroup
-import io.github.neoruaa.glasmio.scaffold.GlasmioHeaderAction
-import io.github.neoruaa.glasmio.scaffold.GlasmioHeaderScrollState
-import io.github.neoruaa.glasmio.scaffold.GlasmioHeaderCollapseDefaults
-import io.github.neoruaa.glasmio.scaffold.GlasmioNavigationOperation
-import io.github.neoruaa.glasmio.scaffold.GlasmioPageBody
-import io.github.neoruaa.glasmio.scaffold.GlasmioPageTitle
-import io.github.neoruaa.glasmio.scaffold.rememberGlasmioHeaderCollapseState
-import io.github.neoruaa.glasmio.scaffold.rememberGlasmioHeaderScrollEdgeState
-import io.github.neoruaa.glasmio.scaffold.navigation.GlasmioNavHeaderMotion
-import io.github.neoruaa.glasmio.ui.NavigationBarSurfaceHeight
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.captionBar
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.core.IosPageHorizontalPadding
+import io.github.neoruaa.glasmio.core.IosTypography
+import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
+import io.github.neoruaa.glasmio.glass.LocalBlurBackdrop
+import io.github.neoruaa.glasmio.glass.createAnimatedBlurComposeRenderEffect
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
 import io.github.neoruaa.glasmio.icons.SfSymbol
-import io.github.neoruaa.glasmio.scaffold.GlasmioScaffold
 import io.github.neoruaa.glasmio.scaffold.GlasmioAdaptiveNavigationScaffold
+import io.github.neoruaa.glasmio.scaffold.GlasmioHeaderAction
+import io.github.neoruaa.glasmio.scaffold.GlasmioHeaderCollapseDefaults
+import io.github.neoruaa.glasmio.scaffold.GlasmioHeaderGroup
+import io.github.neoruaa.glasmio.scaffold.GlasmioHeaderScrollState
+import io.github.neoruaa.glasmio.scaffold.GlasmioHeaderSpec
 import io.github.neoruaa.glasmio.scaffold.GlasmioNavigationLayout
+import io.github.neoruaa.glasmio.scaffold.GlasmioNavigationOperation
+import io.github.neoruaa.glasmio.scaffold.GlasmioNavigationScaffold
+import io.github.neoruaa.glasmio.scaffold.GlasmioPageBody
+import io.github.neoruaa.glasmio.scaffold.GlasmioPageTitle
+import io.github.neoruaa.glasmio.scaffold.GlasmioScaffold
 import io.github.neoruaa.glasmio.scaffold.glasmioAdaptiveContent
-import io.github.neoruaa.glasmio.scaffold.rememberGlasmioAdaptiveNavigationState
 import io.github.neoruaa.glasmio.scaffold.glasmioNavigationScrollHint
+import io.github.neoruaa.glasmio.scaffold.navigation.GlasmioNavHeaderMotion
+import io.github.neoruaa.glasmio.scaffold.rememberGlasmioAdaptiveNavigationState
+import io.github.neoruaa.glasmio.scaffold.rememberGlasmioHeaderCollapseState
+import io.github.neoruaa.glasmio.scaffold.rememberGlasmioHeaderScrollEdgeState
 import io.github.neoruaa.glasmio.scaffold.rememberGlasmioNavigationScrollState
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.neoruaa.glasmio.ui.GlasmioNavigationBar
-import io.github.neoruaa.glasmio.ui.GlasmioTabItem
-import io.github.neoruaa.glasmio.ui.GlasmioTopBar
-import io.github.neoruaa.glasmio.ui.GlasmioTopBarStyle
-import io.github.neoruaa.glasmio.ui.GlasmioToolbarDefaults
 import io.github.neoruaa.glasmio.ui.GlasmioSidebarRow
 import io.github.neoruaa.glasmio.ui.GlasmioSidebarToggleIcon
+import io.github.neoruaa.glasmio.ui.GlasmioTabItem
+import io.github.neoruaa.glasmio.ui.GlasmioToolbarDefaults
+import io.github.neoruaa.glasmio.ui.GlasmioTopBar
+import io.github.neoruaa.glasmio.ui.GlasmioTopBarStyle
+import io.github.neoruaa.glasmio.ui.NavigationBarSurfaceHeight
 import io.github.xiaotong6666.uihelper.R
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
@@ -133,14 +135,20 @@ fun AdaptiveGlasmioLargeTitle() {
             clip = blurPx >= 0.5f
             renderEffect = if (clip) {
                 createAnimatedBlurComposeRenderEffect(blurPx, android.graphics.Shader.TileMode.CLAMP, size)
-            } else null
+            } else {
+                null
+            }
         }.offset(y = (-10).dp).padding(horizontal = 4.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         spec.leading?.invoke()
-        Text(spec.title, style = IosTypography.largeTitle, fontWeight = FontWeight.Bold,
-            modifier = Modifier.semantics { heading() })
+        Text(
+            spec.title,
+            style = IosTypography.largeTitle,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
     }
 }
 
@@ -159,6 +167,7 @@ private fun rememberHeaderState(state: ScrollableState?): GlasmioHeaderScrollSta
     }
     val collapse = when (state) {
         is LazyListState -> rememberGlasmioHeaderCollapseState(state)
+
         is ScrollState -> {
             // v0.1.6 exposes the native breakpoint animation for lazy lists and grids only.
             val exit = with(LocalDensity.current) { GlasmioHeaderCollapseDefaults.ExitBreakpoint.toPx() }
@@ -174,6 +183,7 @@ private fun rememberHeaderState(state: ScrollableState?): GlasmioHeaderScrollSta
                 label = "GlasmioHeaderCollapse",
             )
         }
+
         else -> edge
     }
     return remember(collapse, edge) { GlasmioHeaderScrollState({ collapse.value }, { edge.value }) }
@@ -262,7 +272,9 @@ fun GlasmioCollapsingPage(
                     end = headerPadding.calculateEndPadding(direction),
                     bottom = if (bottomBar == null) {
                         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp
-                    } else 0.dp,
+                    } else {
+                        0.dp
+                    },
                 )
                 CompositionLocalProvider(LocalBlurBackdrop provides backdrop) {
                     GlasmioCollapsingPageBody(
@@ -299,8 +311,11 @@ private fun GlasmioCollapsingPageBody(
             LocalBlurBackdrop provides sharedBackdrop,
             LocalGlasmioLargeTitle provides GlasmioLargeTitle(title, largeTitleLeading, header.collapseProgress),
         ) {
-            GlasmioPageBody(contentPadding = padding, scrollBarState = scroll,
-                topBarBlurProgress = header.scrollEdgeProgress) { bodyPadding ->
+            GlasmioPageBody(
+                contentPadding = padding,
+                scrollBarState = scroll,
+                topBarBlurProgress = header.scrollEdgeProgress,
+            ) { bodyPadding ->
                 content(bodyPadding)
             }
             GlasmioCompactPageTitle(leading, page, header)
@@ -326,7 +341,9 @@ private fun GlasmioCompactPageTitle(
     val gap = 8.dp
     val sidebarSpace = if (LocalGlasmioSidebarAction.current) {
         GlasmioToolbarDefaults.ControlHeight + gap
-    } else 0.dp
+    } else {
+        0.dp
+    }
     GlasmioPageTitle(page, modifier = Modifier.padding(start = iconSize + gap))
     Box(
         Modifier.fillMaxWidth().glasmioAdaptiveContent()
@@ -504,23 +521,40 @@ internal fun GlasmioShellChrome(
                     val action = entry.action
                     GlasmioHeaderSpec(
                         title = entry.compactTopBarTitle,
-                        style = if (entry.leadingContent != null) GlasmioTopBarStyle.TwoLineLeading
-                        else GlasmioTopBarStyle.Default,
+                        style = if (entry.leadingContent != null) {
+                            GlasmioTopBarStyle.TwoLineLeading
+                        } else {
+                            GlasmioTopBarStyle.Default
+                        },
                         scrollState = registry.headers[index] ?: GlasmioHeaderScrollState({ 0f }),
-                        leading = if (useNavigationRail && !hideBottomBar) listOf(
-                            GlasmioHeaderGroup("sidebar", listOf(
-                                GlasmioHeaderAction("sidebar", showSidebar, sidebarLabel, adaptive::toggleSidebar) {
-                                    GlasmioSidebarToggleIcon()
-                                }
-                            ))
-                        ) else emptyList(),
-                        trailing = if (action == null) emptyList() else listOf(
-                            GlasmioHeaderGroup("action", listOf(
-                                GlasmioHeaderAction("action", action.icon.name, action.contentDescription ?: entry.title, action.onClick) {
-                                    AdaptiveIcon(action.icon, action.contentDescription)
-                                }
-                            ))
-                        ),
+                        leading = if (useNavigationRail && !hideBottomBar) {
+                            listOf(
+                                GlasmioHeaderGroup(
+                                    "sidebar",
+                                    listOf(
+                                        GlasmioHeaderAction("sidebar", showSidebar, sidebarLabel, adaptive::toggleSidebar) {
+                                            GlasmioSidebarToggleIcon()
+                                        },
+                                    ),
+                                ),
+                            )
+                        } else {
+                            emptyList()
+                        },
+                        trailing = if (action == null) {
+                            emptyList()
+                        } else {
+                            listOf(
+                                GlasmioHeaderGroup(
+                                    "action",
+                                    listOf(
+                                        GlasmioHeaderAction("action", action.icon.name, action.contentDescription ?: entry.title, action.onClick) {
+                                            AdaptiveIcon(action.icon, action.contentDescription)
+                                        },
+                                    ),
+                                ),
+                            )
+                        },
                     )
                 },
                 bottomBar = {

@@ -6,13 +6,13 @@
 
 package io.github.xiaotong6666.uihelper.dialog
 
-import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
 import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
-import androidx.compose.ui.Modifier
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -80,9 +80,12 @@ fun UpdatePromptDialog(
             WrapSafeText(summary, style = MaterialTheme.typography.titleLarge)
             metadata.forEach { item ->
                 WrapSafeText(item.label, style = MaterialTheme.typography.bodySmall)
-                WrapSafeText(item.value, style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = if (item.monospace) FontFamily.Monospace else null,
-                ))
+                WrapSafeText(
+                    item.value,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontFamily = if (item.monospace) FontFamily.Monospace else null,
+                    ),
+                )
             }
             WrapSafeText(changesTitle, style = MaterialTheme.typography.titleMedium)
             changes.forEach { change ->

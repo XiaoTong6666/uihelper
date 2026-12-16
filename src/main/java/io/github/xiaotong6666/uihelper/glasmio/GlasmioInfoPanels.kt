@@ -2,6 +2,9 @@
  * Copyright (C) 2026 XiaoTong6666
  * Licensed under the Apache License, Version 2.0
  */
+
+@file:Suppress("ktlint:standard:function-naming")
+
 package io.github.xiaotong6666.uihelper.glasmio
 
 import androidx.compose.animation.core.Transition
@@ -20,9 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import io.github.neoruaa.glasmio.core.IosTextStyle
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveExpandIcon
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
@@ -113,7 +116,6 @@ fun GlasmioStatusSummary(
         supportingText?.let { GlasmioContentText(it, IosTextStyle.Caption1) }
     }
 }
-
 
 /** A native expandable list header with an optional small badge on the leading glyph. */
 @Composable

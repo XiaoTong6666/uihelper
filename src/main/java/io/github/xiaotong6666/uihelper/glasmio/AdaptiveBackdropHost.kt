@@ -2,6 +2,9 @@
  * Copyright (C) 2026 XiaoTong6666
  * Licensed under the Apache License, Version 2.0
  */
+
+@file:Suppress("ktlint:standard:function-naming")
+
 package io.github.xiaotong6666.uihelper.glasmio
 
 import androidx.compose.foundation.layout.Box
@@ -12,9 +15,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import io.github.neoruaa.glasmio.glass.LocalBlurBackdrop
 import io.github.neoruaa.glasmio.glass.glassBackdropSource
-import io.github.neoruaa.glasmio.glass.trackBackdropPosition
-import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
 import io.github.neoruaa.glasmio.glass.render.backdrops.LayerBackdrop
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
+import io.github.neoruaa.glasmio.glass.trackBackdropPosition
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -45,8 +48,11 @@ fun AdaptiveBackdropHost(
     CompositionLocalProvider(LocalGlasmioNavigationBackdrop provides navigationBackdrop, *locals) {
         Box(
             modifier = Modifier.fillMaxSize().then(
-                if (captureBackdrop != null) Modifier.glassBackdropSource(captureBackdrop).trackBackdropPosition(captureBackdrop)
-                else Modifier,
+                if (captureBackdrop != null) {
+                    Modifier.glassBackdropSource(captureBackdrop).trackBackdropPosition(captureBackdrop)
+                } else {
+                    Modifier
+                },
             ),
             propagateMinConstraints = true,
         ) { content() }

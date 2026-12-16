@@ -2,6 +2,9 @@
  * Copyright (C) 2026 XiaoTong6666
  * Licensed under the Apache License, Version 2.0
  */
+
+@file:Suppress("ktlint:standard:function-naming")
+
 package io.github.xiaotong6666.uihelper.adaptive
 
 import androidx.compose.animation.core.Spring
@@ -38,8 +41,8 @@ import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Text as MiuixText
 
 /** A read-only status row. The host supplies state, localized accessibility text and any controls. */
 @Composable
@@ -64,8 +67,12 @@ fun AdaptiveChecklistRow(
         ),
         label = "checklist_icon_scale",
     )
-    val rowModifier = if (statusDescription == null) modifier else modifier.semantics {
-        stateDescription = statusDescription
+    val rowModifier = if (statusDescription == null) {
+        modifier
+    } else {
+        modifier.semantics {
+            stateDescription = statusDescription
+        }
     }
     val customStyle = if (isComplete) completedLabelStyle ?: labelStyle else labelStyle
     val glyph: @Composable (Color, Modifier) -> Unit = { color, glyphModifier ->
@@ -94,6 +101,7 @@ fun AdaptiveChecklistRow(
                 showTopSeparator = showTopSeparator,
             )
         }
+
         UiMode.Miuix -> Column(rowModifier.fillMaxWidth()) {
             if (showTopSeparator) {
                 AdaptiveHorizontalDivider(Modifier.padding(start = 16.dp + iconSize + 12.dp, end = 16.dp))
@@ -107,6 +115,7 @@ fun AdaptiveChecklistRow(
                 MiuixText(text, style = customStyle ?: MiuixTheme.textStyles.headline1, color = color)
             }
         }
+
         UiMode.Material -> Column(rowModifier.fillMaxWidth()) {
             if (showTopSeparator) {
                 AdaptiveHorizontalDivider(Modifier.padding(start = 16.dp + iconSize + 12.dp, end = 16.dp))

@@ -4,6 +4,8 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+@file:Suppress("ktlint:standard:function-naming")
+
 package io.github.xiaotong6666.uihelper.glasmio
 
 import android.os.Build
@@ -12,12 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.luminance
-import io.github.xiaotong6666.uihelper.mode.LocalGlasmioConfig
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.core.LocalGlasmioDisplayCutoutFixEnabled
 import io.github.neoruaa.glasmio.glass.LocalBlurBackdrop
 import io.github.neoruaa.glasmio.glass.LocalGlassBackdrop
 import io.github.neoruaa.glasmio.glass.render.backdrops.rememberCanvasBackdrop
+import io.github.xiaotong6666.uihelper.mode.LocalGlasmioConfig
 
 private val LocalGlasmioThemeInstalled = staticCompositionLocalOf { false }
 

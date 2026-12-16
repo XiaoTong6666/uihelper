@@ -12,7 +12,6 @@ package io.github.xiaotong6666.uihelper.adaptive
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -22,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.xiaotong6666.uihelper.common.SegmentedGeometry
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
 
 @Immutable
 data class AdaptiveSectionGeometry(

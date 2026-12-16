@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:function-naming")
+
 package test.consumer
 
 import android.os.Bundle

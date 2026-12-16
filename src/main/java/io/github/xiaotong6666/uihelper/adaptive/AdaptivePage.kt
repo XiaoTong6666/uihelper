@@ -47,6 +47,7 @@ fun Modifier.adaptiveVerticalScrollFeedback(): Modifier = when (LocalUiMode.curr
         this.then(if (config.hapticFeedbackEnabled) Modifier.scrollEndHaptic() else Modifier)
             .then(if (config.overscrollEnabled) Modifier.overScrollVertical() else Modifier)
     }
+
     UiMode.Material, UiMode.Glasmio -> this
 }
 

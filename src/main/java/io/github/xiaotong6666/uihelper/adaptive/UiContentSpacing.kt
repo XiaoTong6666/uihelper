@@ -28,7 +28,8 @@ import io.github.xiaotong6666.uihelper.mode.LocalContentSpacingConfig
 object UiContentSpacing {
     private val defaults = ContentSpacingConfig()
     val current: ContentSpacingConfig
-        @Composable @ReadOnlyComposable get() = LocalContentSpacingConfig.current
+        @Composable @ReadOnlyComposable
+        get() = LocalContentSpacingConfig.current
 
     val MiuixHorizontal = defaults.miuixHorizontal
     val MaterialHorizontal = defaults.materialHorizontal

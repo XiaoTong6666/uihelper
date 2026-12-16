@@ -4,20 +4,22 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+@file:Suppress("ktlint:standard:function-naming")
+
 package io.github.xiaotong6666.uihelper.glasmio
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.neoruaa.glasmio.icons.SfIcon
@@ -141,25 +143,33 @@ internal fun GlasmioAdaptiveIcon(
     }
     if (symbol == "checkmark.shield") {
         Icon(OutlinedShieldCheck, contentDescription, modifier.size(size), tint)
-    } else if (symbol == null) Icon(icon, contentDescription, modifier, tint)
-    else Layout(
-        modifier = modifier.size(size),
-        content = {
-            SfIcon(symbol, contentDescription, tint = tint, size = size,
-                mirrored = symbol == "arrow.forward")
-        },
-    ) { measurables, constraints ->
-        // Measure the symbol in its natural slot and scale it to the caller's slot.
-        // A normal Layout also supports intrinsic measurement in two-column fact cards.
-        val natural = size.roundToPx().coerceAtLeast(1)
-        val width = natural.coerceIn(constraints.minWidth, constraints.maxWidth)
-        val height = natural.coerceIn(constraints.minHeight, constraints.maxHeight)
-        val placeable = measurables.single().measure(Constraints.fixed(natural, natural))
-        val scale = minOf(width, height).toFloat() / natural
-        layout(width, height) {
-            placeable.placeWithLayer((width - natural) / 2, (height - natural) / 2) {
-                scaleX = scale
-                scaleY = scale
+    } else if (symbol == null) {
+        Icon(icon, contentDescription, modifier, tint)
+    } else {
+        Layout(
+            modifier = modifier.size(size),
+            content = {
+                SfIcon(
+                    symbol,
+                    contentDescription,
+                    tint = tint,
+                    size = size,
+                    mirrored = symbol == "arrow.forward",
+                )
+            },
+        ) { measurables, constraints ->
+            // Measure the symbol in its natural slot and scale it to the caller's slot.
+            // A normal Layout also supports intrinsic measurement in two-column fact cards.
+            val natural = size.roundToPx().coerceAtLeast(1)
+            val width = natural.coerceIn(constraints.minWidth, constraints.maxWidth)
+            val height = natural.coerceIn(constraints.minHeight, constraints.maxHeight)
+            val placeable = measurables.single().measure(Constraints.fixed(natural, natural))
+            val scale = minOf(width, height).toFloat() / natural
+            layout(width, height) {
+                placeable.placeWithLayer((width - natural) / 2, (height - natural) / 2) {
+                    scaleX = scale
+                    scaleY = scale
+                }
             }
         }
     }

@@ -41,6 +41,7 @@ fun adaptiveInsetSurfaceColor(
     materialColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ): Color = when (LocalUiMode.current) {
     UiMode.Glasmio -> LocalGlassColors.current.systemGray5
+
     UiMode.Material -> materialColor
 
     UiMode.Miuix -> {

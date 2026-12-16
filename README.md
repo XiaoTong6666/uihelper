@@ -237,7 +237,8 @@ If a future change makes a business page import `material.primitive` or `miuix.p
 Glasmio 0.1.6 ships the full SFCompose symbol archive as Android assets, so R8
 cannot remove unused symbols. Applications can opt in to the uihelper Gradle
 plugin, which transforms the final merged **release** assets before AGP
-compresses and packages them. Debug builds retain the original archive.
+compresses and packages them. Debug builds retain the original archive unless
+the app also enables `uihelper.glasmio.shrinkDebug`.
 
 For a source checkout, register the plugin build in `settings.gradle.kts` (inside `pluginManagement`; the path is chosen by the consumer):
 
@@ -277,12 +278,13 @@ Optional Gradle properties:
 - `uihelper.glasmio.sourceRoots`: optional path-separator-delimited additional
   source roots. No particular checkout path is assumed or required.
 - `uihelper.glasmio.python=python3`: Python executable.
+- `uihelper.glasmio.shrinkDebug=true`: also shrink Debug variants.
 - `uihelper.glasmio.shrink=false`: disable the transform.
 
 Libraries and application modules can also ship
 `src/main/assets/glasmio/sfcompose-keep/<unique-module-name>.txt` (one name or
 glob per line, with optional `#` comments). The declarations are discovered
-from the merged release assets, including published AAR dependencies. Both
+from the merged assets of each selected variant, including published AAR dependencies. Both
 these files and `uihelper.glasmio.keep` accept case-sensitive glob patterns
 such as `speaker.wave.*.fill`; unmatched patterns fail the build.
 

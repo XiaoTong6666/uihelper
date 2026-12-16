@@ -25,10 +25,6 @@ import androidx.compose.foundation.rememberPlatformOverscrollFactory
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
-import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
-import io.github.neoruaa.glasmio.core.glasmioColorScheme
-import io.github.neoruaa.glasmio.core.glasmioTypography
-import io.github.neoruaa.glasmio.core.GlasmioShapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -38,6 +34,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import io.github.neoruaa.glasmio.core.GlasmioShapes
+import io.github.neoruaa.glasmio.core.glasmioColorScheme
+import io.github.neoruaa.glasmio.core.glasmioTypography
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.LocalContentColor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -179,10 +179,14 @@ fun AdaptiveInteractionRuntime(content: @Composable () -> Unit) {
 
     CompositionLocalProvider(
         LocalIndication provides if (uiMode == UiMode.Miuix) miuixIndication else materialIndication,
-        LocalOverscrollFactory provides if (!LocalInteractionConfig.current.overscrollEnabled) null else adaptiveOverscrollFactory(
-            uiMode = uiMode,
-            platformOverscrollFactory = platformOverscrollFactory,
-        ),
+        LocalOverscrollFactory provides if (!LocalInteractionConfig.current.overscrollEnabled) {
+            null
+        } else {
+            adaptiveOverscrollFactory(
+                uiMode = uiMode,
+                platformOverscrollFactory = platformOverscrollFactory,
+            )
+        },
         content = content,
     )
 }

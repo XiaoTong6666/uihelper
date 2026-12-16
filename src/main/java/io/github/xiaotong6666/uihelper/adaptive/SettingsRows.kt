@@ -57,9 +57,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -67,22 +67,22 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsDropdownItemMiuix
-import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsNavigationItemMiuix
-import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsToggleItemMiuix
-import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.core.LocalGlassColors
-import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
 import io.github.neoruaa.glasmio.icons.SfIcon
-import io.github.xiaotong6666.uihelper.glasmio.GlasmioAdaptiveIcon
+import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
 import io.github.neoruaa.glasmio.preference.GlasmioPreferenceGroupTitle
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioListRow
 import io.github.neoruaa.glasmio.ui.GlasmioPopUpButton
 import io.github.neoruaa.glasmio.ui.GlasmioSwitch
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioAdaptiveIcon
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
+import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsDropdownItemMiuix
+import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsNavigationItemMiuix
+import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsToggleItemMiuix
 import io.github.xiaotong6666.uihelper.mode.LocalGlasmioConfig
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.popup.OffsetAnchoredPopupMenu
 import io.github.xiaotong6666.uihelper.popup.PopupMenuAlignment
@@ -672,7 +672,9 @@ fun NativeSettingsToggleItem(
                 icon = icon?.let { { GlasmioSettingsIcon(it) } },
                 content = if (stacked) {
                     { Box(Modifier.padding(top = 8.dp)) { switch() } }
-                } else null,
+                } else {
+                    null
+                },
                 trailingContent = if (stacked) null else switch,
                 onClick = { onCheckedChange(!checked) },
                 showTopSeparator = (LocalNativeSettingsGroupPosition.current?.index ?: 0) > 0,
@@ -764,7 +766,9 @@ fun NativeSettingsDropdownItem(
                 showTopSeparator = (LocalNativeSettingsGroupPosition.current?.index ?: 0) > 0,
                 content = if (stacked) {
                     { Box(Modifier.padding(top = 8.dp)) { picker() } }
-                } else null,
+                } else {
+                    null
+                },
                 trailingContent = if (stacked) null else picker,
             )
         }

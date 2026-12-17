@@ -24,9 +24,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.ui.GlasmioListRow
+import io.github.neoruaa.glasmio.ui.GlasmioListRowText
+import io.github.neoruaa.glasmio.ui.glasmioGroupedListRowBackground
 import io.github.xiaotong6666.uihelper.material.primitive.MaterialDetailSectionTitle
 import io.github.xiaotong6666.uihelper.material.primitive.MaterialDetailSectionsCard
 import io.github.xiaotong6666.uihelper.material.primitive.MaterialGroupedTextRow
@@ -123,9 +127,11 @@ fun AdaptiveInsetTextPanel(text: String, modifier: Modifier = Modifier, monospac
     }
 }
 
+internal val LocalGlasmioLazyDetailRows = staticCompositionLocalOf { false }
+
 /**
- * One entry per LazyColumn item for both skins. MIUIX keeps its joined squircle, while M3E
- * applies segmented shapes and gaps. Stable optional row keys survive insertions/reordering.
+ * One entry per LazyColumn item. Native Glasmio sheets can opt into joined virtual rows;
+ * other callers retain the existing segmented Material fallback.
  */
 fun LazyListScope.adaptiveGroupedTextRows(
     keyPrefix: String,
@@ -136,8 +142,9 @@ fun LazyListScope.adaptiveGroupedTextRows(
 ) {
     rows.forEachIndexed { index, row ->
         item(key = groupedTextRowKey(keyPrefix, row, index)) {
-            when (LocalUiMode.current) {
-                UiMode.Miuix -> MiuixGroupedTextRow(
+            val mode = LocalUiMode.current
+            when {
+                mode == UiMode.Miuix -> MiuixGroupedTextRow(
                     row = MiuixTextRow(row.title, row.summary),
                     index = index,
                     count = rows.size,
@@ -145,7 +152,18 @@ fun LazyListScope.adaptiveGroupedTextRows(
                     rowPadding = miuixRowPadding,
                 )
 
-                UiMode.Material, UiMode.Glasmio -> MaterialGroupedTextRow(
+                mode == UiMode.Glasmio && LocalGlasmioLazyDetailRows.current -> GlasmioListRow(
+                    modifier = Modifier
+                        .padding(bottom = if (index == rows.lastIndex) materialBottomPadding else 0.dp)
+                        .glasmioGroupedListRowBackground(first = index == 0, last = index == rows.lastIndex),
+                    titleContent = { GlasmioListRowText(row.title, maxLines = Int.MAX_VALUE) },
+                    subtitleContent = row.summary?.let { text ->
+                        @Composable { GlasmioListRowText(text, secondary = true, maxLines = Int.MAX_VALUE) }
+                    },
+                    showTopSeparator = index > 0,
+                )
+
+                else -> MaterialGroupedTextRow(
                     row = row,
                     index = index,
                     count = rows.size,

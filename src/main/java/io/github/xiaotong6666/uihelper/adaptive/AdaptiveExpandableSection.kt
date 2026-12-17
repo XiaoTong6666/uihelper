@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -50,8 +51,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.core.GlassColors
 import io.github.neoruaa.glasmio.core.IosTextStyle
 import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.neoruaa.glasmio.core.systemGray4
 import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
@@ -63,6 +66,10 @@ import top.yukonga.miuix.kmp.icon.extended.ExpandMore
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.HorizontalDivider as MiuixDivider
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
+
+// The light separator is intended for white cards and nearly matches the nested systemGray5 fill.
+internal fun GlassColors.insetSectionColors(): GlassColors =
+    if (isDark) this else copy(separator = systemGray4)
 
 /**
  * Expandable grouped section with native MIUIX and Material containers.
@@ -146,24 +153,30 @@ fun AdaptiveExpandableSection(
             val groupIndex = LocalGlasmioSectionIndex.current
             val grouped = groupIndex != null
             val section: @Composable () -> Unit = {
-                GlasmioPreferenceEntry(
-                    title = { GlasmioContentText(title, IosTextStyle.Body) },
-                    modifier = Modifier.semantics { heading() },
-                    icon = {
-                        AdaptiveIcon(icon, null, Modifier.size(20.dp), tint = LocalGlassColors.current.accent)
-                    },
-                    onClick = onToggle,
-                    showTopSeparator = groupIndex != null && groupIndex > 0,
-                    trailingContent = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            trailingContent()
-                            AdaptiveExpandIcon(expanded = expanded, materialAnimationSpec = materialIconRotationSpec)
-                        }
-                    },
-                )
+                val showTopSeparator = groupIndex != null && groupIndex > 0
+                val colors = LocalGlassColors.current
+                CompositionLocalProvider(
+                    LocalGlassColors provides if (showTopSeparator) colors.insetSectionColors() else colors,
+                ) {
+                    GlasmioPreferenceEntry(
+                        title = { GlasmioContentText(title, IosTextStyle.Body) },
+                        modifier = Modifier.semantics { heading() },
+                        icon = {
+                            AdaptiveIcon(icon, null, Modifier.size(20.dp), tint = LocalGlassColors.current.accent)
+                        },
+                        onClick = onToggle,
+                        showTopSeparator = showTopSeparator,
+                        trailingContent = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                trailingContent()
+                                AdaptiveExpandIcon(expanded = expanded, materialAnimationSpec = materialIconRotationSpec)
+                            }
+                        },
+                    )
+                }
                 AnimatedVisibility(
                     visible = expanded,
                     enter = expandVertically(tween(280), expandFrom = Alignment.Top) + fadeIn(tween(150)),

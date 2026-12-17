@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -22,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -29,7 +32,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import io.github.xiaotong6666.uihelper.adaptive.LocalGlasmioLazyDetailRows
 import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.window.WindowDialog
@@ -89,13 +94,7 @@ fun AdaptiveDetailsDialog(
             fitContent = false,
             onDismissFinished = onDismissFinished,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                WrapSafeText(text = summary, style = MaterialTheme.typography.bodyMedium)
-            }
+            GlasmioDetailsSummary(icon, summary)
             content()
         }
 
@@ -161,5 +160,62 @@ fun AdaptiveDetailsDialog(
                 }
             }
         }
+    }
+}
+
+/** A single lazy list owns scrolling, including the native sheet's toolbar edge. */
+@Composable
+fun AdaptiveLazyDetailsDialog(
+    show: Boolean,
+    title: String,
+    summary: String,
+    icon: ImageVector,
+    closeLabel: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    materialTitleStyle: TextStyle = MaterialTheme.typography.titleLargeEmphasized,
+    content: LazyListScope.() -> Unit,
+) {
+    if (LocalUiMode.current == UiMode.Glasmio) {
+        CompositionLocalProvider(LocalGlasmioLazyDetailRows provides true) {
+            GlasmioLazyDetailSheet(
+                title = title,
+                closeLabel = closeLabel,
+                onDismiss = onDismiss,
+                modifier = modifier,
+                visible = show,
+                summary = { GlasmioDetailsSummary(icon, summary) },
+                content = content,
+            )
+        }
+        return
+    }
+
+    val maxListHeight = adaptiveValue(material = 500.dp, miuix = 440.dp)
+    AdaptiveDetailsDialog(
+        show = show,
+        title = title,
+        summary = summary,
+        icon = icon,
+        closeLabel = closeLabel,
+        onDismiss = onDismiss,
+        modifier = modifier,
+        materialTitleStyle = materialTitleStyle,
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().heightIn(max = maxListHeight),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun GlasmioDetailsSummary(icon: ImageVector, summary: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        WrapSafeText(text = summary, style = MaterialTheme.typography.bodyMedium)
     }
 }

@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -27,9 +29,12 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.neoruaa.glasmio.core.IosTextStyle
+import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.neoruaa.glasmio.ui.glasmioGroupedListSeparator
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveExpandIcon
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
+import io.github.xiaotong6666.uihelper.adaptive.insetSectionColors
 
 /** Two vertically stacked label/value rows; can be placed alongside other tiles. */
 @Composable
@@ -44,7 +49,15 @@ fun GlasmioFactPair(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         first()
-        AdaptiveHorizontalDivider()
+        val colors = LocalGlassColors.current
+        if (colors.isDark) {
+            AdaptiveHorizontalDivider()
+        } else {
+            Spacer(
+                Modifier.fillMaxWidth().height(1.dp)
+                    .glasmioGroupedListSeparator(colors.insetSectionColors().separator),
+            )
+        }
         second()
     }
 }

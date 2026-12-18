@@ -695,6 +695,58 @@ fun AdaptiveNavigationShell(
             }
         }
 
+        UiMode.Fluent -> {
+            val pageHostHandle = remember { PageHostHandle(collapsedFractionProvider = { 1f }) }
+            FluentShellChrome(
+                items = items,
+                selectedIndex = activePageIndex,
+                onSelected = onPageSelected,
+                hideBottomBar = chromeSpec.hideBottomBar,
+                useNavigationRail = useNavigationRail,
+                modifier = Modifier.fillMaxSize().then(modifier),
+            ) { paddingValues ->
+                CompositionLocalProvider(
+                    LocalAppChromeState provides appChromeState,
+                    LocalPageHostHandle provides pageHostHandle,
+                    LocalPagerSwipeExclusionRegistry provides pagerSwipeExclusions,
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().pagerSwipeExclusionHost(
+                            registry = pagerSwipeExclusions,
+                            page = settledPage,
+                            pagerState = pagerState,
+                            enabled = swipeNavigationEnabled && pageUsesRegionAwarePager,
+                            settleAnimationSpec = PagerNavigationSpringSpec,
+                        ),
+                    ) {
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxSize().pagerGestureOverride(
+                                pagerState = pagerState,
+                                mode = pagerMode,
+                                enabled = useCustomPagerGestures,
+                            ),
+                            beyondViewportPageCount = if (contentReady) minOf(3, items.lastIndex) else 0,
+                            userScrollEnabled = swipeNavigationEnabled && !pageUsesRegionAwarePager && !interceptPagerGestures,
+                            pageNestedScrollConnection = if (interceptPagerGestures) {
+                                PagerGestureNestedScrollConnection
+                            } else {
+                                pageNestedScrollConnection(pagerState, Orientation.Horizontal)
+                            },
+                            flingBehavior = flingBehavior(pagerState, snapAnimationSpec = PagerNavigationSpringSpec),
+                        ) { page ->
+                            if (!contentReady && page != settledPage) return@HorizontalPager
+                            val current = page == currentContentPageIndex
+                            CompositionLocalProvider(LocalPagerSwipeExclusionPage provides page) {
+                                content(page, paddingValues, current, Modifier)
+                            }
+                        }
+                        chromeSpec.overlayContent?.invoke(paddingValues)
+                    }
+                }
+            }
+        }
+
         UiMode.Material -> {
             val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
             val surfaces = materialSurfaceLadder()

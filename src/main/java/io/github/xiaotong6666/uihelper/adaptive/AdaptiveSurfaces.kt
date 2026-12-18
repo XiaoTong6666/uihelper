@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.core.systemGray4
 import io.github.neoruaa.glasmio.core.systemGray5
+import io.github.xiaotong6666.uihelper.fluent.FluentCardLayer
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -42,7 +44,7 @@ fun adaptiveInsetSurfaceColor(
 ): Color = when (LocalUiMode.current) {
     UiMode.Glasmio -> LocalGlassColors.current.systemGray5
 
-    UiMode.Material -> materialColor
+    UiMode.Material, UiMode.Fluent -> materialColor
 
     UiMode.Miuix -> {
         val colors = MiuixTheme.colorScheme
@@ -62,7 +64,7 @@ fun adaptiveSurfaceColor(tone: AdaptiveSurfaceTone): Color = when (LocalUiMode.c
         AdaptiveSurfaceTone.Highest -> LocalGlassColors.current.systemGray4
     }
 
-    UiMode.Material -> when (tone) {
+    UiMode.Material, UiMode.Fluent -> when (tone) {
         AdaptiveSurfaceTone.Low -> MaterialTheme.colorScheme.surfaceContainerLow
         AdaptiveSurfaceTone.High -> MaterialTheme.colorScheme.surfaceContainerHigh
         AdaptiveSurfaceTone.Highest -> MaterialTheme.colorScheme.surfaceContainerHighest
@@ -87,6 +89,16 @@ fun AdaptiveTonalSurface(
 ) {
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioInsetSurface(modifier = modifier, contentPadding = contentPadding, color = adaptiveSurfaceColor(tone)) { content() }
+
+        UiMode.Fluent -> FluentContent {
+            FluentCardLayer(
+                modifier = modifier,
+                color = adaptiveSurfaceColor(tone),
+                cornerRadius = 6.dp,
+            ) {
+                Column(modifier = Modifier.padding(contentPadding)) { content() }
+            }
+        }
 
         UiMode.Material -> Surface(
             modifier = modifier,

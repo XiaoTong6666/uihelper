@@ -38,6 +38,11 @@ class AdaptiveThemeTest {
     }
 
     @Test
+    fun fluentDoesNotInstallMiuixOverscrollFactory() {
+        assertNull(adaptiveOverscrollFactory(UiMode.Fluent, null))
+    }
+
+    @Test
     fun miuixAlwaysUsesMiuixOverscrollFactory() {
         assertSame(
             MiuixOverscrollFactory,

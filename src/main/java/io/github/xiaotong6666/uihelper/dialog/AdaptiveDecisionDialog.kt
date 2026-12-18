@@ -39,6 +39,7 @@ import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonRole
 import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonSpec
 import io.github.neoruaa.glasmio.ui.GlasmioAlertDialog
 import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
+import io.github.xiaotong6666.uihelper.fluent.FluentDecisionDialog
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -82,6 +83,19 @@ fun AdaptiveDecisionDialog(
                 ),
             )
         }
+
+        UiMode.Fluent -> FluentDecisionDialog(
+            show = show,
+            title = title,
+            message = message,
+            confirmLabel = confirmLabel,
+            dismissLabel = dismissLabel,
+            onConfirm = onConfirm,
+            onDismissButton = onDismissButton,
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            icon = icon,
+        )
 
         UiMode.Material -> {
             if (!show) return

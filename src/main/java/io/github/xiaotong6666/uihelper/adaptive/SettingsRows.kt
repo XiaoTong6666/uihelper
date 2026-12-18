@@ -67,6 +67,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.DropDownButton as FluentDropDownButton
+import io.github.composefluent.component.Switcher as FluentSwitcher
+import io.github.composefluent.icons.Icons as FluentIcons
+import io.github.composefluent.icons.regular.ChevronRight as FluentChevronRight
+import io.github.composefluent.surface.Card as FluentCard
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.icons.SfIcon
@@ -76,6 +82,9 @@ import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioListRow
 import io.github.neoruaa.glasmio.ui.GlasmioPopUpButton
 import io.github.neoruaa.glasmio.ui.GlasmioSwitch
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
+import io.github.xiaotong6666.uihelper.fluent.FluentPopupMenu
+import io.github.xiaotong6666.uihelper.fluent.FluentRadioSelectionDialog
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioAdaptiveIcon
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.xiaotong6666.uihelper.miuix.primitive.SettingsDropdownItemMiuix
@@ -145,6 +154,32 @@ fun NativeSettingsSection(
                 GlasmioPreferenceGroupTitle(listOfNotNull(title, badge).joinToString("  "), Modifier.semantics { heading() })
             }
 
+            UiMode.Fluent -> FluentContent {
+                val colors = FluentTheme.colors
+                Row(
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = title,
+                        modifier = Modifier.semantics { heading() },
+                        style = FluentTheme.typography.bodyStrong,
+                        color = colors.text.text.primary,
+                    )
+                    badge?.let {
+                        Text(
+                            text = it,
+                            modifier = Modifier
+                                .background(colors.subtleFill.secondary, RoundedCornerShape(4.dp))
+                                .padding(horizontal = 6.dp, vertical = 1.dp),
+                            style = FluentTheme.typography.caption.copy(fontFeatureSettings = "tnum"),
+                            color = colors.text.text.secondary,
+                        )
+                    }
+                }
+            }
+
             UiMode.Material -> Row(
                 modifier = Modifier.padding(start = 24.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -191,6 +226,14 @@ fun NativeSettingsGroup(
 
         UiMode.Glasmio -> GlasmioContent {
             GlasmioGroupedList(modifier = modifier, content = content)
+        }
+
+        UiMode.Fluent -> FluentContent {
+            Column(
+                modifier = modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                content = content,
+            )
         }
 
         UiMode.Material -> Column(
@@ -312,6 +355,55 @@ fun NativeSettingsItem(
             )
         }
 
+        UiMode.Fluent -> FluentContent {
+            val colors = FluentTheme.colors
+            val rowContent: @Composable () -> Unit = {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 60.dp)
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    leadingContent?.invoke()
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = headline,
+                            style = FluentTheme.typography.body,
+                            color = colors.text.text.primary,
+                        )
+                        supportingContent?.let { supporting ->
+                            CompositionLocalProvider(
+                                LocalTextStyle provides FluentTheme.typography.caption,
+                                LocalContentColor provides colors.text.text.secondary,
+                                content = supporting,
+                            )
+                        }
+                    }
+                    trailingContent?.invoke()
+                }
+            }
+            if (onClick == null) {
+                FluentCard(
+                    modifier = modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(6.dp),
+                    content = rowContent,
+                )
+            } else {
+                FluentCard(
+                    onClick = onClick,
+                    modifier = modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(6.dp),
+                    disabled = !enabled,
+                    content = rowContent,
+                )
+            }
+        }
+
         UiMode.Material -> {
             val materialSupporting: (@Composable () -> Unit)? = if (supportingContent == null) {
                 null
@@ -398,6 +490,33 @@ fun NativeSettingsNavigationItem(
             )
         }
 
+        UiMode.Fluent -> FluentContent {
+            NativeSettingsItem(
+                headline = title,
+                modifier = modifier,
+                onClick = onClick,
+                leadingContent = icon?.let {
+                    {
+                        AdaptiveIcon(
+                            imageVector = it,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = FluentTheme.colors.text.text.primary,
+                        )
+                    }
+                },
+                supportingContent = description?.let { { Text(it) } },
+                trailingContent = {
+                    Icon(
+                        imageVector = FluentIcons.Regular.FluentChevronRight,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = FluentTheme.colors.text.text.secondary,
+                    )
+                },
+            )
+        }
+
         UiMode.Material -> NativeSettingsItem(
             headline = title,
             modifier = modifier,
@@ -455,6 +574,21 @@ fun NativeSettingsMainSwitchItem(
                     showTopSeparator = false,
                 )
             }
+        }
+
+        UiMode.Fluent -> FluentContent {
+            NativeSettingsItem(
+                headline = title,
+                modifier = modifier,
+                onClick = { onCheckedChange(!checked) },
+                supportingContent = description?.let { { Text(it) } },
+                trailingContent = {
+                    FluentSwitcher(
+                        checked = checked,
+                        onCheckStateChange = onCheckedChange,
+                    )
+                },
+            )
         }
 
         UiMode.Material -> Surface(
@@ -548,6 +682,46 @@ fun NativeSettingsListPreference(
             icon = icon,
             onItemSelected = onItemSelected,
         )
+
+        UiMode.Fluent -> FluentContent {
+            var dialogVisible by remember { mutableStateOf(false) }
+            val safeIndex = selectedIndex.coerceIn(0, items.lastIndex)
+            NativeSettingsItem(
+                headline = title,
+                modifier = modifier,
+                onClick = { dialogVisible = true },
+                leadingContent = icon?.let {
+                    {
+                        AdaptiveIcon(
+                            imageVector = it,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = FluentTheme.colors.text.text.primary,
+                        )
+                    }
+                },
+                supportingContent = { Text(description) },
+                trailingContent = {
+                    Text(
+                        text = items[safeIndex],
+                        style = FluentTheme.typography.body,
+                        color = FluentTheme.colors.text.text.secondary,
+                    )
+                },
+            )
+            if (dialogVisible) {
+                FluentRadioSelectionDialog(
+                    title = title,
+                    items = items,
+                    selectedIndex = safeIndex,
+                    onItemSelected = { index ->
+                        dialogVisible = false
+                        onItemSelected(index)
+                    },
+                    onDismiss = { dialogVisible = false },
+                )
+            }
+        }
 
         UiMode.Material, UiMode.Glasmio -> {
             var dialogVisible by remember { mutableStateOf(false) }
@@ -681,6 +855,24 @@ fun NativeSettingsToggleItem(
             )
         }
 
+        UiMode.Fluent -> FluentContent {
+            NativeSettingsItem(
+                headline = title,
+                modifier = modifier,
+                onClick = { onCheckedChange(!checked) },
+                leadingContent = icon?.let {
+                    { NativeSettingsIconTile(icon = it, materialTint = FluentTheme.colors.text.text.secondary) }
+                },
+                supportingContent = { WrapSafeText(text = description) },
+                trailingContent = {
+                    FluentSwitcher(
+                        checked = checked,
+                        onCheckStateChange = onCheckedChange,
+                    )
+                },
+            )
+        }
+
         UiMode.Material -> {
             val shapes = materialShapes ?: NativeSettingsItemShapes(index = 0, count = 1)
             NativeSettingsItem(
@@ -770,6 +962,46 @@ fun NativeSettingsDropdownItem(
                     null
                 },
                 trailingContent = if (stacked) null else picker,
+            )
+        }
+
+        UiMode.Fluent -> FluentContent {
+            var expanded by remember { mutableStateOf(false) }
+            val safeIndex = selectedIndex.coerceIn(0, items.lastIndex)
+            NativeSettingsItem(
+                headline = title,
+                modifier = modifier,
+                onClick = { expanded = true },
+                leadingContent = icon?.let {
+                    { NativeSettingsIconTile(icon = it, materialTint = FluentTheme.colors.text.text.secondary) }
+                },
+                supportingContent = { Text(description) },
+                trailingContent = {
+                    Box {
+                        FluentDropDownButton(onClick = { expanded = true }) {
+                            Text(
+                                text = items[safeIndex],
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        FluentPopupMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false },
+                            groups = listOf(
+                                PopupMenuGroup(
+                                    items = items.mapIndexed { index, label ->
+                                        PopupMenuItem(
+                                            label = label,
+                                            selected = index == safeIndex,
+                                            onClick = { onItemSelected(index) },
+                                        )
+                                    },
+                                ),
+                            ),
+                        )
+                    }
+                },
             )
         }
 
@@ -894,6 +1126,17 @@ fun NativeSettingsIconTile(
         GlasmioContent { Box(modifier) { GlasmioSettingsIcon(icon, glasmioTint ?: glasmioSettingsAccentColor()) } }
         return
     }
+    if (LocalUiMode.current == UiMode.Fluent) {
+        FluentContent {
+            AdaptiveIcon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = modifier.size(20.dp),
+                tint = FluentTheme.colors.text.text.primary,
+            )
+        }
+        return
+    }
     NativeSettingsIconTile(modifier = modifier) {
         AdaptiveIcon(
             imageVector = icon,
@@ -920,6 +1163,7 @@ fun adaptiveMonochromeIconColor(
     materialColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ): Color = when (LocalUiMode.current) {
     UiMode.Material -> materialColor
+    UiMode.Fluent -> FluentTheme.colors.text.text.secondary
     UiMode.Glasmio -> LocalGlassColors.current.secondaryContent
     UiMode.Miuix -> MiuixTheme.colorScheme.onBackground
 }

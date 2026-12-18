@@ -64,7 +64,7 @@ fun HeaderRowsCard(
     rows: List<@Composable () -> Unit> = emptyList(),
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> SegmentedColumn(
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SegmentedColumn(
             modifier = modifier.fillMaxWidth(),
             content = buildList {
                 add {
@@ -184,7 +184,7 @@ fun AsyncActionRow(
     actionContainerColor: Color? = null,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> SegmentedListItem(
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SegmentedListItem(
             modifier = modifier,
             headlineContent = { Text(text = title) },
             supportingContent = { Text(text = subtitle) },
@@ -319,7 +319,7 @@ fun TextActionGroup(
     if (items.isEmpty()) return
 
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> SegmentedColumn(
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SegmentedColumn(
             title = title,
             modifier = modifier,
             content = items.map { item ->

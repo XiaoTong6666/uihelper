@@ -19,6 +19,7 @@
 package io.github.xiaotong6666.uihelper.adaptive
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +46,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.background.BackgroundSizing
+import io.github.composefluent.background.Layer as FluentLayer
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -63,6 +68,39 @@ fun CompactActionButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentContent {
+            val colors = FluentTheme.colors
+            val resolvedContainer = containerColor ?: colors.control.default
+            val resolvedContent = contentColor ?: colors.text.text.primary
+            val interactionSource = remember { MutableInteractionSource() }
+            FluentLayer(
+                modifier = modifier
+                    .semantics { role = Role.Button }
+                    .clip(RoundedCornerShape(4.dp))
+                    .combinedClickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        enabled = enabled,
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                    ),
+                shape = RoundedCornerShape(4.dp),
+                color = resolvedContainer,
+                contentColor = resolvedContent,
+                border = BorderStroke(0.8.dp, colors.stroke.control.default),
+                backgroundSizing = BackgroundSizing.InnerBorderEdge,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = minWidth, minHeight = minHeight)
+                        .padding(contentPadding),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = content,
+                )
+            }
+        }
+
         UiMode.Material, UiMode.Glasmio -> {
             val resolvedContainer = containerColor ?: MaterialTheme.colorScheme.secondaryContainer
             val resolvedContent = contentColor ?: contentColorFor(resolvedContainer)

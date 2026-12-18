@@ -131,6 +131,15 @@ fun FilterableListHost(
     content: FilterableListContent,
 ) {
     when (io.github.xiaotong6666.uihelper.mode.LocalUiMode.current) {
+        io.github.xiaotong6666.uihelper.mode.UiMode.Fluent -> FluentFilterableListHost(
+            state = state,
+            onStateChange = onStateChange,
+            isRefreshing = isRefreshing,
+            contentPadding = contentPadding,
+            mainContent = content.materialMain,
+            searchResultContent = content.materialSearchResults,
+        )
+
         io.github.xiaotong6666.uihelper.mode.UiMode.Material, io.github.xiaotong6666.uihelper.mode.UiMode.Glasmio -> MaterialFilterableListHost(
             state = state,
             onStateChange = onStateChange,

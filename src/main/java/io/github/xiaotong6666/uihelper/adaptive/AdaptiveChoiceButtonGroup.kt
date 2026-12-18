@@ -30,7 +30,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.composefluent.component.SegmentedButton as FluentSegmentedButton
+import io.github.composefluent.component.SegmentedControl as FluentSegmentedControl
+import io.github.composefluent.component.SegmentedItemPosition as FluentSegmentedItemPosition
 import io.github.neoruaa.glasmio.ui.GlasmioSegmentedControl
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -65,6 +69,36 @@ fun AdaptiveSingleChoiceButtonGroup(
                 modifier = modifier.fillMaxWidth(),
                 enabled = enabled,
             )
+        }
+
+        UiMode.Fluent -> FluentContent {
+            FluentSegmentedControl(modifier = modifier.fillMaxWidth()) {
+                labels.forEachIndexed { index, label ->
+                    val selected = index == selectedIndex
+                    val position = when {
+                        labels.size == 1 -> FluentSegmentedItemPosition.Center
+                        index == 0 -> FluentSegmentedItemPosition.Start
+                        index == labels.lastIndex -> FluentSegmentedItemPosition.End
+                        else -> FluentSegmentedItemPosition.Center
+                    }
+                    FluentSegmentedButton(
+                        checked = selected,
+                        onCheckedChanged = {
+                            if (!selected) onSelectedIndexChange(index)
+                        },
+                        enabled = enabled,
+                        position = position,
+                        modifier = Modifier.weight(1f),
+                        text = {
+                            Text(
+                                text = label,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                    )
+                }
+            }
         }
 
         UiMode.Material -> {

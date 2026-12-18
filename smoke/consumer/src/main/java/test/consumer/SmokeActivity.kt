@@ -42,7 +42,7 @@ class SmokeActivity : ComponentActivity() {
 private fun ComponentShowcase() {
     var mode by remember { mutableStateOf(UiMode.Glasmio) }
     var quantity by remember { mutableIntStateOf(0) }
-    val modes = listOf(UiMode.Glasmio, UiMode.Material, UiMode.Miuix)
+    val modes = listOf(UiMode.Glasmio, UiMode.Material, UiMode.Miuix, UiMode.Fluent)
     AdaptiveTheme(uiMode = mode, darkTheme = false) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().safeDrawingPadding(),

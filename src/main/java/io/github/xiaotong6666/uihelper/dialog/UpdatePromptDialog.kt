@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
 import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
+import io.github.xiaotong6666.uihelper.fluent.FluentUpdatePromptDialog
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -93,6 +94,25 @@ fun UpdatePromptDialog(
             }
             moreChangesLabel?.let { WrapSafeText(it, style = MaterialTheme.typography.bodySmall) }
         }
+
+        UiMode.Fluent -> FluentUpdatePromptDialog(
+            show = show,
+            title = title,
+            summary = summary,
+            metadata = metadata,
+            changesTitle = changesTitle,
+            changes = changes,
+            dismissLabel = dismissLabel,
+            confirmLabel = confirmLabel,
+            onDismiss = onDismiss,
+            onConfirm = onConfirm,
+            modifier = modifier,
+            confirmEnabled = confirmEnabled,
+            moreChangesLabel = moreChangesLabel,
+            viewAllLabel = viewAllLabel,
+            onViewAll = onViewAll,
+            onDismissFinished = onDismissFinished,
+        )
 
         UiMode.Material -> UpdatePromptDialogMaterial(
             show = show,

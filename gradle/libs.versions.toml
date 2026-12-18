@@ -8,6 +8,7 @@ androidx-core = "1.19.1"
 navigationevent = "1.2.0"
 miuix = "0.9.4"
 glasmio = "0.1.6"
+compose-fluent = "0.2.0-SNAPSHOT"
 commonmark = "0.33.0"
 appiconloader = "1.5.0"
 
@@ -16,6 +17,8 @@ glasmio-core = { module = "io.github.neoruaa.glasmio:glasmio-core", version.ref 
 glasmio-preference = { module = "io.github.neoruaa.glasmio:glasmio-preference", version.ref = "glasmio" }
 glasmio-scaffold = { module = "io.github.neoruaa.glasmio:glasmio-scaffold", version.ref = "glasmio" }
 glasmio-ui = { module = "io.github.neoruaa.glasmio:glasmio-ui", version.ref = "glasmio" }
+compose-fluent = { module = "io.github.compose-fluent:fluent-android", version.ref = "compose-fluent" }
+compose-fluent-icons-extended = { module = "io.github.compose-fluent:fluent-icons-extended-android", version.ref = "compose-fluent" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity-compose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
 androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }

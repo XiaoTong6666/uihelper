@@ -94,7 +94,7 @@ fun UpdatePromptDialog(
             moreChangesLabel?.let { WrapSafeText(it, style = MaterialTheme.typography.bodySmall) }
         }
 
-        UiMode.Material -> UpdatePromptDialogMaterial(
+        UiMode.Material, UiMode.Fluent -> UpdatePromptDialogMaterial(
             show = show,
             title = title,
             summary = summary,

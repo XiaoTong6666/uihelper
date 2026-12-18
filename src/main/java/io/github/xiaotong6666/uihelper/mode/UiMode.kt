@@ -23,6 +23,7 @@ enum class UiMode(val value: String) {
     Miuix("miuix"),
     Material("material"),
     Glasmio("glasmio"),
+    Fluent("fluent"),
     ;
 
     fun isSupported(sdk: Int = Build.VERSION.SDK_INT): Boolean = this != Glasmio || sdk >= 31
@@ -34,6 +35,7 @@ enum class UiMode(val value: String) {
 
         fun fromValue(value: String): UiMode = when (value) {
             Glasmio.value -> Glasmio
+            Fluent.value -> Fluent
             Material.value -> Material
             else -> Miuix
         }

@@ -36,6 +36,12 @@ data class MiuixConfig(
     }
 }
 
+@Immutable
+data class FluentConfig(
+    val accentColor: Color = Color.Unspecified,
+    val useAcrylicPopup: Boolean = false,
+)
+
 /** Controls UIHelper feedback and Compose locals; upstream-owned effects may have their own policy. */
 @Immutable
 data class InteractionConfig(
@@ -84,6 +90,7 @@ data class ContentSpacingConfig(
 
 val LocalGlasmioConfig = staticCompositionLocalOf { GlasmioConfig() }
 val LocalMiuixConfig = staticCompositionLocalOf { MiuixConfig() }
+val LocalFluentConfig = staticCompositionLocalOf { FluentConfig() }
 val LocalInteractionConfig = staticCompositionLocalOf { InteractionConfig() }
 val LocalResponsiveConfig = staticCompositionLocalOf { ResponsiveConfig() }
 val LocalContentSpacingConfig = staticCompositionLocalOf { ContentSpacingConfig() }

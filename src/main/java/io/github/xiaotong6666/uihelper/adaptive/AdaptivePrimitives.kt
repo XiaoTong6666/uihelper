@@ -12,6 +12,7 @@ package io.github.xiaotong6666.uihelper.adaptive
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -77,6 +78,14 @@ import io.github.neoruaa.glasmio.ui.GlasmioButtonDefaults
 import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
 import io.github.neoruaa.glasmio.ui.GlasmioCard
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.background.BackgroundSizing
+import io.github.composefluent.background.Layer as FluentLayer
+import io.github.composefluent.component.AccentButton as FluentAccentButton
+import io.github.composefluent.component.Button as FluentButton
+import io.github.composefluent.component.ProgressRing as FluentProgressRing
+import io.github.composefluent.component.SubtleButton as FluentSubtleButton
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioActivityIndicator
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioAdaptiveIcon
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
@@ -113,7 +122,7 @@ fun AdaptiveContent(
     miuix: @Composable () -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> material()
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> material()
         UiMode.Miuix -> miuix()
     }
 }
@@ -126,7 +135,7 @@ fun AdaptiveContent(
     glasmio: @Composable () -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> material()
+        UiMode.Material, UiMode.Fluent -> material()
         UiMode.Miuix -> miuix()
         UiMode.Glasmio -> glasmio()
     }
@@ -144,7 +153,7 @@ fun AdaptiveText(
     softWrap: Boolean = true,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> Text(
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> Text(
             text = text,
             modifier = modifier,
             style = style,
@@ -169,14 +178,14 @@ fun AdaptiveText(
 @Composable
 @ReadOnlyComposable
 fun <T> adaptiveValue(material: T, miuix: T): T = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> material
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> material
     UiMode.Miuix -> miuix
 }
 
 @Composable
 @ReadOnlyComposable
 fun <T> adaptiveValue(material: T, miuix: T, glasmio: T): T = when (LocalUiMode.current) {
-    UiMode.Material -> material
+    UiMode.Material, UiMode.Fluent -> material
     UiMode.Miuix -> miuix
     UiMode.Glasmio -> glasmio
 }
@@ -184,42 +193,42 @@ fun <T> adaptiveValue(material: T, miuix: T, glasmio: T): T = when (LocalUiMode.
 @Composable
 @ReadOnlyComposable
 fun adaptivePrimaryColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.primary
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.primary
     UiMode.Miuix -> MiuixTheme.colorScheme.primary
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveErrorColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.error
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.error
     UiMode.Miuix -> MiuixTheme.colorScheme.error
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveOnSurfaceColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurface
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurface
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurface
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveSecondaryTextColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurfaceVariant
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurfaceVariant
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurfaceVariantSummary
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveActionContentColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurfaceVariant
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurfaceVariant
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurfaceVariantActions
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveContainerContentColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurface
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurface
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurfaceContainer
 }
 
@@ -232,7 +241,7 @@ fun AdaptiveIcon(
 ) {
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioContent { GlasmioAdaptiveIcon(imageVector, contentDescription, modifier, tint) }
-        UiMode.Material -> Icon(imageVector, contentDescription, modifier, tint)
+        UiMode.Material, UiMode.Fluent -> Icon(imageVector, contentDescription, modifier, tint)
         UiMode.Miuix -> MiuixIcon(resolveMiuixIcon(imageVector), contentDescription, modifier, tint)
     }
 }
@@ -247,7 +256,7 @@ fun AdaptiveIcon(
     // MIUIX and Material both ultimately consume a Compose Painter. Keeping the dispatch here
     // prevents feature code from depending on the concrete icon widget family.
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> Icon(painter, contentDescription, modifier, tint)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> Icon(painter, contentDescription, modifier, tint)
         UiMode.Miuix -> MiuixIcon(painter, contentDescription, modifier, tint)
     }
 }
@@ -265,6 +274,10 @@ fun AdaptiveFilledIconButton(
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioContent {
             GlasmioIconButton(onClick = onClick, modifier = modifier) { content() }
+        }
+
+        UiMode.Fluent -> FluentContent {
+            FluentSubtleButton(onClick = onClick, modifier = modifier, iconOnly = true) { content() }
         }
 
         UiMode.Material -> FilledIconButton(
@@ -309,6 +322,24 @@ fun AdaptiveButton(
             )
         }
 
+        UiMode.Fluent -> FluentContent {
+            if (prominent) {
+                FluentAccentButton(
+                    onClick = onClick,
+                    modifier = modifier,
+                    disabled = !enabled,
+                    content = content,
+                )
+            } else {
+                FluentButton(
+                    onClick = onClick,
+                    modifier = modifier,
+                    disabled = !enabled,
+                    content = content,
+                )
+            }
+        }
+
         UiMode.Material -> Button(
             onClick = onClick,
             modifier = modifier,
@@ -350,7 +381,7 @@ private val CardActionIconSpacing = 8.dp
 @Composable
 private fun cardActionLabelStyle(): TextStyle = when (LocalUiMode.current) {
     UiMode.Miuix -> MiuixTheme.textStyles.button
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.typography.labelLarge
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.typography.labelLarge
 }
 
 internal fun fitsCardActionRow(
@@ -501,6 +532,15 @@ fun AdaptiveTonalButton(
             GlasmioButton(onClick = onClick, modifier = modifier, enabled = enabled, size = GlasmioButtonSize.Large, content = content)
         }
 
+        UiMode.Fluent -> FluentContent {
+            FluentButton(
+                onClick = onClick,
+                modifier = modifier,
+                disabled = !enabled,
+                content = content,
+            )
+        }
+
         UiMode.Material -> FilledTonalButton(
             onClick = onClick,
             modifier = modifier,
@@ -526,6 +566,16 @@ fun AdaptiveTextButton(
     enabled: Boolean = true,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentContent {
+            FluentSubtleButton(
+                onClick = onClick,
+                modifier = modifier,
+                disabled = !enabled,
+            ) {
+                WrapSafeText(text = text)
+            }
+        }
+
         UiMode.Material, UiMode.Glasmio -> TextButton(
             onClick = onClick,
             modifier = modifier,
@@ -560,6 +610,18 @@ fun AdaptiveCardSurface(
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioContent {
             GlasmioCard(modifier = modifier) {
+                Column(modifier = Modifier.padding(contentPadding), content = content)
+            }
+        }
+
+        UiMode.Fluent -> FluentContent {
+            FluentLayer(
+                modifier = modifier,
+                shape = FluentTheme.shapes.overlay,
+                color = FluentTheme.colors.background.card.default,
+                border = BorderStroke(0.8.dp, FluentTheme.colors.stroke.card.default),
+                backgroundSizing = BackgroundSizing.InnerBorderEdge,
+            ) {
                 Column(modifier = Modifier.padding(contentPadding), content = content)
             }
         }
@@ -610,7 +672,7 @@ fun Modifier.adaptiveSurfaceBackground(
     miuixColor: Color,
     miuixCornerRadius: Dp,
 ): Modifier = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> background(materialColor, materialShape)
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> background(materialColor, materialShape)
     UiMode.Miuix -> squircleBackground(miuixColor, miuixCornerRadius)
 }
 
@@ -619,7 +681,7 @@ fun Modifier.adaptiveSurfaceClip(
     materialShape: Shape,
     miuixCornerRadius: Dp,
 ): Modifier = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> clip(materialShape)
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> clip(materialShape)
     UiMode.Miuix -> squircleClip(miuixCornerRadius)
 }
 
@@ -635,6 +697,10 @@ fun AdaptiveHorizontalDivider(
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioContent {
             HorizontalDivider(modifier = modifier, thickness = thickness, color = LocalGlassColors.current.separator)
+        }
+
+        UiMode.Fluent -> FluentContent {
+            HorizontalDivider(modifier = modifier, thickness = 1.dp, color = FluentTheme.colors.stroke.divider.default)
         }
 
         UiMode.Material -> if (materialColor == Color.Unspecified) {
@@ -659,7 +725,7 @@ fun AdaptiveVerticalDivider(
     miuixColor: Color = Color.Unspecified,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> if (materialColor == Color.Unspecified) {
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> if (materialColor == Color.Unspecified) {
             VerticalDivider(modifier = modifier, thickness = thickness)
         } else {
             VerticalDivider(modifier = modifier, thickness = thickness, color = materialColor)
@@ -682,6 +748,10 @@ fun AdaptiveCircularProgressIndicator(
     materialStrokeWidth: Dp = 2.5.dp,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentContent {
+            FluentProgressRing(modifier = modifier, size = size)
+        }
+
         UiMode.Material, UiMode.Glasmio -> CircularProgressIndicator(
             modifier = modifier.size(materialSize),
             strokeWidth = materialStrokeWidth,
@@ -700,6 +770,10 @@ fun AdaptiveInfiniteProgressIndicator(
 ) {
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioActivityIndicator(modifier = modifier, size = size)
+
+        UiMode.Fluent -> FluentContent {
+            FluentProgressRing(modifier = modifier, size = size)
+        }
 
         UiMode.Material -> CircularProgressIndicator(
             modifier = modifier.size(size),
@@ -738,7 +812,7 @@ fun AdaptiveExpandIcon(
             )
         }
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Fluent -> {
             val rotation = animateFloatAsState(
                 targetValue = if (expanded) 180f else 0f,
                 animationSpec = materialAnimationSpec,

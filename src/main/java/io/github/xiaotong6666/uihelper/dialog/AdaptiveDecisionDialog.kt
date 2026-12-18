@@ -83,7 +83,7 @@ fun AdaptiveDecisionDialog(
             )
         }
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Fluent -> {
             if (!show) return
             AlertDialog(
                 onDismissRequest = onDismissRequest,

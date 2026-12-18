@@ -75,7 +75,7 @@ fun AdaptiveHeroGlyph(
             ) { content(colors.content) }
         }
 
-        UiMode.Material -> Box(
+        UiMode.Material, UiMode.Fluent -> Box(
             modifier.size(containerSize).background(
                 if (surfaceColor == Color.Unspecified) MaterialTheme.colorScheme.surfaceContainer else surfaceColor,
                 shape ?: MaterialTheme.shapes.large,

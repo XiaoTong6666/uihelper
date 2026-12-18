@@ -93,7 +93,7 @@ fun SectionTitle(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SectionTitleMiuix(text, style)
-        UiMode.Material, UiMode.Glasmio -> SectionTitleMaterial(text, style)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SectionTitleMaterial(text, style)
     }
 }
 
@@ -104,7 +104,7 @@ fun SectionDescription(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SectionDescriptionMiuix(text, style)
-        UiMode.Material, UiMode.Glasmio -> SectionDescriptionMaterial(text, style)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SectionDescriptionMaterial(text, style)
     }
 }
 
@@ -118,7 +118,7 @@ fun AppTextField(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> AppTextFieldMiuix(value, onValueChange, label, modifier, singleLine)
-        UiMode.Material, UiMode.Glasmio -> AppTextFieldMaterial(value, onValueChange, label, modifier, singleLine)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> AppTextFieldMaterial(value, onValueChange, label, modifier, singleLine)
     }
 }
 
@@ -133,7 +133,7 @@ fun ConfigTextField(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> ConfigTextFieldMiuix(value, onValueChange, label, modifier, minLines, maxLines)
-        UiMode.Material, UiMode.Glasmio -> ConfigTextFieldMaterial(value, onValueChange, label, modifier, minLines, maxLines)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> ConfigTextFieldMaterial(value, onValueChange, label, modifier, minLines, maxLines)
     }
 }
 
@@ -146,7 +146,7 @@ fun ConfigToggleCard(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> ConfigToggleCardMiuix(checked, title, description, onToggle)
-        UiMode.Material, UiMode.Glasmio -> ConfigToggleCardMaterial(checked, title, description, onToggle)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> ConfigToggleCardMaterial(checked, title, description, onToggle)
     }
 }
 
@@ -157,7 +157,7 @@ fun InlineTextButton(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> InlineTextButtonMiuix(label, onClick)
-        UiMode.Material, UiMode.Glasmio -> InlineTextButtonMaterial(label, onClick)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> InlineTextButtonMaterial(label, onClick)
     }
 }
 
@@ -171,7 +171,7 @@ fun DualActionRow(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> DualActionRowMiuix(primaryLabel, onPrimaryClick, secondaryLabel, onSecondaryClick, primaryFilled)
-        UiMode.Material, UiMode.Glasmio -> DualActionRowMaterial(primaryLabel, onPrimaryClick, secondaryLabel, onSecondaryClick, primaryFilled)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> DualActionRowMaterial(primaryLabel, onPrimaryClick, secondaryLabel, onSecondaryClick, primaryFilled)
     }
 }
 
@@ -182,7 +182,7 @@ fun PrimaryActionButton(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> PrimaryActionButtonMiuix(label, onClick)
-        UiMode.Material, UiMode.Glasmio -> PrimaryActionButtonMaterial(label, onClick)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> PrimaryActionButtonMaterial(label, onClick)
     }
 }
 
@@ -191,7 +191,7 @@ fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsGroupMiuix(content)
         UiMode.Glasmio -> GlasmioContent { GlasmioGroupedList(content = content) }
-        UiMode.Material -> SettingsGroupMaterial(content)
+        UiMode.Material, UiMode.Fluent -> SettingsGroupMaterial(content)
     }
 }
 
@@ -199,7 +199,7 @@ fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
 fun SettingsGroupHeader(text: String) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsGroupHeaderMiuix(text)
-        UiMode.Material, UiMode.Glasmio -> SettingsGroupHeaderMaterial(text)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SettingsGroupHeaderMaterial(text)
     }
 }
 
@@ -213,7 +213,7 @@ fun SettingsToggleItem(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsToggleItemMiuix(checked, title, description, icon, onToggle)
-        UiMode.Material, UiMode.Glasmio -> SettingsToggleItemMaterial(checked, title, description, icon, onToggle)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SettingsToggleItemMaterial(checked, title, description, icon, onToggle)
     }
 }
 
@@ -225,7 +225,7 @@ fun SettingsInfoItem(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsInfoItemMiuix(title, value, icon)
-        UiMode.Material, UiMode.Glasmio -> SettingsInfoItemMaterial(title, value, icon)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SettingsInfoItemMaterial(title, value, icon)
     }
 }
 
@@ -238,7 +238,7 @@ fun SettingsNavigationItem(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsNavigationItemMiuix(title, description, icon, onClick)
-        UiMode.Material, UiMode.Glasmio -> SettingsNavigationItemMaterial(title, description, icon, onClick)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SettingsNavigationItemMaterial(title, description, icon, onClick)
     }
 }
 
@@ -253,7 +253,7 @@ fun SettingsDropdownItem(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsDropdownItemMiuix(title, description, items, selectedIndex, icon, onItemSelected)
-        UiMode.Material, UiMode.Glasmio -> SettingsDropdownItemMaterial(title, description, items, selectedIndex, icon, onItemSelected)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SettingsDropdownItemMaterial(title, description, items, selectedIndex, icon, onItemSelected)
     }
 }
 
@@ -261,7 +261,7 @@ fun SettingsDropdownItem(
 fun SettingsGroupDivider() {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsGroupDividerMiuix()
-        UiMode.Material, UiMode.Glasmio -> SettingsGroupDividerMaterial()
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SettingsGroupDividerMaterial()
     }
 }
 
@@ -269,7 +269,7 @@ fun SettingsGroupDivider() {
 fun ActionGrid(actions: List<GridActionItem>) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> ActionGridMiuix(actions)
-        UiMode.Material, UiMode.Glasmio -> ActionGridMaterial(actions)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> ActionGridMaterial(actions)
     }
 }
 
@@ -277,7 +277,7 @@ fun ActionGrid(actions: List<GridActionItem>) {
 fun SectionCard(content: @Composable ColumnScope.() -> Unit) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SectionCardMiuix(content)
-        UiMode.Material, UiMode.Glasmio -> SectionCardMaterial(content)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SectionCardMaterial(content)
     }
 }
 
@@ -289,7 +289,7 @@ fun WarningBanner(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> WarningBannerMiuix(message, modifier, onClick)
-        UiMode.Material, UiMode.Glasmio -> WarningBannerMaterial(message, modifier, onClick)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> WarningBannerMaterial(message, modifier, onClick)
     }
 }
 
@@ -301,7 +301,7 @@ fun InfoBanner(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> InfoBannerMiuix(message, modifier, onClick)
-        UiMode.Material, UiMode.Glasmio -> InfoBannerMaterial(message, modifier, onClick)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> InfoBannerMaterial(message, modifier, onClick)
     }
 }
 
@@ -319,7 +319,7 @@ fun StatusChip(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> StatusChipMiuix(label, value, modifier, supportingText, metaText, supportingMinLines, metaMinLines, emphasized, onClick)
-        UiMode.Material, UiMode.Glasmio -> StatusChipMaterial(label, value, modifier, supportingText, metaText, supportingMinLines, metaMinLines, emphasized, onClick)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> StatusChipMaterial(label, value, modifier, supportingText, metaText, supportingMinLines, metaMinLines, emphasized, onClick)
     }
 }
 
@@ -346,7 +346,7 @@ fun HomeStatusCard(
             iconMode = miuixHeroIconMode,
         )
 
-        UiMode.Material, UiMode.Glasmio -> HomeStatusCardMaterial(title, summary, footer, healthy, checking, modifier, onClick)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> HomeStatusCardMaterial(title, summary, footer, healthy, checking, modifier, onClick)
     }
 }
 
@@ -357,7 +357,7 @@ fun HomeInfoCard(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> HomeInfoCardMiuix(items, modifier)
-        UiMode.Material, UiMode.Glasmio -> HomeInfoCardMaterial(items, modifier)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> HomeInfoCardMaterial(items, modifier)
     }
 }
 
@@ -371,7 +371,7 @@ fun MetricCard(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MetricCardMiuix(label, value, modifier, valueMaxLines, monospace)
-        UiMode.Material, UiMode.Glasmio -> MetricCardMaterial(label, value, modifier, valueMaxLines, monospace)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MetricCardMaterial(label, value, modifier, valueMaxLines, monospace)
     }
 }
 
@@ -384,7 +384,7 @@ fun InfoPanel(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> InfoPanelMiuix(title, text, monospace, emphasized)
-        UiMode.Material, UiMode.Glasmio -> InfoPanelMaterial(title, text, monospace, emphasized)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> InfoPanelMaterial(title, text, monospace, emphasized)
     }
 }
 
@@ -392,7 +392,7 @@ fun InfoPanel(
 fun MonospaceBlock(text: String, modifier: Modifier = Modifier) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MonospaceBlockMiuix(text, modifier)
-        UiMode.Material, UiMode.Glasmio -> MonospaceBlockMaterial(text, modifier)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MonospaceBlockMaterial(text, modifier)
     }
 }
 
@@ -400,7 +400,7 @@ fun MonospaceBlock(text: String, modifier: Modifier = Modifier) {
 fun DeviceStatusList(infoPairs: List<Pair<String, String>>) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> DeviceStatusListMiuix(infoPairs)
-        UiMode.Material, UiMode.Glasmio -> DeviceStatusListMaterial(infoPairs)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> DeviceStatusListMaterial(infoPairs)
     }
 }
 
@@ -412,6 +412,6 @@ fun RuntimeSummaryCard(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> RuntimeSummaryCardMiuix(summaryText, snapshotText, emphasized)
-        UiMode.Material, UiMode.Glasmio -> RuntimeSummaryCardMaterial(summaryText, snapshotText, emphasized)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> RuntimeSummaryCardMaterial(summaryText, snapshotText, emphasized)
     }
 }

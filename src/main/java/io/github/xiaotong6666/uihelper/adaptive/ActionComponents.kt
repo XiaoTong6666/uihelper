@@ -63,7 +63,7 @@ fun CompactActionButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> {
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> {
             val resolvedContainer = containerColor ?: MaterialTheme.colorScheme.secondaryContainer
             val resolvedContent = contentColor ?: contentColorFor(resolvedContainer)
             val interactionSource = remember { MutableInteractionSource() }

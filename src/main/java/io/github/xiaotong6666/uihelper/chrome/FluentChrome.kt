@@ -1,0 +1,368 @@
+/*
+ * Copyright (C) 2026 XiaoTong6666
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@file:Suppress("ktlint:standard:function-naming")
+
+package io.github.xiaotong6666.uihelper.chrome
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.animation.FluentDuration
+import io.github.composefluent.animation.FluentEasing
+import io.github.composefluent.background.MaterialContainer
+import io.github.composefluent.background.MaterialDefaults
+import io.github.composefluent.component.NavigationDefaults
+import io.github.composefluent.component.NavigationDisplayMode
+import io.github.composefluent.component.NavigationView
+import io.github.composefluent.component.SubtleButton
+import io.github.composefluent.component.menuItem
+import io.github.composefluent.component.rememberNavigationState
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
+import io.github.xiaotong6666.uihelper.fluent.fluentMicaPageColor
+
+private val FluentTopBarHeight = 64.dp
+private val FluentBottomBarHeight = 64.dp
+
+/**
+ * Fluent 2 (Windows 11) navigation shell: uses [NavigationView] in compact rail mode on wide
+ * screens, and edge-to-edge scrolling underneath frosted Acrylic top and bottom bars on phones.
+ */
+@Composable
+internal fun FluentShellChrome(
+    items: List<NavigationShellItem>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
+    hideBottomBar: Boolean,
+    useNavigationRail: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    FluentContent {
+        val colors = FluentTheme.colors
+        val pageBg = remember(colors) { fluentMicaPageColor(colors) }
+        val activeItem = items.getOrNull(selectedIndex) ?: items.first()
+        val safeTop = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+            .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+        val safeBottom = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+            .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+
+        if (useNavigationRail && !hideBottomBar) {
+            val navState = rememberNavigationState(initialExpanded = false)
+            NavigationView(
+                modifier = modifier
+                    .fillMaxSize()
+                    .background(pageBg)
+                    .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)),
+                displayMode = NavigationDisplayMode.LeftCompact,
+                state = navState,
+                color = colors.background.layer.default,
+                border = BorderStroke(0.8.dp, colors.stroke.card.default),
+                menuItems = {
+                    items.forEachIndexed { index, item ->
+                        val isSelected = index == selectedIndex
+                        menuItem(
+                            selected = isSelected,
+                            onClick = { onSelected(index) },
+                            text = {
+                                Text(
+                                    text = item.title,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = FluentTheme.typography.body,
+                                )
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector = if (isSelected) item.selectedIcon else item.icon,
+                                    contentDescription = item.title,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                        )
+                    }
+                },
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    FluentTopHeader(item = activeItem, modifier = Modifier.fillMaxWidth())
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        content(PaddingValues(0.dp))
+                    }
+                }
+            }
+        } else {
+            val layoutDirection = LocalLayoutDirection.current
+            val topInsetPadding = safeTop.asPaddingValues()
+            val bottomInsetPadding = safeBottom.asPaddingValues()
+            val contentPadding = PaddingValues(
+                start = maxOf(
+                    topInsetPadding.calculateStartPadding(layoutDirection),
+                    bottomInsetPadding.calculateStartPadding(layoutDirection),
+                ),
+                end = maxOf(
+                    topInsetPadding.calculateEndPadding(layoutDirection),
+                    bottomInsetPadding.calculateEndPadding(layoutDirection),
+                ),
+                top = topInsetPadding.calculateTopPadding() + FluentTopBarHeight,
+                bottom = bottomInsetPadding.calculateBottomPadding() +
+                    if (hideBottomBar) 0.dp else FluentBottomBarHeight,
+            )
+
+            MaterialContainer(
+                modifier = modifier
+                    .fillMaxSize()
+                    .background(pageBg),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .behindMaterial(),
+                ) {
+                    content(contentPadding)
+                }
+
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .materialOverlay(MaterialDefaults.thinAcrylic())
+                        .background(pageBg.copy(alpha = 0.72f))
+                        .windowInsetsPadding(safeTop),
+                ) {
+                    FluentTopHeader(item = activeItem, modifier = Modifier.fillMaxWidth())
+                }
+
+                if (!hideBottomBar) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .materialOverlay(MaterialDefaults.acrylicDefault())
+                            .background(pageBg.copy(alpha = 0.78f)),
+                    ) {
+                        HorizontalDivider(
+                            thickness = 0.5.dp,
+                            color = colors.stroke.divider.default,
+                        )
+                        FluentBottomNavigationBar(
+                            items = items,
+                            selectedIndex = selectedIndex,
+                            onSelected = onSelected,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .windowInsetsPadding(safeBottom),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FluentTopHeader(
+    item: NavigationShellItem,
+    modifier: Modifier = Modifier,
+) {
+    val colors = FluentTheme.colors
+    Row(
+        modifier = modifier
+            .height(FluentTopBarHeight)
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (item.leadingContent != null) {
+            item.leadingContent.invoke()
+            Spacer(Modifier.width(12.dp))
+        }
+        Text(
+            text = item.topBarTitle,
+            style = FluentTheme.typography.titleLarge.copy(
+                fontSize = 24.sp,
+                lineHeight = 32.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = (-0.2).sp,
+            ),
+            color = colors.text.text.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (item.trailingContent != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                item.trailingContent.invoke(this)
+            }
+        } else {
+            item.action?.let { action ->
+                SubtleButton(
+                    onClick = action.onClick,
+                    iconOnly = true,
+                ) {
+                    Icon(
+                        imageVector = action.icon,
+                        contentDescription = action.contentDescription,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FluentBottomNavigationBar(
+    items: List<NavigationShellItem>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = FluentTheme.colors
+    Row(
+        modifier = modifier
+            .height(FluentBottomBarHeight)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        items.forEachIndexed { index, item ->
+            val isSelected = index == selectedIndex
+            val interactionSource = remember { MutableInteractionSource() }
+            val spec = tween<Color>(
+                durationMillis = FluentDuration.QuickDuration,
+                easing = FluentEasing.FastInvokeEasing,
+            )
+            val iconColor by animateColorAsState(
+                targetValue = if (isSelected) colors.fillAccent.default else colors.text.text.secondary,
+                animationSpec = spec,
+                label = "FluentNavIcon",
+            )
+            val labelColor by animateColorAsState(
+                targetValue = if (isSelected) colors.text.text.primary else colors.text.text.secondary,
+                animationSpec = spec,
+                label = "FluentNavLabel",
+            )
+            val pillColor by animateColorAsState(
+                targetValue = if (isSelected) colors.subtleFill.secondary else Color.Transparent,
+                animationSpec = spec,
+                label = "FluentNavPill",
+            )
+            val indicatorWidth by animateDpAsState(
+                targetValue = if (isSelected) 18.dp else 0.dp,
+                animationSpec = tween(
+                    durationMillis = FluentDuration.ShortDuration,
+                    easing = FluentEasing.FastInvokeEasing,
+                ),
+                label = "FluentNavIndicator",
+            )
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(pillColor)
+                    .semantics { selected = isSelected }
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        role = Role.Tab,
+                        onClick = { onSelected(index) },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        imageVector = if (isSelected) item.selectedIcon else item.icon,
+                        contentDescription = item.title,
+                        tint = iconColor,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = item.title,
+                        style = FluentTheme.typography.caption.copy(
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        ),
+                        color = labelColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (indicatorWidth > 0.dp) {
+                    NavigationDefaults.HorizontalIndicator(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .width(indicatorWidth)
+                            .padding(bottom = 2.dp),
+                    )
+                }
+            }
+        }
+    }
+}

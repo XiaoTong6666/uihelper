@@ -98,7 +98,7 @@ fun AdaptiveDetailsDialog(
             content()
         }
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Fluent -> {
             if (!show) return
             Dialog(onDismissRequest = onDismiss) {
                 Card(

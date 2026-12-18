@@ -47,7 +47,7 @@ fun DetailGroup(
     val items = DetailGroupScope().apply(content).items
     when (LocalUiMode.current) {
         UiMode.Miuix -> DetailGroupMiuix(title, description, modifier, items)
-        UiMode.Material, UiMode.Glasmio -> DetailGroupMaterial(title, description, modifier, items)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> DetailGroupMaterial(title, description, modifier, items)
     }
 }
 
@@ -58,7 +58,7 @@ fun GroupedSurface(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> GroupedSurfaceMiuix(modifier, content)
-        UiMode.Material, UiMode.Glasmio -> GroupedSurfaceMaterial(modifier, content)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> GroupedSurfaceMaterial(modifier, content)
     }
 }
 
@@ -74,6 +74,6 @@ fun SettingsTextAreaItem(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsTextAreaItemMiuix(value, onValueChange, title, description, modifier, minLines, maxLines)
-        UiMode.Material, UiMode.Glasmio -> SettingsTextAreaItemMaterial(value, onValueChange, title, description, modifier, minLines, maxLines)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> SettingsTextAreaItemMaterial(value, onValueChange, title, description, modifier, minLines, maxLines)
     }
 }

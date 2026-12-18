@@ -116,7 +116,7 @@ fun AdaptiveChecklistRow(
             }
         }
 
-        UiMode.Material -> Column(rowModifier.fillMaxWidth()) {
+        UiMode.Material, UiMode.Fluent -> Column(rowModifier.fillMaxWidth()) {
             if (showTopSeparator) {
                 AdaptiveHorizontalDivider(Modifier.padding(start = 16.dp + iconSize + 12.dp, end = 16.dp))
             }

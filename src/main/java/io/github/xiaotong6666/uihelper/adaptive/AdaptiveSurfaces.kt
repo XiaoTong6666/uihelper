@@ -42,7 +42,7 @@ fun adaptiveInsetSurfaceColor(
 ): Color = when (LocalUiMode.current) {
     UiMode.Glasmio -> LocalGlassColors.current.systemGray5
 
-    UiMode.Material -> materialColor
+    UiMode.Material, UiMode.Fluent -> materialColor
 
     UiMode.Miuix -> {
         val colors = MiuixTheme.colorScheme
@@ -62,7 +62,7 @@ fun adaptiveSurfaceColor(tone: AdaptiveSurfaceTone): Color = when (LocalUiMode.c
         AdaptiveSurfaceTone.Highest -> LocalGlassColors.current.systemGray4
     }
 
-    UiMode.Material -> when (tone) {
+    UiMode.Material, UiMode.Fluent -> when (tone) {
         AdaptiveSurfaceTone.Low -> MaterialTheme.colorScheme.surfaceContainerLow
         AdaptiveSurfaceTone.High -> MaterialTheme.colorScheme.surfaceContainerHigh
         AdaptiveSurfaceTone.Highest -> MaterialTheme.colorScheme.surfaceContainerHighest
@@ -88,7 +88,7 @@ fun AdaptiveTonalSurface(
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioInsetSurface(modifier = modifier, contentPadding = contentPadding, color = adaptiveSurfaceColor(tone)) { content() }
 
-        UiMode.Material -> Surface(
+        UiMode.Material, UiMode.Fluent -> Surface(
             modifier = modifier,
             color = adaptiveSurfaceColor(tone),
             shape = materialShape,

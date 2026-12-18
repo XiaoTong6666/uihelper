@@ -8,6 +8,7 @@
 package io.github.xiaotong6666.uihelper.adaptive
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +30,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.surface.Card as FluentCard
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.miuix.primitive.miuixCardPressFeedback
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
 import io.github.xiaotong6666.uihelper.mode.LocalMiuixConfig
@@ -61,6 +65,18 @@ fun AdaptiveClickableCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentContent {
+            FluentCard(
+                onClick = onClick,
+                modifier = modifier,
+                shape = FluentTheme.shapes.overlay,
+            ) {
+                Box(modifier = Modifier.padding(materialContentPadding)) {
+                    Column(content = content)
+                }
+            }
+        }
+
         UiMode.Material, UiMode.Glasmio -> {
             val body: @Composable ColumnScope.() -> Unit = {
                 Column(modifier = Modifier.padding(materialContentPadding), content = content)
@@ -154,7 +170,7 @@ fun AdaptiveSummaryCard(
             }
         }
 
-        UiMode.Material, UiMode.Glasmio -> ElevatedCard(
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> ElevatedCard(
             modifier = modifier,
             shape = materialShape,
             colors = CardDefaults.elevatedCardColors(containerColor = materialContainerColor),

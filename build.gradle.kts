@@ -50,6 +50,7 @@ android {
             freeCompilerArgs.addAll(
                 "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
                 "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
+                "-opt-in=io.github.composefluent.ExperimentalFluentApi",
             )
         }
     }
@@ -136,6 +137,7 @@ dependencies {
     implementation(libs.glasmio.ui)
     implementation(libs.glasmio.scaffold)
     implementation(libs.glasmio.preference)
+    implementation(libs.compose.fluent)
     api(libs.miuix.ui)
     implementation(libs.miuix.icons)
     implementation(libs.miuix.blur)

@@ -116,7 +116,7 @@ fun AdaptiveStatusHeroCard(
             }
         }
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Fluent -> {
             val containerColor = when (tone) {
                 StatusHeroTone.Danger -> MaterialTheme.colorScheme.errorContainer
                 StatusHeroTone.Warning -> MaterialTheme.colorScheme.tertiaryContainer

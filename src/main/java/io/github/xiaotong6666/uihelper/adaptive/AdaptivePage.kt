@@ -48,19 +48,19 @@ fun Modifier.adaptiveVerticalScrollFeedback(): Modifier = when (LocalUiMode.curr
             .then(if (config.overscrollEnabled) Modifier.overScrollVertical() else Modifier)
     }
 
-    UiMode.Material, UiMode.Glasmio -> this
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> this
 }
 
 @Composable
 fun Modifier.adaptiveViewportOverscroll(materialEffect: OverscrollEffect?): Modifier = when (LocalUiMode.current) {
     UiMode.Miuix -> this
-    UiMode.Material, UiMode.Glasmio -> if (materialEffect != null && LocalInteractionConfig.current.overscrollEnabled) this.overscroll(materialEffect) else this
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> if (materialEffect != null && LocalInteractionConfig.current.overscrollEnabled) this.overscroll(materialEffect) else this
 }
 
 @Composable
 fun adaptiveScrollableOverscrollEffect(materialEffect: OverscrollEffect?): OverscrollEffect? = when (LocalUiMode.current) {
     UiMode.Miuix -> null
-    UiMode.Material, UiMode.Glasmio -> materialEffect.takeIf { LocalInteractionConfig.current.overscrollEnabled }
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> materialEffect.takeIf { LocalInteractionConfig.current.overscrollEnabled }
 }
 
 @Composable
@@ -96,7 +96,7 @@ fun SettingsSection(
     val spacing = LocalContentSpacingConfig.current
     val horizontalPadding = when (LocalUiMode.current) {
         UiMode.Miuix -> spacing.miuixHorizontal
-        UiMode.Material, UiMode.Glasmio -> spacing.materialHorizontal
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> spacing.materialHorizontal
     }
 
     Column {

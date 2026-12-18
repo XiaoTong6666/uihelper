@@ -114,7 +114,7 @@ fun DetailPageHost(
             content = content,
         )
 
-        UiMode.Material, UiMode.Glasmio -> DetailPageHostMaterial(
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> DetailPageHostMaterial(
             title = title,
             subtitle = subtitle,
             onBack = onBack,
@@ -137,7 +137,7 @@ fun DetailPageBody(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> DetailPageBodyMiuix(contentPadding, scrollModifier, content)
-        UiMode.Material, UiMode.Glasmio -> DetailPageBodyMaterial(contentPadding, scrollModifier, content)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> DetailPageBodyMaterial(contentPadding, scrollModifier, content)
     }
 }
 

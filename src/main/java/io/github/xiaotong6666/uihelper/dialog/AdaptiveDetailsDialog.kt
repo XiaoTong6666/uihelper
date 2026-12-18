@@ -35,6 +35,7 @@ import androidx.compose.ui.window.Dialog
 import io.github.xiaotong6666.uihelper.adaptive.LocalGlasmioLazyDetailRows
 import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
+import io.github.xiaotong6666.uihelper.fluent.FluentDetailsDialog
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.window.WindowDialog
@@ -97,6 +98,20 @@ fun AdaptiveDetailsDialog(
             GlasmioDetailsSummary(icon, summary)
             content()
         }
+
+        UiMode.Fluent -> FluentDetailsDialog(
+            show = show,
+            title = title,
+            summary = summary,
+            icon = icon,
+            closeLabel = closeLabel,
+            onDismiss = onDismiss,
+            modifier = modifier,
+            onDismissFinished = onDismissFinished,
+            maxWidth = maxWidth,
+            maxHeight = materialMaxHeight,
+            content = content,
+        )
 
         UiMode.Material -> {
             if (!show) return

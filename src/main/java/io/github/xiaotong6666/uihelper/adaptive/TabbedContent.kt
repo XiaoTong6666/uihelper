@@ -32,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.composefluent.component.ProgressRing as FluentProgressRing
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 
@@ -42,7 +44,7 @@ fun LazyTabContent(
     content: LazyListScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> LazyColumn(
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .then(pageModifier),
@@ -93,6 +95,7 @@ fun LoadingContentPane(
                 contentAlignment = Alignment.Center,
             ) {
                 when (LocalUiMode.current) {
+                    UiMode.Fluent -> FluentContent { FluentProgressRing() }
                     UiMode.Material, UiMode.Glasmio -> androidx.compose.material3.LoadingIndicator()
                     UiMode.Miuix -> InfiniteProgressIndicator()
                 }

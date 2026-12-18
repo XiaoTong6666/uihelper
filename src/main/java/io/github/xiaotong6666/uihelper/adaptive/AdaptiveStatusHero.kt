@@ -9,7 +9,9 @@
 
 package io.github.xiaotong6666.uihelper.adaptive
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +35,15 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.background.BackgroundSizing
+import io.github.composefluent.background.Layer
+import io.github.composefluent.icons.Icons as FluentIcons
+import io.github.composefluent.icons.filled.Info as FluentInfoFilled
+import io.github.composefluent.icons.filled.ShieldCheckmark as FluentShieldCheckmarkFilled
+import io.github.composefluent.icons.filled.ShieldDismiss as FluentShieldDismissFilled
+import io.github.composefluent.icons.filled.Warning as FluentWarningFilled
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioFeatureSurface
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixHeroIconMode
 import io.github.xiaotong6666.uihelper.miuix.primitive.StatusHeroCardMiuix
@@ -112,6 +124,88 @@ fun AdaptiveStatusHeroCard(
                 glasmioActionContent?.let { action ->
                     AdaptiveHorizontalDivider()
                     action(contentColor)
+                }
+            }
+        }
+
+        UiMode.Fluent -> FluentContent {
+            val colors = FluentTheme.colors
+            val bgColor = when (tone) {
+                StatusHeroTone.Danger -> colors.system.criticalBackground
+                StatusHeroTone.Warning -> colors.system.cautionBackground
+                StatusHeroTone.Success -> colors.system.successBackground
+                StatusHeroTone.Neutral -> colors.background.card.default
+            }
+            val resolvedAccent = when (tone) {
+                StatusHeroTone.Danger -> colors.system.critical
+                StatusHeroTone.Warning -> colors.system.caution
+                StatusHeroTone.Success -> colors.system.success
+                StatusHeroTone.Neutral -> accentColor
+            }
+            val contentColor = colors.text.text.primary
+            val secondaryColor = colors.text.text.secondary
+            Layer(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+                shape = RoundedCornerShape(8.dp),
+                color = bgColor,
+                border = BorderStroke(
+                    width = 0.8.dp,
+                    color = if (tone == StatusHeroTone.Neutral) colors.stroke.card.default else resolvedAccent.copy(alpha = 0.25f),
+                ),
+                backgroundSizing = BackgroundSizing.InnerBorderEdge,
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Layer(
+                                modifier = Modifier.size(40.dp),
+                                shape = RoundedCornerShape(8.dp),
+                                color = resolvedAccent.copy(alpha = if (colors.darkMode) 0.18f else 0.12f),
+                                border = BorderStroke(0.5.dp, resolvedAccent.copy(alpha = 0.25f)),
+                                backgroundSizing = BackgroundSizing.InnerBorderEdge,
+                            ) {
+                                Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                                    val heroGlyph = when (tone) {
+                                        StatusHeroTone.Success -> FluentIcons.Filled.FluentShieldCheckmarkFilled
+                                        StatusHeroTone.Warning -> FluentIcons.Filled.FluentWarningFilled
+                                        StatusHeroTone.Danger -> FluentIcons.Filled.FluentShieldDismissFilled
+                                        StatusHeroTone.Neutral -> FluentIcons.Filled.FluentInfoFilled
+                                    }
+                                    Icon(heroGlyph, null, Modifier.size(24.dp), tint = resolvedAccent)
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                WrapSafeText(
+                                    text = title,
+                                    style = FluentTheme.typography.subtitle,
+                                    color = contentColor,
+                                )
+                                WrapSafeText(
+                                    text = summary,
+                                    style = FluentTheme.typography.body,
+                                    color = secondaryColor,
+                                )
+                            }
+                        }
+                        metaContent?.invoke(this, contentColor)
+                    }
+                    actionContent?.let { action ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 4.dp, vertical = 2.dp),
+                        ) {
+                            action(contentColor)
+                        }
+                    }
                 }
             }
         }

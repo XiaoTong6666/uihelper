@@ -8,6 +8,7 @@
 package io.github.xiaotong6666.uihelper.adaptive
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -29,6 +31,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.surface.Card as FluentCard
+import io.github.xiaotong6666.uihelper.fluent.FluentCardLayer
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.miuix.primitive.miuixCardPressFeedback
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
 import io.github.xiaotong6666.uihelper.mode.LocalMiuixConfig
@@ -61,6 +67,18 @@ fun AdaptiveClickableCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentContent {
+            FluentCard(
+                onClick = onClick,
+                modifier = modifier,
+                shape = FluentTheme.shapes.overlay,
+            ) {
+                Box(modifier = Modifier.padding(materialContentPadding)) {
+                    Column(content = content)
+                }
+            }
+        }
+
         UiMode.Material, UiMode.Glasmio -> {
             val body: @Composable ColumnScope.() -> Unit = {
                 Column(modifier = Modifier.padding(materialContentPadding), content = content)
@@ -151,6 +169,50 @@ fun AdaptiveSummaryCard(
                     style = MiuixTheme.textStyles.headline1,
                     color = MiuixTheme.colorScheme.primary,
                 )
+            }
+        }
+
+        UiMode.Fluent -> FluentContent {
+            val colors = FluentTheme.colors
+            FluentCardLayer(modifier = modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AdaptiveIcon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = colors.fillAccent.default,
+                        modifier = Modifier.size(28.dp),
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        WrapSafeText(
+                            text = title,
+                            style = FluentTheme.typography.bodyStrong,
+                            color = colors.text.text.primary,
+                        )
+                        WrapSafeText(
+                            text = summary,
+                            style = FluentTheme.typography.caption,
+                            color = colors.text.text.secondary,
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = colors.subtleFill.secondary,
+                    ) {
+                        WrapSafeText(
+                            text = trailingText,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            style = FluentTheme.typography.bodyStrong,
+                            color = colors.text.text.primary,
+                        )
+                    }
+                }
             }
         }
 

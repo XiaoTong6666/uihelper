@@ -41,6 +41,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.text.HtmlCompat
+import io.github.xiaotong6666.uihelper.fluent.FluentConfirmDialog
+import io.github.xiaotong6666.uihelper.fluent.FluentLoadingDialog
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import kotlinx.coroutines.CancellableContinuation
@@ -376,6 +378,7 @@ fun rememberLoadingDialog(): LoadingDialogHandle {
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> LoadingDialogMiuix(visible, message)
+        UiMode.Fluent -> FluentLoadingDialog(visible, message)
         UiMode.Material, UiMode.Glasmio -> LoadingDialogMaterial(visible, message)
     }
 
@@ -440,6 +443,14 @@ private fun rememberConfirmDialog(
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> ConfirmDialogMiuix(
+            visuals = handle.visuals,
+            confirm = { coroutineScope.launch { resultChannel.send(ConfirmResult.Confirmed) } },
+            dismiss = { coroutineScope.launch { resultChannel.send(ConfirmResult.Canceled) } },
+            showDialog = visible,
+            messageContent = messageContent,
+        )
+
+        UiMode.Fluent -> FluentConfirmDialog(
             visuals = handle.visuals,
             confirm = { coroutineScope.launch { resultChannel.send(ConfirmResult.Confirmed) } },
             dismiss = { coroutineScope.launch { resultChannel.send(ConfirmResult.Canceled) } },

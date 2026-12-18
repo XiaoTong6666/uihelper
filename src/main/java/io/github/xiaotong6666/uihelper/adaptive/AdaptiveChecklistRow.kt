@@ -37,6 +37,9 @@ import androidx.compose.ui.unit.dp
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.CheckBox as FluentCheckBox
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -113,6 +116,34 @@ fun AdaptiveChecklistRow(
                 endActions = trailing?.let { content -> { content() } },
             ) {
                 MiuixText(text, style = customStyle ?: MiuixTheme.textStyles.headline1, color = color)
+            }
+        }
+
+        UiMode.Fluent -> FluentContent {
+            val colors = FluentTheme.colors
+            Column(rowModifier.fillMaxWidth()) {
+                if (showTopSeparator) {
+                    AdaptiveHorizontalDivider(Modifier.padding(start = 16.dp + iconSize + 12.dp, end = 16.dp))
+                }
+                val color = if (isComplete) colors.text.text.primary else colors.text.text.secondary
+                Row(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    FluentCheckBox(
+                        checked = isComplete,
+                        enabled = false,
+                        onCheckStateChange = {},
+                    )
+                    Text(
+                        text = text,
+                        modifier = Modifier.weight(1f),
+                        style = customStyle ?: FluentTheme.typography.body,
+                        color = color,
+                    )
+                    trailing?.invoke()
+                }
             }
         }
 

@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.dp
 import com.kyant.capsule.ContinuousRoundedRectangle
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.core.LocalGlassDimensions
+import io.github.composefluent.FluentTheme
+import io.github.xiaotong6666.uihelper.fluent.FluentCardLayer
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -73,6 +76,17 @@ fun AdaptiveHeroGlyph(
                 ),
                 contentAlignment = Alignment.Center,
             ) { content(colors.content) }
+        }
+
+        UiMode.Fluent -> FluentContent {
+            val colors = FluentTheme.colors
+            FluentCardLayer(
+                modifier = modifier.size(containerSize),
+                color = if (surfaceColor == Color.Unspecified) colors.background.card.default else surfaceColor,
+                cornerRadius = 8.dp,
+            ) {
+                Box(Modifier.size(containerSize), contentAlignment = Alignment.Center) { content(colors.text.text.primary) }
+            }
         }
 
         UiMode.Material -> Box(

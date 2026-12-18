@@ -114,6 +114,19 @@ fun DetailPageHost(
             content = content,
         )
 
+        UiMode.Fluent -> DetailPageHostFluent(
+            title = title,
+            subtitle = subtitle,
+            onBack = onBack,
+            actions = actions,
+            overflowGroups = overflowGroups,
+            snackbarHost = snackbarHost,
+            floatingActionButton = floatingActionButton,
+            floatingActionButtonPosition = floatingActionButtonPosition,
+            contentWindowInsets = contentWindowInsets,
+            content = content,
+        )
+
         UiMode.Material, UiMode.Glasmio -> DetailPageHostMaterial(
             title = title,
             subtitle = subtitle,
@@ -137,6 +150,7 @@ fun DetailPageBody(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> DetailPageBodyMiuix(contentPadding, scrollModifier, content)
+        UiMode.Fluent -> DetailPageBodyFluent(contentPadding, scrollModifier, content)
         UiMode.Material, UiMode.Glasmio -> DetailPageBodyMaterial(contentPadding, scrollModifier, content)
     }
 }

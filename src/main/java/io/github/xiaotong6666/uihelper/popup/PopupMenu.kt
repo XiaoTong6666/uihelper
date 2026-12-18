@@ -56,6 +56,10 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.composefluent.component.SubtleButton as FluentSubtleButton
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
+import io.github.xiaotong6666.uihelper.fluent.FluentPopupMenu
 import io.github.xiaotong6666.uihelper.material.materialChromeIconButtonColors
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
@@ -164,6 +168,7 @@ fun PopupMenu(
     if (!hasPopupMenuItems(groups)) return
 
     when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentPopupMenu(expanded, onDismissRequest, groups)
         UiMode.Material, UiMode.Glasmio -> MaterialPopupMenu(expanded, onDismissRequest, groups)
         UiMode.Miuix -> MiuixPopupMenu(expanded, onDismissRequest, groups, alignment)
     }
@@ -183,6 +188,16 @@ fun PopupMenuIconButton(
 
     Box(modifier = modifier) {
         when (LocalUiMode.current) {
+            UiMode.Fluent -> FluentContent {
+                FluentSubtleButton(onClick = { expanded = true }, iconOnly = true) {
+                    AdaptiveIcon(
+                        imageVector = icon,
+                        contentDescription = contentDescription,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+
             UiMode.Material, UiMode.Glasmio -> {
                 IconButton(
                     onClick = { expanded = true },

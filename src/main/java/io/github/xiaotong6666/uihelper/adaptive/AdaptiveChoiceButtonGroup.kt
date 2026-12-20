@@ -37,6 +37,7 @@ import io.github.composefluent.component.SegmentedItemPosition as FluentSegmente
 import io.github.neoruaa.glasmio.ui.GlasmioSegmentedControl
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
+import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixHorizontalSingleChoiceTabs
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.Button
@@ -185,6 +186,39 @@ fun AdaptiveSingleChoiceButtonGroup(
             }
         }
     }
+}
+
+/** Native layout options for a single-choice group. */
+enum class AdaptiveSingleChoicePresentation { Buttons, Tabs }
+
+/**
+ * Uses native tabs on Material and enabled MIUIX. Unsupported modes and disabled MIUIX
+ * use the standard single-choice buttons.
+ */
+@Composable
+fun AdaptiveSingleChoiceButtonGroup(
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelectedIndexChange: (Int) -> Unit,
+    presentation: AdaptiveSingleChoicePresentation,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    if (labels.isEmpty()) return
+    if (presentation == AdaptiveSingleChoicePresentation.Tabs) {
+        when (LocalUiMode.current) {
+            UiMode.Material -> {
+                MaterialHorizontalSingleChoiceTabs(labels, selectedIndex, onSelectedIndexChange, modifier, enabled)
+                return
+            }
+            UiMode.Miuix -> if (enabled) {
+                MiuixHorizontalSingleChoiceTabs(labels, selectedIndex, onSelectedIndexChange, modifier)
+                return
+            }
+            else -> Unit
+        }
+    }
+    AdaptiveSingleChoiceButtonGroup(labels, selectedIndex, onSelectedIndexChange, modifier, enabled)
 }
 
 /** A grouped preference with inline choices. Selection and callbacks are owned by the caller. */

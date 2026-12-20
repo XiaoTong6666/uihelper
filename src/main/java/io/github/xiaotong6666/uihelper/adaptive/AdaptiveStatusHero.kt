@@ -136,13 +136,13 @@ fun AdaptiveStatusHeroCard(
             val colors = FluentTheme.colors
             val resolvedAccent = accentColor
             val bgColor = when (tone) {
-                StatusHeroTone.Danger -> if (colors.darkMode) Color(0xFF362426) else Color(0xFFFCEAEA)
-                StatusHeroTone.Warning -> if (colors.darkMode) Color(0xFF35291E) else Color(0xFFFFF4E5)
-                StatusHeroTone.Success -> if (colors.darkMode) Color(0xFF1F2F23) else Color(0xFFEBF7ED)
+                StatusHeroTone.Danger -> colors.system.criticalBackground
+                StatusHeroTone.Warning -> colors.system.cautionBackground
+                StatusHeroTone.Success -> colors.system.successBackground
                 StatusHeroTone.Neutral -> MaterialTheme.colorScheme.surfaceContainer
             }
             val heroBorder = if (tone == StatusHeroTone.Neutral) {
-                BorderStroke(0.6.dp, MaterialTheme.colorScheme.outline)
+                BorderStroke(1.dp, colors.stroke.card.default)
             } else {
                 null
             }
@@ -182,7 +182,7 @@ fun AdaptiveStatusHeroCard(
                                 modifier = Modifier
                                     .size(36.dp)
                                     .background(
-                                        color = resolvedAccent.copy(alpha = if (colors.darkMode) 0.16f else 0.12f),
+                                        color = colors.subtleFill.secondary,
                                         shape = RoundedCornerShape(4.dp),
                                     ),
                                 contentAlignment = Alignment.Center,
@@ -215,7 +215,7 @@ fun AdaptiveStatusHeroCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(
-                                    if (pressed) contentColor.copy(alpha = 0.05f) else Color.Transparent,
+                                    if (pressed) colors.subtleFill.tertiary else Color.Transparent,
                                 )
                                 .padding(horizontal = 4.dp, vertical = 2.dp),
                         ) {

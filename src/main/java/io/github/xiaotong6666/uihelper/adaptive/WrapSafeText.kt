@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +33,21 @@ fun WrapSafeText(
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
+) {
+    WrapSafeText(text, modifier, style, color, textAlign, maxLines, overflow, onTextLayout = null)
+}
+
+/** Layout callback for callers that need to know whether the displayed Material/Fluent text fits. */
+@Composable
+fun WrapSafeText(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalTextStyle.current,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
+    onTextLayout: ((TextLayoutResult) -> Unit)?,
 ) {
     val locale = currentLocale()
     val safeText = remember(text, locale) { text.withWrapOpportunities(locale) }
@@ -54,6 +70,7 @@ fun WrapSafeText(
             color = color,
             maxLines = maxLines,
             overflow = overflow,
+            onTextLayout = onTextLayout ?: {},
         )
     }
 }

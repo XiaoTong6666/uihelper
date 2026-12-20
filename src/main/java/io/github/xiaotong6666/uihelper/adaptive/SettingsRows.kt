@@ -9,7 +9,6 @@
 
 package io.github.xiaotong6666.uihelper.adaptive
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,15 +62,17 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.composefluent.FluentTheme
-import io.github.composefluent.background.BackgroundSizing
-import io.github.composefluent.background.Layer as FluentLayer
 import io.github.composefluent.component.DropDownButton as FluentDropDownButton
 import io.github.composefluent.component.Switcher as FluentSwitcher
 import io.github.composefluent.icons.Icons as FluentIcons
@@ -89,6 +90,7 @@ import io.github.neoruaa.glasmio.ui.GlasmioListRow
 import io.github.neoruaa.glasmio.ui.GlasmioPopUpButton
 import io.github.neoruaa.glasmio.ui.GlasmioSwitch
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
+import io.github.xiaotong6666.uihelper.fluent.FluentCardLayer
 import io.github.xiaotong6666.uihelper.fluent.FluentPopupMenu
 import io.github.xiaotong6666.uihelper.fluent.FluentRadioSelectionDialog
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioAdaptiveIcon
@@ -397,12 +399,9 @@ fun NativeSettingsItem(
             val cardStroke = MaterialTheme.colorScheme.outline
             val cardText = colors.text.text.primary
             if (onClick == null) {
-                FluentLayer(
+                FluentCardLayer(
                     modifier = modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(4.dp),
                     color = cardFill,
-                    border = BorderStroke(0.6.dp, cardStroke),
-                    backgroundSizing = BackgroundSizing.InnerBorderEdge,
                     content = rowContent,
                 )
             } else {
@@ -423,7 +422,7 @@ fun NativeSettingsItem(
                         borderBrush = SolidColor(cardStroke),
                     ),
                     disabled = CardColor(
-                        fillColor = cardFill.copy(alpha = 0.7f),
+                        fillColor = colors.control.disabled,
                         contentColor = colors.text.text.disabled,
                         borderBrush = SolidColor(cardStroke),
                     ),
@@ -893,17 +892,22 @@ fun NativeSettingsToggleItem(
         UiMode.Fluent -> FluentContent {
             NativeSettingsItem(
                 headline = title,
-                modifier = modifier,
+                modifier = modifier.semantics {
+                    role = Role.Switch
+                    toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
+                },
                 onClick = { onCheckedChange(!checked) },
                 leadingContent = icon?.let {
                     { NativeSettingsIconTile(icon = it, materialTint = FluentTheme.colors.text.text.secondary) }
                 },
                 supportingContent = { WrapSafeText(text = description) },
                 trailingContent = {
-                    FluentSwitcher(
-                        checked = checked,
-                        onCheckStateChange = onCheckedChange,
-                    )
+                    Box(Modifier.clearAndSetSemantics {}) {
+                        FluentSwitcher(
+                            checked = checked,
+                            onCheckStateChange = onCheckedChange,
+                        )
+                    }
                 },
             )
         }

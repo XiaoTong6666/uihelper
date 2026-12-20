@@ -45,7 +45,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -63,6 +62,7 @@ import io.github.composefluent.component.NavigationDefaults
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.TextField
+import io.github.composefluent.component.ExpanderItemSeparator
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.fluent.fluentMicaPageColor
@@ -118,7 +118,7 @@ internal fun DetailPageHostFluent(
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
                     .materialOverlay(MaterialDefaults.thinAcrylic())
-                    .background(pageBg.copy(alpha = 0.78f))
+                    .background(colors.background.layerOnAcrylic.default)
                     .windowInsetsPadding(safeTop),
             ) {
                 Row(
@@ -179,7 +179,7 @@ internal fun DetailPageHostFluent(
                         }
                     }
                 }
-                HorizontalDivider(thickness = 0.5.dp, color = colors.stroke.divider.default)
+                ExpanderItemSeparator()
             }
 
             Box(

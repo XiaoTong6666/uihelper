@@ -57,6 +57,8 @@ import androidx.compose.ui.unit.sp
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.background.BackgroundSizing
 import io.github.composefluent.background.Layer as FluentLayer
+import io.github.composefluent.component.Expander
+import io.github.composefluent.component.ExpanderItemSeparator
 import io.github.neoruaa.glasmio.core.GlassColors
 import io.github.neoruaa.glasmio.core.IosTextStyle
 import io.github.neoruaa.glasmio.core.LocalGlassColors
@@ -205,6 +207,45 @@ fun AdaptiveExpandableSection(
         fluent = {
             FluentContent {
                 val groupIndex = LocalFluentSectionIndex.current
+                if (groupIndex == null && showDivider) {
+                    val colors = FluentTheme.colors
+                    Expander(
+                        expanded = expanded,
+                        onExpandedChanged = { onToggle() },
+                        heading = {
+                            WrapSafeText(
+                                text = title,
+                                modifier = Modifier.semantics { heading() },
+                                style = FluentTheme.typography.bodyStrong,
+                                color = colors.text.text.primary,
+                                maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                        },
+                        modifier = modifier.fillMaxWidth(),
+                        icon = {
+                            AdaptiveIcon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = colors.text.text.secondary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
+                        trailing = {
+                            Row(verticalAlignment = Alignment.CenterVertically, content = trailingContent)
+                        },
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+                            content = content,
+                        )
+                    }
+                    return@FluentContent
+                }
+                // The native Expander always owns a border and divider. Shared group rows
+                // and standalone rows requesting no divider keep the existing layout.
                 val grouped = groupIndex != null
                 val interactionSource = remember { MutableInteractionSource() }
                 val pressed by interactionSource.collectIsPressedAsState()
@@ -212,10 +253,7 @@ fun AdaptiveExpandableSection(
                 val sectionContent: @Composable () -> Unit = {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         if (grouped && groupIndex > 0) {
-                            androidx.compose.material3.HorizontalDivider(
-                                thickness = 0.6.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                            )
+                            ExpanderItemSeparator()
                         }
                         Row(
                             modifier = Modifier
@@ -281,7 +319,7 @@ fun AdaptiveExpandableSection(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.62f))
+                                    .background(FluentTheme.colors.background.card.default)
                                     .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
                                 content = content,
                             )

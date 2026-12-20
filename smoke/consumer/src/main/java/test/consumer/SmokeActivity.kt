@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,12 +24,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveChecklistRow
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHeroGlyph
 import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsChoiceGroup
 import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsGroup
 import io.github.xiaotong6666.uihelper.common.boundedItem
 import io.github.xiaotong6666.uihelper.mode.AdaptiveTheme
+import io.github.xiaotong6666.uihelper.mode.FluentConfig
+import io.github.xiaotong6666.uihelper.mode.GlasmioConfig
+import io.github.xiaotong6666.uihelper.mode.InteractionConfig
+import io.github.xiaotong6666.uihelper.mode.MiuixConfig
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
 class SmokeActivity : ComponentActivity() {
@@ -96,5 +102,29 @@ private fun ComponentShowcase() {
                 )
             }
         }
+    }
+}
+
+// Compile-only checks: legacy positional arguments and new named Fluent options coexist.
+@Suppress("unused")
+@Composable
+private fun FluentOverloadCompatibility() {
+    AdaptiveTheme(
+        UiMode.Fluent,
+        false,
+        null,
+        null,
+        null,
+        GlasmioConfig(),
+        MiuixConfig(),
+        InteractionConfig(),
+    ) {
+        AdaptiveButton(onClick = {}) { Text("Legacy defaults") }
+        AdaptiveButton({}, Modifier, true, false, ButtonDefaults.buttonColors()) {
+            Text("Legacy button colors")
+        }
+    }
+    AdaptiveTheme(uiMode = UiMode.Fluent, darkTheme = false, fluentConfig = FluentConfig()) {
+        AdaptiveButton(onClick = {}, fluentSubtle = false) { Text("Fluent button options") }
     }
 }

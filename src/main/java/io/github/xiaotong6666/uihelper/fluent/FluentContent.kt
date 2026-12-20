@@ -42,12 +42,12 @@ import io.github.composefluent.darkColors
 import io.github.composefluent.lightColors
 import io.github.xiaotong6666.uihelper.mode.LocalFluentConfig
 
-private val DefaultFluentAccent = Color(0xFF0078D4)
 private val LocalFluentThemeInstalled = staticCompositionLocalOf { false }
 
-internal fun resolveFluentColors(darkTheme: Boolean, accentColor: Color): Colors {
-    val accent = if (accentColor == Color.Unspecified) DefaultFluentAccent else accentColor
-    return if (darkTheme) darkColors(accent = accent) else lightColors(accent = accent)
+internal fun resolveFluentColors(darkTheme: Boolean, accentColor: Color): Colors = when {
+    accentColor == Color.Unspecified -> if (darkTheme) darkColors() else lightColors()
+    darkTheme -> darkColors(accent = accentColor)
+    else -> lightColors(accent = accentColor)
 }
 
 /**
@@ -101,26 +101,24 @@ internal fun fluentToMaterialColorScheme(
     val cardBorder = fluent.stroke.card.default
     val dividerColor = fluent.stroke.divider.default
     val accent = fluent.fillAccent.default
-    val containerTint = if (fluent.darkMode) accent.copy(alpha = 0.22f) else accent.copy(alpha = 0.12f)
-    val onContainerTint = if (fluent.darkMode) fluent.shades.light2 else fluent.shades.dark2
     return baseScheme.copy(
         primary = accent,
         onPrimary = fluent.text.onAccent.primary,
-        primaryContainer = containerTint,
-        onPrimaryContainer = onContainerTint,
+        primaryContainer = fluent.system.attentionBackground.compositeOver(micaPage),
+        onPrimaryContainer = fluent.text.accent.primary,
         inversePrimary = if (fluent.darkMode) fluent.shades.dark1 else fluent.shades.light2,
         secondary = fluent.text.accent.primary,
         onSecondary = fluent.text.onAccent.primary,
-        secondaryContainer = if (fluent.darkMode) Color(0xFF25382B) else Color(0xFFEBF7ED),
-        onSecondaryContainer = fluent.text.text.primary,
+        secondaryContainer = fluent.system.successBackground,
+        onSecondaryContainer = fluent.system.success,
         tertiary = fluent.system.attention,
         onTertiary = fluent.text.onAccent.primary,
-        tertiaryContainer = if (fluent.darkMode) Color(0xFF3D3022) else Color(0xFFFFF4E5),
-        onTertiaryContainer = fluent.text.text.primary,
-        error = if (fluent.darkMode) Color(0xFFF08A88) else Color(0xFFC42B1C),
+        tertiaryContainer = fluent.system.cautionBackground,
+        onTertiaryContainer = fluent.system.caution,
+        error = fluent.system.critical,
         onError = fluent.text.onAccent.primary,
-        errorContainer = if (fluent.darkMode) Color(0xFF3F292B) else Color(0xFFFCEAEA),
-        onErrorContainer = if (fluent.darkMode) Color(0xFFF08A88) else Color(0xFFC42B1C),
+        errorContainer = fluent.system.criticalBackground,
+        onErrorContainer = fluent.system.critical,
         background = micaPage,
         onBackground = fluent.text.text.primary,
         surface = micaPage,

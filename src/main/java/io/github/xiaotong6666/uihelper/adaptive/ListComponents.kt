@@ -238,7 +238,9 @@ fun StatusActionCard(
 
         if (footer != null) {
             when (LocalUiMode.current) {
-                UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> HorizontalDivider(
+                UiMode.Fluent -> AdaptiveHorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+                UiMode.Material, UiMode.Glasmio -> HorizontalDivider(
                     modifier = Modifier.padding(vertical = 8.dp),
                     thickness = Dp.Hairline,
                 )

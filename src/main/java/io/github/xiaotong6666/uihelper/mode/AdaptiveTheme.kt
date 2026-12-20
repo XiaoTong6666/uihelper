@@ -70,7 +70,37 @@ fun AdaptiveTheme(
     glassTypography: Typography? = null,
     glasmioConfig: GlasmioConfig = GlasmioConfig(),
     miuixConfig: MiuixConfig = MiuixConfig(),
-    fluentConfig: FluentConfig = FluentConfig(),
+    interactionConfig: InteractionConfig = InteractionConfig(),
+    responsiveConfig: ResponsiveConfig = ResponsiveConfig(),
+    contentSpacing: ContentSpacingConfig = ContentSpacingConfig(),
+    content: @Composable () -> Unit,
+) {
+    AdaptiveTheme(
+        uiMode = uiMode,
+        darkTheme = darkTheme,
+        materialColorScheme = materialColorScheme,
+        themeController = themeController,
+        glassTypography = glassTypography,
+        glasmioConfig = glasmioConfig,
+        miuixConfig = miuixConfig,
+        fluentConfig = FluentConfig(),
+        interactionConfig = interactionConfig,
+        responsiveConfig = responsiveConfig,
+        contentSpacing = contentSpacing,
+        content = content,
+    )
+}
+
+@Composable
+fun AdaptiveTheme(
+    uiMode: UiMode,
+    darkTheme: Boolean,
+    materialColorScheme: ColorScheme? = null,
+    themeController: ThemeController? = null,
+    glassTypography: Typography? = null,
+    glasmioConfig: GlasmioConfig = GlasmioConfig(),
+    miuixConfig: MiuixConfig = MiuixConfig(),
+    fluentConfig: FluentConfig,
     interactionConfig: InteractionConfig = InteractionConfig(),
     responsiveConfig: ResponsiveConfig = ResponsiveConfig(),
     contentSpacing: ContentSpacingConfig = ContentSpacingConfig(),

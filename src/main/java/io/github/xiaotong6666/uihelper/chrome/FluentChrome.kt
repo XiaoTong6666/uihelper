@@ -21,7 +21,6 @@ package io.github.xiaotong6666.uihelper.chrome
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -54,11 +53,14 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -86,6 +88,19 @@ import io.github.xiaotong6666.uihelper.fluent.resolveFluentIcon
 
 private val FluentTopBarHeight = 64.dp
 private val FluentBottomBarHeight = 64.dp
+private val LocalFluentCoolNavigationMica = staticCompositionLocalOf { false }
+
+/**
+ * Opts the wide Fluent navigation rail into the Gallery's cool backdrop preview.
+ * Other skins, phone navigation, and content surfaces retain their normal palettes.
+ */
+@Composable
+fun ProvideFluentCoolNavigationMica(
+    enabled: Boolean,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalFluentCoolNavigationMica provides enabled, content = content)
+}
 
 /**
  * Fluent 2 (Windows 11) navigation shell: uses [NavigationView] in compact rail mode on wide
@@ -173,15 +188,25 @@ internal fun FluentShellChrome(
 
         if (useNavigationRail && !hideBottomBar) {
             val navState = rememberNavigationState(initialExpanded = false)
+            val chromeBackdrop = if (LocalFluentCoolNavigationMica.current) {
+                // The debug backdrop compares themed Accent Acrylic with normal Mica,
+                // without adding another backdrop-filter pass around NavigationView.
+                val accentBackdrop = colors.background.accentAcrylic.baseFallback
+                val coolBrush = remember(chromeBg, accentBackdrop) {
+                    Brush.linearGradient(listOf(accentBackdrop, chromeBg))
+                }
+                Modifier.background(coolBrush)
+            } else {
+                Modifier.background(chromeBg)
+            }
             NavigationView(
                 modifier = modifier
                     .fillMaxSize()
-                    .background(pageBg)
+                    .then(chromeBackdrop)
                     .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)),
                 displayMode = NavigationDisplayMode.LeftCompact,
                 state = navState,
                 color = pageBg,
-                border = BorderStroke(0.5.dp, subtleBorder),
                 menuItems = {
                     items.forEachIndexed { index, item ->
                         val isSelected = index == selectedIndex
@@ -210,6 +235,7 @@ internal fun FluentShellChrome(
                     }
                 },
             ) {
+                // The top header belongs to the same content surface as the destination.
                 Column(modifier = Modifier.fillMaxSize()) {
                     FluentTopHeader(item = activeItem, modifier = Modifier.fillMaxWidth())
                     Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -264,7 +290,7 @@ internal fun FluentShellChrome(
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
                             .materialOverlay(MaterialDefaults.acrylicDefault())
-                            .background(chromeBg.copy(alpha = 0.92f)),
+                            .background(colors.background.layerOnAcrylic.default),
                     ) {
                         HorizontalDivider(
                             thickness = 0.6.dp,

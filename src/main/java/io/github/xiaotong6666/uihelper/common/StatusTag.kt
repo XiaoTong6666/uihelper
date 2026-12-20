@@ -64,7 +64,7 @@ fun StatusTag(
                 modifier = modifier
                     .padding(end = 4.dp)
                     .background(color = backgroundColor, shape = StatusTagVisuals.MaterialShape)
-                    .border(BorderStroke(0.5.dp, contentColor.copy(alpha = 0.25f)), StatusTagVisuals.MaterialShape),
+                    .border(BorderStroke(0.5.dp, FluentTheme.colors.stroke.card.default), StatusTagVisuals.MaterialShape),
             ) {
                 Text(
                     text = label,

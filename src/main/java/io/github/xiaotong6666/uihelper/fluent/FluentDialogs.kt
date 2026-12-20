@@ -38,7 +38,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor as MaterialLocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,7 +47,7 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -59,10 +58,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.LocalContentColor as FluentLocalContentColor
 import io.github.composefluent.background.BackgroundSizing
 import io.github.composefluent.background.Layer
 import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
+import io.github.composefluent.component.ExpanderItemSeparator
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.RadioButton
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
@@ -98,13 +99,13 @@ fun FluentContentDialogShell(
     ) {
         FluentContent {
             val colors = FluentTheme.colors
-            val bodyBg = if (colors.darkMode) Color(0xFF2B2B2B) else Color(0xFFFFFFFF)
-            val footerBg = if (colors.darkMode) Color(0xFF202020) else Color(0xFFF3F3F3)
+            val footerBg = colors.background.solid.base
+            val bodyBg = colors.background.layer.alt.compositeOver(footerBg)
             Layer(
                 modifier = modifier
-                    .fillMaxWidth()
                     .padding(horizontal = 24.dp, vertical = 24.dp)
                     .widthIn(max = maxWidth)
+                    .fillMaxWidth()
                     .heightIn(max = maxHeight),
                 shape = RoundedCornerShape(8.dp),
                 color = bodyBg,
@@ -125,7 +126,7 @@ fun FluentContentDialogShell(
                         }
                     }
                     if (footer != null) {
-                        HorizontalDivider(thickness = 1.dp, color = colors.stroke.divider.default)
+                        ExpanderItemSeparator()
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -140,6 +141,12 @@ fun FluentContentDialogShell(
             }
         }
     }
+}
+
+@Composable
+private fun FluentAccentButtonLabel(text: String) {
+    // Keep wrap-safe accessibility text but inherit the native button's current visual state.
+    WrapSafeText(text = text, color = FluentLocalContentColor.current, maxLines = 1)
 }
 
 @Composable
@@ -164,7 +171,7 @@ internal fun FluentDecisionDialog(
                 onClick = onConfirm,
                 modifier = Modifier.weight(1f),
             ) {
-                WrapSafeText(text = confirmLabel, maxLines = 1)
+                FluentAccentButtonLabel(confirmLabel)
             }
             Button(
                 onClick = onDismissButton,
@@ -306,7 +313,7 @@ internal fun FluentUpdatePromptDialog(
                         disabled = !confirmEnabled,
                         modifier = Modifier.weight(1f),
                     ) {
-                        WrapSafeText(text = confirmLabel, maxLines = 1)
+                        FluentAccentButtonLabel(confirmLabel)
                     }
                     Button(
                         onClick = onDismiss,
@@ -344,12 +351,10 @@ internal fun FluentUpdatePromptDialog(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (metadata.isNotEmpty()) {
-                Layer(
+                FluentCardLayer(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(6.dp),
+                    cornerRadius = 6.dp,
                     color = colors.subtleFill.secondary,
-                    border = BorderStroke(0.5.dp, colors.stroke.card.default),
-                    backgroundSizing = BackgroundSizing.InnerBorderEdge,
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -357,7 +362,7 @@ internal fun FluentUpdatePromptDialog(
                     ) {
                         metadata.forEachIndexed { index, item ->
                             if (index > 0) {
-                                HorizontalDivider(thickness = 0.5.dp, color = colors.stroke.divider.default)
+                                ExpanderItemSeparator()
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 WrapSafeText(
@@ -450,7 +455,7 @@ internal fun FluentConfirmDialog(
         onDismissRequest = dismiss,
         footer = {
             AccentButton(onClick = confirm, modifier = Modifier.weight(1f)) {
-                WrapSafeText(visuals.confirm ?: stringResource(android.R.string.ok), maxLines = 1)
+                FluentAccentButtonLabel(visuals.confirm ?: stringResource(android.R.string.ok))
             }
             if (visuals.dismiss != null) {
                 Button(onClick = dismiss, modifier = Modifier.weight(1f)) {

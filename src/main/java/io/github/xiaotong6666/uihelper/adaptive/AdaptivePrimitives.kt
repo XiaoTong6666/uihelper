@@ -13,7 +13,6 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,16 +80,16 @@ import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
 import io.github.neoruaa.glasmio.ui.GlasmioCard
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.composefluent.FluentTheme
-import io.github.composefluent.background.BackgroundSizing
-import io.github.composefluent.background.Layer as FluentLayer
 import io.github.composefluent.component.AccentButton as FluentAccentButton
 import io.github.composefluent.component.Button as FluentButton
+import io.github.composefluent.component.ExpanderItemSeparator
 import io.github.composefluent.component.ProgressBar as FluentProgressBar
 import io.github.composefluent.component.ProgressRing as FluentProgressRing
 import io.github.composefluent.component.SubtleButton as FluentSubtleButton
 import io.github.composefluent.icons.Icons as FluentIcons
 import io.github.composefluent.icons.regular.ChevronDown as FluentChevronDown
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
+import io.github.xiaotong6666.uihelper.fluent.FluentCardLayer
 import io.github.xiaotong6666.uihelper.fluent.resolveFluentIcon
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioActivityIndicator
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioAdaptiveIcon
@@ -339,7 +338,29 @@ fun AdaptiveButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     prominent: Boolean = false,
-    fluentSubtle: Boolean = true,
+    materialColors: ButtonColors = ButtonDefaults.buttonColors(),
+    materialContentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    AdaptiveButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        prominent = prominent,
+        fluentSubtle = true,
+        materialColors = materialColors,
+        materialContentPadding = materialContentPadding,
+        content = content,
+    )
+}
+
+@Composable
+fun AdaptiveButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    prominent: Boolean = false,
+    fluentSubtle: Boolean,
     materialColors: ButtonColors = ButtonDefaults.buttonColors(),
     materialContentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
@@ -657,13 +678,7 @@ fun AdaptiveCardSurface(
         }
 
         UiMode.Fluent -> FluentContent {
-            FluentLayer(
-                modifier = modifier,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outline),
-                backgroundSizing = BackgroundSizing.InnerBorderEdge,
-            ) {
+            FluentCardLayer(modifier = modifier) {
                 Column(modifier = Modifier.padding(contentPadding), content = content)
             }
         }
@@ -742,11 +757,7 @@ fun AdaptiveHorizontalDivider(
         }
 
         UiMode.Fluent -> FluentContent {
-            HorizontalDivider(
-                modifier = modifier,
-                thickness = 0.6.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
+            ExpanderItemSeparator(modifier = modifier)
         }
 
         UiMode.Material -> if (materialColor == Color.Unspecified) {
@@ -772,7 +783,8 @@ fun AdaptiveVerticalDivider(
 ) {
     when (LocalUiMode.current) {
         UiMode.Fluent -> FluentContent {
-            VerticalDivider(modifier = modifier, thickness = 0.5.dp, color = FluentTheme.colors.stroke.divider.default)
+            // The vertical counterpart to the native 1.dp ExpanderItemSeparator.
+            VerticalDivider(modifier = modifier, thickness = 1.dp, color = FluentTheme.colors.stroke.divider.default)
         }
 
         UiMode.Material, UiMode.Glasmio -> if (materialColor == Color.Unspecified) {

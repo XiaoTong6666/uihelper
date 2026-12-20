@@ -18,7 +18,6 @@
 
 package io.github.xiaotong6666.uihelper.fluent
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,7 +32,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.background.BackgroundSizing
 import io.github.composefluent.background.Layer
+import io.github.composefluent.component.ExpanderItemSeparator
 import io.github.composefluent.component.TextField
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.adaptive.DetailMetric
@@ -67,7 +66,7 @@ internal fun FluentCardLayer(
         modifier = modifier,
         shape = RoundedCornerShape(cornerRadius),
         color = color,
-        border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outline),
+        // The native 1.dp card border matches Layer's rounded fill inset.
         backgroundSizing = BackgroundSizing.InnerBorderEdge,
         content = content,
     )
@@ -142,7 +141,7 @@ internal fun FluentTextRowsCard(
             Column(modifier = Modifier.fillMaxWidth()) {
                 rows.forEachIndexed { index, row ->
                     if (index > 0) {
-                        HorizontalDivider(thickness = 0.5.dp, color = colors.stroke.divider.default)
+                        ExpanderItemSeparator()
                     }
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -200,7 +199,7 @@ internal fun FluentDetailSectionsCard(
                             )
                         }
                         section.fields.forEach { field ->
-                            HorizontalDivider(thickness = 0.5.dp, color = colors.stroke.divider.default)
+                            ExpanderItemSeparator()
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -312,7 +311,7 @@ internal fun DetailGroupFluent(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         items.forEachIndexed { index, item ->
                             if (index > 0) {
-                                HorizontalDivider(thickness = 0.5.dp, color = colors.stroke.divider.default)
+                                ExpanderItemSeparator()
                             }
                             item()
                         }

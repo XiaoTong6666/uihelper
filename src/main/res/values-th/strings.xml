@@ -6,4 +6,5 @@
     <string name="uihelper_release_refresh">ปล่อยเพื่อรีเฟรช</string>
     <string name="uihelper_refreshing">กำลังรีเฟรช</string>
     <string name="uihelper_refresh_complete">รีเฟรชเสร็จสิ้น</string>
+    <string name="uihelper_navigate_back">ย้อนกลับ</string>
 </resources>

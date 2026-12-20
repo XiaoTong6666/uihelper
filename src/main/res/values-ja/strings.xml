@@ -6,4 +6,5 @@
     <string name="uihelper_release_refresh">離して更新</string>
     <string name="uihelper_refreshing">更新中</string>
     <string name="uihelper_refresh_complete">更新完了</string>
+    <string name="uihelper_navigate_back">戻る</string>
 </resources>

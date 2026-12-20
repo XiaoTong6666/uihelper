@@ -18,6 +18,7 @@
 
 package io.github.xiaotong6666.uihelper.chrome
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,25 +45,36 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.background.MaterialContainer
 import io.github.composefluent.background.MaterialDefaults
 import io.github.composefluent.component.AccentButton
-import io.github.composefluent.component.NavigationDefaults
+import io.github.composefluent.component.Icon
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.TextField
+import io.github.composefluent.component.TooltipBox
 import io.github.composefluent.component.ExpanderItemSeparator
+import io.github.composefluent.icons.Icons as FluentIcons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.xiaotong6666.uihelper.R
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.fluent.fluentMicaPageColor
@@ -129,7 +141,7 @@ internal fun DetailPageHostFluent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (onBack != null) {
-                        NavigationDefaults.BackButton(onClick = onBack)
+                        FluentDetailBackButton(onClick = onBack)
                         Spacer(Modifier.width(8.dp))
                     } else {
                         Spacer(Modifier.width(8.dp))
@@ -208,6 +220,28 @@ internal fun DetailPageHostFluent(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FluentDetailBackButton(onClick: () -> Unit) {
+    val label = stringResource(R.string.uihelper_navigate_back)
+    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+    TooltipBox(tooltip = { Text(text = label) }) {
+        SubtleButton(
+            onClick = onClick,
+            iconOnly = true,
+            modifier = Modifier.size(44.dp, 40.dp).padding(vertical = 2.dp).padding(start = 4.dp),
+        ) {
+            Icon(
+                imageVector = FluentIcons.Regular.ArrowLeft,
+                contentDescription = label,
+                modifier = Modifier.size(16.dp).graphicsLayer {
+                    scaleX = if (mirrored) -1f else 1f
+                },
+            )
+        }
+    }
+}
+
 @Composable
 internal fun DetailPageBodyFluent(
     contentPadding: PaddingValues,
@@ -224,11 +258,14 @@ internal fun DetailPageBodyFluent(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FluentFilterableListHost(
     state: SearchPageState,
     onStateChange: (SearchPageState) -> Unit,
     isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    isCurrentPage: Boolean,
     contentPadding: PaddingValues,
     mainContent: @Composable (Modifier) -> Unit,
     searchResultContent: @Composable (Modifier, closeSearch: () -> Unit) -> Unit,
@@ -279,8 +316,22 @@ internal fun FluentFilterableListHost(
                     },
                 )
             }
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                val searching = state.query.isNotEmpty() || state.isExpanded()
+            val searching = state.query.isNotEmpty() || state.isExpanded()
+            val canPullToRefresh = isCurrentPage && !searching
+            val latestCanPullToRefresh = rememberUpdatedState(canPullToRefresh)
+            val latestOnRefresh = rememberUpdatedState(onRefresh)
+            val pullState = rememberPullToRefreshState()
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth().pullToRefresh(
+                    isRefreshing = isRefreshing,
+                    state = pullState,
+                    enabled = canPullToRefresh,
+                    // A pending nested-scroll release can arrive after the modifier is disabled.
+                    onRefresh = {
+                        if (latestCanPullToRefresh.value) latestOnRefresh.value()
+                    },
+                ),
+            ) {
                 if (searching) {
                     searchResultContent(Modifier.fillMaxSize()) {
                         onStateChange(state.copy(query = "", current = SearchPageState.Status.COLLAPSED))
@@ -288,13 +339,15 @@ internal fun FluentFilterableListHost(
                 } else {
                     mainContent(Modifier.fillMaxSize())
                 }
-                if (isRefreshing) {
+                val pullProgress = if (canPullToRefresh) pullState.distanceFraction.coerceIn(0f, 1f) else 0f
+                if (isRefreshing || pullProgress > 0f) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .padding(top = 12.dp),
                     ) {
-                        ProgressRing(size = 24.dp)
+                        if (isRefreshing) ProgressRing(size = 24.dp)
+                        else ProgressRing(progress = pullProgress, size = 24.dp)
                     }
                 }
             }

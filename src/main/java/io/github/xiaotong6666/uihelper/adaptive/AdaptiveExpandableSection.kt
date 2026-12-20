@@ -65,6 +65,7 @@ import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.core.systemGray4
 import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
+import io.github.xiaotong6666.uihelper.fluent.fluentDisclosureFeedback
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
@@ -259,6 +260,11 @@ fun AdaptiveExpandableSection(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 44.dp)
+                                .fluentDisclosureFeedback(
+                                    interactionSource = interactionSource,
+                                    expanded = expanded,
+                                    onToggle = onToggle,
+                                )
                                 .clickable(
                                     interactionSource = interactionSource,
                                     indication = null,

@@ -44,6 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -80,6 +81,9 @@ import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
 import io.github.neoruaa.glasmio.ui.GlasmioCard
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.LocalContentAlpha as FluentLocalContentAlpha
+import io.github.composefluent.LocalContentColor as FluentLocalContentColor
+import io.github.composefluent.LocalTextStyle as FluentLocalTextStyle
 import io.github.composefluent.component.AccentButton as FluentAccentButton
 import io.github.composefluent.component.Button as FluentButton
 import io.github.composefluent.component.ExpanderItemSeparator
@@ -293,6 +297,17 @@ fun AdaptiveIcon(
     }
 }
 
+/** Match Fluent Text and Icon defaults when a native button hosts Material-based slots. */
+@Composable
+private fun ProvideFluentButtonLocals(content: @Composable () -> Unit) {
+    val textStyle = FluentLocalTextStyle.current
+    CompositionLocalProvider(
+        LocalContentColor provides FluentLocalContentColor.current.copy(alpha = FluentLocalContentAlpha.current),
+        LocalTextStyle provides if (textStyle == TextStyle.Default) LocalTextStyle.current else textStyle,
+        content = content,
+    )
+}
+
 @Composable
 fun AdaptiveFilledIconButton(
     onClick: () -> Unit,
@@ -309,7 +324,9 @@ fun AdaptiveFilledIconButton(
         }
 
         UiMode.Fluent -> FluentContent {
-            FluentSubtleButton(onClick = onClick, modifier = modifier, iconOnly = true) { content() }
+            FluentSubtleButton(onClick = onClick, modifier = modifier, iconOnly = true) {
+                ProvideFluentButtonLocals(content)
+            }
         }
 
         UiMode.Material -> FilledIconButton(
@@ -378,26 +395,29 @@ fun AdaptiveButton(
         }
 
         UiMode.Fluent -> FluentContent {
+            val fluentContent: @Composable RowScope.() -> Unit = {
+                ProvideFluentButtonLocals { content() }
+            }
             if (prominent) {
                 FluentAccentButton(
                     onClick = onClick,
                     modifier = modifier,
                     disabled = !enabled,
-                    content = content,
+                    content = fluentContent,
                 )
             } else if (fluentSubtle) {
                 FluentSubtleButton(
                     onClick = onClick,
                     modifier = modifier,
                     disabled = !enabled,
-                    content = content,
+                    content = fluentContent,
                 )
             } else {
                 FluentButton(
                     onClick = onClick,
                     modifier = modifier,
                     disabled = !enabled,
-                    content = content,
+                    content = fluentContent,
                 )
             }
         }
@@ -600,8 +620,9 @@ fun AdaptiveTonalButton(
                 onClick = onClick,
                 modifier = modifier,
                 disabled = !enabled,
-                content = content,
-            )
+            ) {
+                ProvideFluentButtonLocals { content() }
+            }
         }
 
         UiMode.Material -> FilledTonalButton(
@@ -635,7 +656,7 @@ fun AdaptiveTextButton(
                 modifier = modifier,
                 disabled = !enabled,
             ) {
-                WrapSafeText(text = text)
+                ProvideFluentButtonLocals { WrapSafeText(text = text) }
             }
         }
 

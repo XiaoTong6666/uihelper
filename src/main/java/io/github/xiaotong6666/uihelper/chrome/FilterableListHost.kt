@@ -135,6 +135,8 @@ fun FilterableListHost(
             state = state,
             onStateChange = onStateChange,
             isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            isCurrentPage = isCurrentPage,
             contentPadding = contentPadding,
             mainContent = content.materialMain,
             searchResultContent = content.materialSearchResults,

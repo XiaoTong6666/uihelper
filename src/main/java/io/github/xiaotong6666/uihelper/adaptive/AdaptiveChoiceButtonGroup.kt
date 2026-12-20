@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -72,7 +73,7 @@ fun AdaptiveSingleChoiceButtonGroup(
         }
 
         UiMode.Fluent -> FluentContent {
-            FluentSegmentedControl(modifier = modifier.fillMaxWidth()) {
+            FluentSegmentedControl(modifier = modifier.fillMaxWidth().selectableGroup()) {
                 labels.forEachIndexed { index, label ->
                     val selected = index == selectedIndex
                     val position = when {
@@ -88,7 +89,12 @@ fun AdaptiveSingleChoiceButtonGroup(
                         },
                         enabled = enabled,
                         position = position,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics {
+                                role = Role.RadioButton
+                                this.selected = selected
+                            },
                         text = {
                             Text(
                                 text = label,

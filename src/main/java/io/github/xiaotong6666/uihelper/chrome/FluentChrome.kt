@@ -22,7 +22,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +47,8 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -64,8 +65,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -395,7 +394,8 @@ private fun FluentBottomNavigationBar(
     Row(
         modifier = modifier
             .height(FluentBottomBarHeight)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -433,8 +433,8 @@ private fun FluentBottomNavigationBar(
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(4.dp))
                     .background(pressOverlay)
-                    .semantics { selected = isSelected }
-                    .clickable(
+                    .selectable(
+                        selected = isSelected,
                         interactionSource = interactionSource,
                         indication = null,
                         role = Role.Tab,
@@ -451,7 +451,7 @@ private fun FluentBottomNavigationBar(
                             icon = if (isSelected) item.selectedIcon else item.icon,
                             filled = isSelected,
                         ),
-                        contentDescription = item.title,
+                        contentDescription = null,
                         tint = iconColor,
                         modifier = Modifier.size(20.dp),
                     )

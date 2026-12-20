@@ -36,14 +36,16 @@ fun FluentSettingsExpander(
         Expander(
             expanded = expanded,
             onExpandedChanged = onExpandedChange,
-            heading = { Text(text = title, style = FluentTheme.typography.bodyStrong) },
-            caption = { Text(text = caption, style = FluentTheme.typography.caption) },
-            modifier = modifier.fillMaxWidth().semantics {
-                onClick(label = toggleLabel) {
-                    onExpandedChange(!expanded)
-                    true
-                }
+            heading = {
+                Text(
+                    text = title,
+                    style = FluentTheme.typography.bodyStrong,
+                    // The native clickable header merges this label with its existing action.
+                    modifier = Modifier.semantics { onClick(label = toggleLabel, action = null) },
+                )
             },
+            caption = { Text(text = caption, style = FluentTheme.typography.caption) },
+            modifier = modifier.fillMaxWidth(),
             icon = icon,
             expandContent = content,
         )

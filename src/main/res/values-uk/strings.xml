@@ -6,4 +6,5 @@
     <string name="uihelper_release_refresh">Відпустіть, щоб оновити</string>
     <string name="uihelper_refreshing">Оновлення</string>
     <string name="uihelper_refresh_complete">Оновлено</string>
+    <string name="uihelper_navigate_back">Назад</string>
 </resources>

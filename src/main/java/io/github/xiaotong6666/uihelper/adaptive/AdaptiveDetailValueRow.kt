@@ -145,45 +145,86 @@ fun AdaptiveDetailValueRow(
         fluent = {
             FluentContent {
                 val colors = FluentTheme.colors
+                val stackValueBelow = value.contains('\n') || value.length > 28
                 Column(
                     modifier = modifier
                         .fillMaxWidth()
                         .padding(vertical = 7.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        androidx.compose.foundation.layout.Box(
-                            modifier = Modifier.padding(top = 2.dp).size(18.dp),
-                            contentAlignment = Alignment.Center,
+                    if (stackValueBelow) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            AdaptiveIcon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = iconTint,
-                                modifier = Modifier.size(15.dp),
+                            androidx.compose.foundation.layout.Box(
+                                modifier = Modifier.padding(top = 2.dp).size(18.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                AdaptiveIcon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    tint = iconTint,
+                                    modifier = Modifier.size(15.dp),
+                                )
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                WrapSafeText(
+                                    text = label,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    style = FluentTheme.typography.bodyStrong.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
+                                    color = colors.text.text.primary,
+                                )
+                                WrapSafeText(
+                                    text = value,
+                                    modifier = Modifier.fillMaxWidth().then(valueModifier),
+                                    style = FluentTheme.typography.caption.copy(
+                                        fontSize = 12.5.sp,
+                                        lineHeight = 18.sp,
+                                    ),
+                                    color = colors.text.text.secondary,
+                                )
+                            }
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            androidx.compose.foundation.layout.Box(
+                                modifier = Modifier.padding(top = 2.dp).size(18.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                AdaptiveIcon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    tint = iconTint,
+                                    modifier = Modifier.size(15.dp),
+                                )
+                            }
+                            WrapSafeText(
+                                text = label,
+                                modifier = Modifier.weight(0.45f),
+                                style = FluentTheme.typography.caption.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
+                                color = colors.text.text.secondary,
+                            )
+                            WrapSafeText(
+                                text = value,
+                                modifier = Modifier.weight(0.55f).then(valueModifier),
+                                style = FluentTheme.typography.body.copy(
+                                    fontSize = 13.sp,
+                                    lineHeight = 18.sp,
+                                    fontWeight = FontWeight.Medium,
+                                ),
+                                color = colors.text.text.primary,
+                                textAlign = TextAlign.End,
                             )
                         }
-                        WrapSafeText(
-                            text = label,
-                            modifier = Modifier.weight(0.45f),
-                            style = FluentTheme.typography.caption.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
-                            color = colors.text.text.secondary,
-                        )
-                        WrapSafeText(
-                            text = value,
-                            modifier = Modifier.weight(0.55f).then(valueModifier),
-                            style = FluentTheme.typography.body.copy(
-                                fontSize = 13.sp,
-                                lineHeight = 18.sp,
-                                fontWeight = FontWeight.Medium,
-                            ),
-                            color = colors.text.text.primary,
-                            textAlign = TextAlign.End,
-                        )
                     }
                     detail?.takeIf { it.isNotBlank() }?.let { raw ->
                         WrapSafeText(

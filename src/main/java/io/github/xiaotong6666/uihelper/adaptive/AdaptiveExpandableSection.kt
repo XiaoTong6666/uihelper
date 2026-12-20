@@ -213,7 +213,7 @@ fun AdaptiveExpandableSection(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         if (grouped && groupIndex > 0) {
                             androidx.compose.material3.HorizontalDivider(
-                                thickness = 0.8.dp,
+                                thickness = 0.6.dp,
                                 color = MaterialTheme.colorScheme.outlineVariant,
                             )
                         }
@@ -281,7 +281,7 @@ fun AdaptiveExpandableSection(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f))
+                                    .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.62f))
                                     .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
                                 content = content,
                             )
@@ -291,12 +291,11 @@ fun AdaptiveExpandableSection(
                 if (grouped) {
                     Column(modifier = modifier.fillMaxWidth()) { sectionContent() }
                 } else {
-                    FluentLayer(
-                        modifier = modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(4.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline),
-                        backgroundSizing = BackgroundSizing.InnerBorderEdge,
+                    Column(
+                        modifier = modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     ) {
                         sectionContent()
                     }

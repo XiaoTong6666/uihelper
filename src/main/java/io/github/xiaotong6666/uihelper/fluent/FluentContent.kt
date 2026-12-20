@@ -55,11 +55,12 @@ internal fun resolveFluentColors(darkTheme: Boolean, accentColor: Color): Colors
  * accent color so pages feel calm and layered rather than flat gray or harsh black.
  */
 internal fun fluentMicaPageColor(fluent: Colors): Color {
-    val base = if (fluent.darkMode) Color(0xFF1A1A1D) else Color(0xFFF3F3F5)
-    val tint = if (fluent.darkMode) fluent.shades.dark2 else fluent.shades.light3
-    val fraction = if (fluent.darkMode) 0.03f else 0.02f
-    return lerp(base, tint, fraction)
+    if (fluent.darkMode) return Color(0xFF272727)
+    return lerp(Color(0xFFF7FAFC), fluent.shades.light3, 0.015f)
 }
+
+internal fun fluentChromeBarColor(fluent: Colors): Color =
+    if (fluent.darkMode) Color(0xFF202020) else Color(0xFFEEF4FA)
 
 internal fun fluentMaterialShapes(): Shapes = Shapes(
     extraSmall = RoundedCornerShape(3.dp),
@@ -96,11 +97,11 @@ internal fun fluentToMaterialColorScheme(
     baseScheme: ColorScheme,
 ): ColorScheme {
     val micaPage = fluentMicaPageColor(fluent)
-    val cardSurface = if (fluent.darkMode) Color(0xFF232327) else Color(0xFFFFFFFF)
-    val insetSurface = if (fluent.darkMode) Color(0xFF2B2B30) else Color(0xFFF6F6F8)
-    val highestSurface = if (fluent.darkMode) Color(0xFF333339) else Color(0xFFECECF0)
-    val cardBorder = if (fluent.darkMode) Color(0xFF36363C) else Color(0xFFE2E2E7)
-    val dividerColor = if (fluent.darkMode) Color(0xFF323238) else Color(0xFFE6E6EB)
+    val cardSurface = if (fluent.darkMode) Color(0xFF323232) else Color(0xFFFBFDFF)
+    val insetSurface = if (fluent.darkMode) Color(0xFF3A3A3A) else Color(0xFFF1F5FA)
+    val highestSurface = if (fluent.darkMode) Color(0xFF424242) else Color(0xFFE9EFF6)
+    val cardBorder = fluent.stroke.card.default
+    val dividerColor = fluent.stroke.divider.default
     val accent = fluent.fillAccent.default
     val containerTint = if (fluent.darkMode) accent.copy(alpha = 0.22f) else accent.copy(alpha = 0.12f)
     val onContainerTint = if (fluent.darkMode) fluent.shades.light2 else fluent.shades.dark2
@@ -112,15 +113,15 @@ internal fun fluentToMaterialColorScheme(
         inversePrimary = if (fluent.darkMode) fluent.shades.dark1 else fluent.shades.light2,
         secondary = fluent.text.accent.primary,
         onSecondary = fluent.text.onAccent.primary,
-        secondaryContainer = if (fluent.darkMode) Color(0xFF313137) else Color(0xFFEAEAEE),
+        secondaryContainer = if (fluent.darkMode) Color(0xFF25382B) else Color(0xFFEBF7ED),
         onSecondaryContainer = fluent.text.text.primary,
         tertiary = fluent.system.attention,
         onTertiary = fluent.text.onAccent.primary,
-        tertiaryContainer = fluent.system.attentionBackground,
+        tertiaryContainer = if (fluent.darkMode) Color(0xFF3D3022) else Color(0xFFFFF4E5),
         onTertiaryContainer = fluent.text.text.primary,
         error = if (fluent.darkMode) Color(0xFFF08A88) else Color(0xFFC42B1C),
         onError = fluent.text.onAccent.primary,
-        errorContainer = if (fluent.darkMode) Color(0xFF3B2527) else Color(0xFFFDE7E9),
+        errorContainer = if (fluent.darkMode) Color(0xFF3F292B) else Color(0xFFFCEAEA),
         onErrorContainer = if (fluent.darkMode) Color(0xFFF08A88) else Color(0xFFC42B1C),
         background = micaPage,
         onBackground = fluent.text.text.primary,

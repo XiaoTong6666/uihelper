@@ -43,6 +43,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -84,6 +85,7 @@ import io.github.composefluent.background.BackgroundSizing
 import io.github.composefluent.background.Layer as FluentLayer
 import io.github.composefluent.component.AccentButton as FluentAccentButton
 import io.github.composefluent.component.Button as FluentButton
+import io.github.composefluent.component.ProgressBar as FluentProgressBar
 import io.github.composefluent.component.ProgressRing as FluentProgressRing
 import io.github.composefluent.component.SubtleButton as FluentSubtleButton
 import io.github.composefluent.icons.Icons as FluentIcons
@@ -111,6 +113,7 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider as MiuixHorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator as MiuixInfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator as MiuixLinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.basic.VerticalDivider as MiuixVerticalDivider
@@ -336,6 +339,7 @@ fun AdaptiveButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     prominent: Boolean = false,
+    fluentSubtle: Boolean = true,
     materialColors: ButtonColors = ButtonDefaults.buttonColors(),
     materialContentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
@@ -360,8 +364,15 @@ fun AdaptiveButton(
                     disabled = !enabled,
                     content = content,
                 )
-            } else {
+            } else if (fluentSubtle) {
                 FluentSubtleButton(
+                    onClick = onClick,
+                    modifier = modifier,
+                    disabled = !enabled,
+                    content = content,
+                )
+            } else {
+                FluentButton(
                     onClick = onClick,
                     modifier = modifier,
                     disabled = !enabled,
@@ -650,7 +661,7 @@ fun AdaptiveCardSurface(
                 modifier = modifier,
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline),
+                border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outline),
                 backgroundSizing = BackgroundSizing.InnerBorderEdge,
             ) {
                 Column(modifier = Modifier.padding(contentPadding), content = content)
@@ -733,7 +744,7 @@ fun AdaptiveHorizontalDivider(
         UiMode.Fluent -> FluentContent {
             HorizontalDivider(
                 modifier = modifier,
-                thickness = 0.8.dp,
+                thickness = 0.6.dp,
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
         }
@@ -801,6 +812,32 @@ fun AdaptiveCircularProgressIndicator(
 }
 
 /** Material circular spinner paired with MIUIX's orbiting-dot progress indicator. */
+@Composable
+fun AdaptiveLinearProgressIndicator(
+    progress: Float,
+    modifier: Modifier = Modifier,
+) {
+    val clamped = progress.coerceIn(0f, 1f)
+    when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentContent {
+            FluentProgressBar(
+                progress = clamped,
+                modifier = modifier,
+            )
+        }
+
+        UiMode.Material, UiMode.Glasmio -> LinearProgressIndicator(
+            progress = { clamped },
+            modifier = modifier,
+        )
+
+        UiMode.Miuix -> MiuixLinearProgressIndicator(
+            progress = clamped,
+            modifier = modifier,
+        )
+    }
+}
+
 @Composable
 fun AdaptiveInfiniteProgressIndicator(
     modifier: Modifier = Modifier,

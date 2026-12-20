@@ -9,6 +9,7 @@
 
 package io.github.xiaotong6666.uihelper.adaptive
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
@@ -68,11 +70,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.background.BackgroundSizing
+import io.github.composefluent.background.Layer as FluentLayer
 import io.github.composefluent.component.DropDownButton as FluentDropDownButton
 import io.github.composefluent.component.Switcher as FluentSwitcher
 import io.github.composefluent.icons.Icons as FluentIcons
 import io.github.composefluent.icons.regular.ChevronRight as FluentChevronRight
 import io.github.composefluent.surface.Card as FluentCard
+import io.github.composefluent.surface.CardColor
+import io.github.composefluent.surface.CardDefaults as FluentCardDefaults
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.icons.SfIcon
@@ -387,18 +393,47 @@ fun NativeSettingsItem(
                     trailingContent?.invoke()
                 }
             }
+            val cardFill = MaterialTheme.colorScheme.surfaceContainer
+            val cardStroke = MaterialTheme.colorScheme.outline
+            val cardText = colors.text.text.primary
             if (onClick == null) {
-                FluentCard(
+                FluentLayer(
                     modifier = modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(4.dp),
+                    color = cardFill,
+                    border = BorderStroke(0.6.dp, cardStroke),
+                    backgroundSizing = BackgroundSizing.InnerBorderEdge,
                     content = rowContent,
                 )
             } else {
+                val cardScheme = FluentCardDefaults.cardColors(
+                    default = CardColor(
+                        fillColor = cardFill,
+                        contentColor = cardText,
+                        borderBrush = SolidColor(cardStroke),
+                    ),
+                    hovered = CardColor(
+                        fillColor = colors.background.card.secondary,
+                        contentColor = cardText,
+                        borderBrush = SolidColor(cardStroke),
+                    ),
+                    pressed = CardColor(
+                        fillColor = colors.background.card.tertiary,
+                        contentColor = cardText,
+                        borderBrush = SolidColor(cardStroke),
+                    ),
+                    disabled = CardColor(
+                        fillColor = cardFill.copy(alpha = 0.7f),
+                        contentColor = colors.text.text.disabled,
+                        borderBrush = SolidColor(cardStroke),
+                    ),
+                )
                 FluentCard(
                     onClick = onClick,
                     modifier = modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(4.dp),
                     disabled = !enabled,
+                    cardColors = cardScheme,
                     content = rowContent,
                 )
             }

@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -58,15 +59,15 @@ import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
 @Composable
 internal fun FluentCardLayer(
     modifier: Modifier = Modifier,
-    color: Color = FluentTheme.colors.background.card.default,
-    cornerRadius: Dp = 6.dp,
+    color: Color = MaterialTheme.colorScheme.surfaceContainer,
+    cornerRadius: Dp = 4.dp,
     content: @Composable () -> Unit,
 ) {
     Layer(
         modifier = modifier,
         shape = RoundedCornerShape(cornerRadius),
         color = color,
-        border = BorderStroke(0.8.dp, FluentTheme.colors.stroke.card.default),
+        border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outline),
         backgroundSizing = BackgroundSizing.InnerBorderEdge,
         content = content,
     )
@@ -275,8 +276,8 @@ internal fun FluentInsetTextPanel(
         Layer(
             modifier = modifier.fillMaxWidth(),
             shape = RoundedCornerShape(4.dp),
-            color = colors.subtleFill.secondary,
-            border = BorderStroke(0.5.dp, colors.stroke.card.default),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = null,
             backgroundSizing = BackgroundSizing.InnerBorderEdge,
         ) {
             SelectionContainer {

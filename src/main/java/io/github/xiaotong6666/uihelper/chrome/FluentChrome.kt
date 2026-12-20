@@ -80,6 +80,7 @@ import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.menuItem
 import io.github.composefluent.component.rememberNavigationState
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
+import io.github.xiaotong6666.uihelper.fluent.fluentChromeBarColor
 import io.github.xiaotong6666.uihelper.fluent.fluentMicaPageColor
 import io.github.xiaotong6666.uihelper.fluent.resolveFluentIcon
 
@@ -90,6 +91,65 @@ private val FluentBottomBarHeight = 64.dp
  * Fluent 2 (Windows 11) navigation shell: uses [NavigationView] in compact rail mode on wide
  * screens, and edge-to-edge scrolling underneath frosted Acrylic top and bottom bars on phones.
  */
+@Composable
+fun FluentPageScaffold(
+    title: String,
+    modifier: Modifier = Modifier,
+    leadingContent: (@Composable () -> Unit)? = null,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    FluentContent {
+        val colors = FluentTheme.colors
+        val pageBg = remember(colors) { fluentMicaPageColor(colors) }
+        val systemInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+        val safeTop = systemInsets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+        val safeBottom = systemInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+        val layoutDirection = LocalLayoutDirection.current
+        val topInsetPadding = safeTop.asPaddingValues()
+        val bottomInsetPadding = safeBottom.asPaddingValues()
+        val contentPadding = PaddingValues(
+            start = maxOf(
+                topInsetPadding.calculateStartPadding(layoutDirection),
+                bottomInsetPadding.calculateStartPadding(layoutDirection),
+            ),
+            end = maxOf(
+                topInsetPadding.calculateEndPadding(layoutDirection),
+                bottomInsetPadding.calculateEndPadding(layoutDirection),
+            ),
+            top = topInsetPadding.calculateTopPadding() + FluentTopBarHeight,
+            bottom = bottomInsetPadding.calculateBottomPadding(),
+        )
+
+        MaterialContainer(
+            modifier = modifier
+                .fillMaxSize()
+                .background(pageBg),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .behindMaterial(),
+            ) {
+                content(contentPadding)
+            }
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .background(pageBg)
+                    .windowInsetsPadding(safeTop),
+            ) {
+                FluentTopBarRow(
+                    title = title,
+                    leadingContent = leadingContent,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 internal fun FluentShellChrome(
     items: List<NavigationShellItem>,
@@ -103,6 +163,8 @@ internal fun FluentShellChrome(
     FluentContent {
         val colors = FluentTheme.colors
         val pageBg = remember(colors) { fluentMicaPageColor(colors) }
+        val chromeBg = remember(colors) { fluentChromeBarColor(colors) }
+        val subtleBorder = colors.stroke.card.default
         val activeItem = items.getOrNull(selectedIndex) ?: items.first()
         val safeTop = WindowInsets.systemBars.union(WindowInsets.displayCutout)
             .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
@@ -118,8 +180,8 @@ internal fun FluentShellChrome(
                     .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)),
                 displayMode = NavigationDisplayMode.LeftCompact,
                 state = navState,
-                color = colors.background.layer.default,
-                border = BorderStroke(0.8.dp, colors.stroke.card.default),
+                color = pageBg,
+                border = BorderStroke(0.5.dp, subtleBorder),
                 menuItems = {
                     items.forEachIndexed { index, item ->
                         val isSelected = index == selectedIndex
@@ -190,8 +252,7 @@ internal fun FluentShellChrome(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .materialOverlay(MaterialDefaults.thinAcrylic())
-                        .background(pageBg.copy(alpha = 0.72f))
+                        .background(pageBg)
                         .windowInsetsPadding(safeTop),
                 ) {
                     FluentTopHeader(item = activeItem, modifier = Modifier.fillMaxWidth())
@@ -203,11 +264,11 @@ internal fun FluentShellChrome(
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
                             .materialOverlay(MaterialDefaults.acrylicDefault())
-                            .background(pageBg.copy(alpha = 0.78f)),
+                            .background(chromeBg.copy(alpha = 0.92f)),
                     ) {
                         HorizontalDivider(
-                            thickness = 0.5.dp,
-                            color = colors.stroke.divider.default,
+                            thickness = 0.6.dp,
+                            color = subtleBorder,
                         )
                         FluentBottomNavigationBar(
                             items = items,
@@ -229,39 +290,22 @@ private fun FluentTopHeader(
     item: NavigationShellItem,
     modifier: Modifier = Modifier,
 ) {
-    val colors = FluentTheme.colors
-    Row(
-        modifier = modifier
-            .height(FluentTopBarHeight)
-            .padding(horizontal = 20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (item.leadingContent != null) {
-            item.leadingContent.invoke()
-            Spacer(Modifier.width(12.dp))
-        }
-        Text(
-            text = item.topBarTitle,
-            style = FluentTheme.typography.titleLarge.copy(
-                fontSize = 24.sp,
-                lineHeight = 32.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = (-0.2).sp,
-            ),
-            color = colors.text.text.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (item.trailingContent != null) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                item.trailingContent.invoke(this)
+    FluentTopBarRow(
+        title = item.topBarTitle,
+        leadingContent = item.leadingContent,
+        modifier = modifier,
+        trailingContent = if (item.trailingContent != null) {
+            {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    item.trailingContent.invoke(this)
+                }
             }
-        } else {
-            item.action?.let { action ->
+        } else if (item.action != null) {
+            {
+                val action = item.action
                 SubtleButton(
                     onClick = action.onClick,
                     iconOnly = true,
@@ -273,7 +317,44 @@ private fun FluentTopHeader(
                     )
                 }
             }
+        } else {
+            null
+        },
+    )
+}
+
+@Composable
+private fun FluentTopBarRow(
+    title: String,
+    leadingContent: (@Composable () -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    val colors = FluentTheme.colors
+    Row(
+        modifier = modifier
+            .height(FluentTopBarHeight)
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (leadingContent != null) {
+            leadingContent()
+            Spacer(Modifier.width(12.dp))
         }
+        Text(
+            text = title,
+            style = FluentTheme.typography.titleLarge.copy(
+                fontSize = 24.sp,
+                lineHeight = 32.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = (-0.2).sp,
+            ),
+            color = colors.text.text.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        trailingContent?.invoke()
     }
 }
 

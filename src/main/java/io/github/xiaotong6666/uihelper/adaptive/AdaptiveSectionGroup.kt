@@ -9,7 +9,7 @@
 
 package io.github.xiaotong6666.uihelper.adaptive
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,10 +21,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.composefluent.background.BackgroundSizing
-import io.github.composefluent.background.Layer as FluentLayer
 import io.github.xiaotong6666.uihelper.common.SegmentedGeometry
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
@@ -117,18 +116,16 @@ fun AdaptiveSectionGroup(
         },
         fluent = {
             FluentContent {
-                FluentLayer(
-                    modifier = modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(4.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline),
-                    backgroundSizing = BackgroundSizing.InnerBorderEdge,
+                val groupShape = RoundedCornerShape(4.dp)
+                Column(
+                    modifier = modifier
+                        .fillMaxWidth()
+                        .clip(groupShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                 ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        entries.forEachIndexed { index, entry ->
-                            CompositionLocalProvider(LocalFluentSectionIndex provides index) {
-                                entry.content()
-                            }
+                    entries.forEachIndexed { index, entry ->
+                        CompositionLocalProvider(LocalFluentSectionIndex provides index) {
+                            entry.content()
                         }
                     }
                 }

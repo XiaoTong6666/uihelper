@@ -78,7 +78,7 @@ import io.github.xiaotong6666.uihelper.dialog.UpdatePromptMetadata
  * narrow phone widths and system Back gestures while preserving the WinUI 3 split body/footer bar.
  */
 @Composable
-internal fun FluentContentDialogShell(
+fun FluentContentDialogShell(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     maxWidth: Dp = 448.dp,

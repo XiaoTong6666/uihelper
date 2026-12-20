@@ -29,7 +29,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -54,13 +54,11 @@ internal fun resolveFluentColors(darkTheme: Boolean, accentColor: Color): Colors
  * Windows 11 Mica-inspired base canvas: gently tints the neutral solid base with the active
  * accent color so pages feel calm and layered rather than flat gray or harsh black.
  */
-internal fun fluentMicaPageColor(fluent: Colors): Color {
-    if (fluent.darkMode) return Color(0xFF272727)
-    return lerp(Color(0xFFF7FAFC), fluent.shades.light3, 0.015f)
-}
+internal fun fluentMicaPageColor(fluent: Colors): Color =
+    fluent.background.layer.default.compositeOver(fluent.background.mica.baseFallback)
 
 internal fun fluentChromeBarColor(fluent: Colors): Color =
-    if (fluent.darkMode) Color(0xFF202020) else Color(0xFFEEF4FA)
+    fluent.background.mica.baseFallback
 
 internal fun fluentMaterialShapes(): Shapes = Shapes(
     extraSmall = RoundedCornerShape(3.dp),
@@ -97,9 +95,9 @@ internal fun fluentToMaterialColorScheme(
     baseScheme: ColorScheme,
 ): ColorScheme {
     val micaPage = fluentMicaPageColor(fluent)
-    val cardSurface = if (fluent.darkMode) Color(0xFF323232) else Color(0xFFFBFDFF)
-    val insetSurface = if (fluent.darkMode) Color(0xFF3A3A3A) else Color(0xFFF1F5FA)
-    val highestSurface = if (fluent.darkMode) Color(0xFF424242) else Color(0xFFE9EFF6)
+    val cardSurface = fluent.background.card.default.compositeOver(micaPage)
+    val insetSurface = fluent.background.card.secondary.compositeOver(micaPage)
+    val highestSurface = fluent.background.solid.tertiary
     val cardBorder = fluent.stroke.card.default
     val dividerColor = fluent.stroke.divider.default
     val accent = fluent.fillAccent.default

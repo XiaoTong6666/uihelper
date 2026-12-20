@@ -25,6 +25,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -294,6 +295,7 @@ private fun FluentBottomNavigationBar(
         items.forEachIndexed { index, item ->
             val isSelected = index == selectedIndex
             val interactionSource = remember { MutableInteractionSource() }
+            val pressed by interactionSource.collectIsPressedAsState()
             val spec = tween<Color>(
                 durationMillis = FluentDuration.QuickDuration,
                 easing = FluentEasing.FastInvokeEasing,
@@ -308,13 +310,9 @@ private fun FluentBottomNavigationBar(
                 animationSpec = spec,
                 label = "FluentNavLabel",
             )
-            val pillColor by animateColorAsState(
-                targetValue = if (isSelected) colors.subtleFill.secondary else Color.Transparent,
-                animationSpec = spec,
-                label = "FluentNavPill",
-            )
+            val pressOverlay = if (pressed) colors.subtleFill.secondary else Color.Transparent
             val indicatorWidth by animateDpAsState(
-                targetValue = if (isSelected) 18.dp else 0.dp,
+                targetValue = if (isSelected) 22.dp else 0.dp,
                 animationSpec = tween(
                     durationMillis = FluentDuration.ShortDuration,
                     easing = FluentEasing.FastInvokeEasing,
@@ -326,8 +324,8 @@ private fun FluentBottomNavigationBar(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(pillColor)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(pressOverlay)
                     .semantics { selected = isSelected }
                     .clickable(
                         interactionSource = interactionSource,

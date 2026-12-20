@@ -731,7 +731,11 @@ fun AdaptiveHorizontalDivider(
         }
 
         UiMode.Fluent -> FluentContent {
-            HorizontalDivider(modifier = modifier, thickness = 1.dp, color = FluentTheme.colors.stroke.divider.default)
+            HorizontalDivider(
+                modifier = modifier,
+                thickness = 0.8.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
         }
 
         UiMode.Material -> if (materialColor == Color.Unspecified) {

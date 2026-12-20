@@ -18,7 +18,9 @@
 
 package io.github.xiaotong6666.uihelper.common
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,6 +32,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.composefluent.FluentTheme
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
@@ -55,6 +59,22 @@ fun StatusTag(
     contentColor: Color,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentContent {
+            Box(
+                modifier = modifier
+                    .padding(end = 4.dp)
+                    .background(color = backgroundColor, shape = StatusTagVisuals.MaterialShape)
+                    .border(BorderStroke(0.5.dp, contentColor.copy(alpha = 0.25f)), StatusTagVisuals.MaterialShape),
+            ) {
+                Text(
+                    text = label,
+                    modifier = Modifier.padding(vertical = 2.dp, horizontal = 6.dp),
+                    style = FluentTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+                    color = contentColor,
+                )
+            }
+        }
+
         UiMode.Material, UiMode.Glasmio -> MaterialStatusTag(
             label = label,
             modifier = modifier,

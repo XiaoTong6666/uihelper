@@ -50,6 +50,12 @@ import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixMetricSummaryCard
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixSectionTitle
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixTextRow
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixTextRowsCard
+import io.github.xiaotong6666.uihelper.fluent.FluentDetailSectionTitle
+import io.github.xiaotong6666.uihelper.fluent.FluentDetailSectionsCard
+import io.github.xiaotong6666.uihelper.fluent.FluentHeaderContentCard
+import io.github.xiaotong6666.uihelper.fluent.FluentInsetTextPanel
+import io.github.xiaotong6666.uihelper.fluent.FluentMetricSummaryCard
+import io.github.xiaotong6666.uihelper.fluent.FluentTextRowsCard
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -62,6 +68,7 @@ fun AdaptiveDetailSectionTitle(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MiuixSectionTitle(text, modifier, topPadding, bottomPadding)
+        UiMode.Fluent -> FluentDetailSectionTitle(text, modifier, topPadding, bottomPadding)
         UiMode.Material, UiMode.Glasmio -> MaterialDetailSectionTitle(text, modifier, topPadding, bottomPadding)
     }
 }
@@ -70,6 +77,7 @@ fun AdaptiveDetailSectionTitle(
 fun AdaptiveMetricSummaryCard(metrics: List<DetailMetric>, modifier: Modifier = Modifier) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MiuixMetricSummaryCard(metrics.map { MiuixMetricItem(it.value, it.label) }, modifier)
+        UiMode.Fluent -> FluentMetricSummaryCard(metrics, modifier)
         UiMode.Material, UiMode.Glasmio -> MaterialMetricSummaryCard(metrics, modifier)
     }
 }
@@ -79,6 +87,7 @@ fun AdaptiveMetricSummaryCard(metrics: List<DetailMetric>, modifier: Modifier = 
 fun AdaptiveTextRowsCard(rows: List<DetailTextRow>, modifier: Modifier = Modifier) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MiuixTextRowsCard(rows.map { MiuixTextRow(it.title, it.summary) }, modifier)
+        UiMode.Fluent -> FluentTextRowsCard(rows, modifier)
         UiMode.Material, UiMode.Glasmio -> MaterialTextRowsCard(rows, modifier)
     }
 }
@@ -102,6 +111,7 @@ fun AdaptiveDetailSectionsCard(
             labelWidth = labelWidth,
         )
 
+        UiMode.Fluent -> FluentDetailSectionsCard(sections, modifier, labelWidth)
         UiMode.Material, UiMode.Glasmio -> MaterialDetailSectionsCard(sections, modifier, labelWidth)
     }
 }
@@ -115,6 +125,7 @@ fun AdaptiveHeaderContentCard(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MiuixHeaderContentCard(title, summary, modifier, content)
+        UiMode.Fluent -> FluentHeaderContentCard(title, summary, modifier, content)
         UiMode.Material, UiMode.Glasmio -> MaterialHeaderContentCard(title, summary, modifier, content)
     }
 }
@@ -123,6 +134,7 @@ fun AdaptiveHeaderContentCard(
 fun AdaptiveInsetTextPanel(text: String, modifier: Modifier = Modifier, monospace: Boolean = false) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> MiuixInsetTextPanel(text, modifier, monospace)
+        UiMode.Fluent -> FluentInsetTextPanel(text, modifier, monospace)
         UiMode.Material, UiMode.Glasmio -> MaterialInsetTextPanel(text, modifier, monospace)
     }
 }

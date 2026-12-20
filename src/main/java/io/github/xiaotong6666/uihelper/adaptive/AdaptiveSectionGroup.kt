@@ -9,18 +9,23 @@
 
 package io.github.xiaotong6666.uihelper.adaptive
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.xiaotong6666.uihelper.common.SegmentedGeometry
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
 
 @Immutable
@@ -42,6 +47,7 @@ val LocalAdaptiveSectionGeometry = compositionLocalOf {
 }
 
 internal val LocalGlasmioSectionIndex = compositionLocalOf<Int?> { null }
+internal val LocalFluentSectionIndex = compositionLocalOf<Int?> { null }
 
 @DslMarker
 annotation class AdaptiveSectionGroupDsl
@@ -104,6 +110,23 @@ fun AdaptiveSectionGroup(
                 entries.forEachIndexed { index, entry ->
                     CompositionLocalProvider(LocalGlasmioSectionIndex provides index) {
                         entry.content()
+                    }
+                }
+            }
+        },
+        fluent = {
+            FluentContent {
+                val groupShape = RoundedCornerShape(4.dp)
+                Column(
+                    modifier = modifier
+                        .fillMaxWidth()
+                        .clip(groupShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                ) {
+                    entries.forEachIndexed { index, entry ->
+                        CompositionLocalProvider(LocalFluentSectionIndex provides index) {
+                            entry.content()
+                        }
                     }
                 }
             }

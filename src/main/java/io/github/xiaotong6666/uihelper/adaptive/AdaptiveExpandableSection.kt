@@ -19,12 +19,14 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -51,11 +53,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.background.BackgroundSizing
+import io.github.composefluent.background.Layer as FluentLayer
 import io.github.neoruaa.glasmio.core.GlassColors
 import io.github.neoruaa.glasmio.core.IosTextStyle
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.core.systemGray4
 import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
@@ -193,6 +200,106 @@ fun AdaptiveExpandableSection(
                 Column(modifier.fillMaxWidth()) { section() }
             } else {
                 GlasmioInsetSurface(modifier = modifier.fillMaxWidth()) { section() }
+            }
+        },
+        fluent = {
+            FluentContent {
+                val groupIndex = LocalFluentSectionIndex.current
+                val grouped = groupIndex != null
+                val interactionSource = remember { MutableInteractionSource() }
+                val pressed by interactionSource.collectIsPressedAsState()
+                val colors = FluentTheme.colors
+                val sectionContent: @Composable () -> Unit = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        if (grouped && groupIndex > 0) {
+                            androidx.compose.material3.HorizontalDivider(
+                                thickness = 0.6.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 44.dp)
+                                .clickable(
+                                    interactionSource = interactionSource,
+                                    indication = null,
+                                    role = Role.Button,
+                                    onClick = onToggle,
+                                )
+                                .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+                                .semantics(mergeDescendants = true) { heading() },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                                AdaptiveIcon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    tint = colors.text.text.secondary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                            WrapSafeText(
+                                text = title,
+                                modifier = Modifier.weight(1f),
+                                style = FluentTheme.typography.bodyStrong.copy(fontSize = 13.5.sp),
+                                color = colors.text.text.primary,
+                                maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                            trailingContent()
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(if (pressed) colors.subtleFill.secondary else Color.Transparent),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                AdaptiveExpandIcon(expanded = expanded)
+                            }
+                        }
+                        AnimatedVisibility(
+                            visible = expanded,
+                            enter = expandVertically(
+                                animationSpec = spring(
+                                    dampingRatio = 0.86f,
+                                    stiffness = 360f,
+                                    visibilityThreshold = IntSize.VisibilityThreshold,
+                                ),
+                                expandFrom = Alignment.Top,
+                            ) + fadeIn(animationSpec = tween(durationMillis = 140)),
+                            exit = shrinkVertically(
+                                animationSpec = spring(
+                                    dampingRatio = 0.88f,
+                                    stiffness = 400f,
+                                    visibilityThreshold = IntSize.VisibilityThreshold,
+                                ),
+                                shrinkTowards = Alignment.Top,
+                            ) + fadeOut(animationSpec = tween(durationMillis = 110)),
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.62f))
+                                    .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+                                content = content,
+                            )
+                        }
+                    }
+                }
+                if (grouped) {
+                    Column(modifier = modifier.fillMaxWidth()) { sectionContent() }
+                } else {
+                    Column(
+                        modifier = modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    ) {
+                        sectionContent()
+                    }
+                }
             }
         },
         material = {

@@ -20,6 +20,9 @@ package io.github.xiaotong6666.uihelper.adaptive
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import io.github.xiaotong6666.uihelper.fluent.DetailGroupFluent
+import io.github.xiaotong6666.uihelper.fluent.GroupedSurfaceFluent
+import io.github.xiaotong6666.uihelper.fluent.SettingsTextAreaItemFluent
 import io.github.xiaotong6666.uihelper.material.primitive.DetailGroupMaterial
 import io.github.xiaotong6666.uihelper.material.primitive.GroupedSurfaceMaterial
 import io.github.xiaotong6666.uihelper.material.primitive.SettingsTextAreaItemMaterial
@@ -47,6 +50,7 @@ fun DetailGroup(
     val items = DetailGroupScope().apply(content).items
     when (LocalUiMode.current) {
         UiMode.Miuix -> DetailGroupMiuix(title, description, modifier, items)
+        UiMode.Fluent -> DetailGroupFluent(title, description, modifier, items)
         UiMode.Material, UiMode.Glasmio -> DetailGroupMaterial(title, description, modifier, items)
     }
 }
@@ -58,6 +62,7 @@ fun GroupedSurface(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> GroupedSurfaceMiuix(modifier, content)
+        UiMode.Fluent -> GroupedSurfaceFluent(modifier, content)
         UiMode.Material, UiMode.Glasmio -> GroupedSurfaceMaterial(modifier, content)
     }
 }
@@ -74,6 +79,7 @@ fun SettingsTextAreaItem(
 ) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsTextAreaItemMiuix(value, onValueChange, title, description, modifier, minLines, maxLines)
+        UiMode.Fluent -> SettingsTextAreaItemFluent(value, onValueChange, title, description, modifier, maxLines)
         UiMode.Material, UiMode.Glasmio -> SettingsTextAreaItemMaterial(value, onValueChange, title, description, modifier, minLines, maxLines)
     }
 }

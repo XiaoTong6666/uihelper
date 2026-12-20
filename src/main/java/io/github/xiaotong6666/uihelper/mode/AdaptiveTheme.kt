@@ -31,12 +31,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import io.github.neoruaa.glasmio.core.GlasmioShapes
 import io.github.neoruaa.glasmio.core.glasmioColorScheme
 import io.github.neoruaa.glasmio.core.glasmioTypography
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
+import io.github.xiaotong6666.uihelper.fluent.fluentMaterialShapes
+import io.github.xiaotong6666.uihelper.fluent.fluentMaterialTypography
+import io.github.xiaotong6666.uihelper.fluent.fluentToMaterialColorScheme
+import io.github.xiaotong6666.uihelper.fluent.resolveFluentColors
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.LocalContentColor
@@ -64,6 +70,7 @@ fun AdaptiveTheme(
     glassTypography: Typography? = null,
     glasmioConfig: GlasmioConfig = GlasmioConfig(),
     miuixConfig: MiuixConfig = MiuixConfig(),
+    fluentConfig: FluentConfig = FluentConfig(),
     interactionConfig: InteractionConfig = InteractionConfig(),
     responsiveConfig: ResponsiveConfig = ResponsiveConfig(),
     contentSpacing: ContentSpacingConfig = ContentSpacingConfig(),
@@ -82,18 +89,41 @@ fun AdaptiveTheme(
 
     val mode = uiMode.supportedOrFallback()
     val glass = mode == UiMode.Glasmio
+    val fluent = mode == UiMode.Fluent
+    val fluentColors = if (fluent) {
+        remember(darkTheme, fluentConfig.accentColor) {
+            resolveFluentColors(darkTheme = darkTheme, accentColor = fluentConfig.accentColor)
+        }
+    } else {
+        null
+    }
     val scheme = materialColorScheme ?: when {
         glass -> remember(darkTheme) { glasmioColorScheme(darkTheme) }
+        fluent -> remember(fluentColors, darkTheme) {
+            fluentToMaterialColorScheme(
+                fluent = requireNotNull(fluentColors),
+                baseScheme = if (darkTheme) darkColorScheme() else lightColorScheme(),
+            )
+        }
         darkTheme -> darkColorScheme()
         else -> lightColorScheme()
     }
-    val typography = if (glass) glassTypography ?: remember { glasmioTypography() } else MaterialTheme.typography
-    val shapes = if (glass) remember { GlasmioShapes().materialShapes() } else MaterialTheme.shapes
+    val typography = when {
+        glass -> glassTypography ?: remember { glasmioTypography() }
+        fluent -> remember { fluentMaterialTypography() }
+        else -> MaterialTheme.typography
+    }
+    val shapes = when {
+        glass -> remember { GlasmioShapes().materialShapes() }
+        fluent -> remember { fluentMaterialShapes() }
+        else -> MaterialTheme.shapes
+    }
     CompositionLocalProvider(
         LocalUiMode provides mode,
         LocalAdaptiveOverscrollBaseline provides overscrollBaseline,
         LocalGlasmioConfig provides glasmioConfig,
         LocalMiuixConfig provides miuixConfig,
+        LocalFluentConfig provides fluentConfig,
         LocalInteractionConfig provides interactionConfig,
         LocalResponsiveConfig provides responsiveConfig,
         LocalContentSpacingConfig provides contentSpacing,
@@ -104,7 +134,18 @@ fun AdaptiveTheme(
             MiuixTheme(controller = themeController ?: defaultMiuixController) {
                 CompositionLocalProvider(
                     LocalContentColor provides MiuixTheme.colorScheme.onBackground,
-                    content = { if (glass) GlasmioContent(content) else content() },
+                    content = {
+                        when {
+                            glass -> GlasmioContent(content)
+                            fluent -> FluentContent(
+                                darkTheme = darkTheme,
+                                accentColor = fluentConfig.accentColor,
+                                useAcrylicPopup = fluentConfig.useAcrylicPopup,
+                                content = content,
+                            )
+                            else -> content()
+                        }
+                    },
                 )
             }
         }
@@ -157,6 +198,25 @@ fun materialCompatibilityColorSchemeFromMiuix(baseScheme: ColorScheme): ColorSch
         surfaceContainerHigh = miuix.surfaceContainerHigh,
         surfaceContainerHighest = miuix.surfaceContainerHighest,
     )
+}
+
+/**
+ * Maps the active Fluent palette into Material color roles while preserving caller-owned fallback
+ * roles from [baseScheme]. This allows consumers and shared Material fallbacks to render with
+ * Fluent colors without depending directly on upstream Compose Fluent types.
+ */
+@Composable
+fun materialCompatibilityColorSchemeFromFluent(
+    baseScheme: ColorScheme,
+    darkTheme: Boolean,
+    accentColor: Color = LocalFluentConfig.current.accentColor,
+): ColorScheme {
+    val fluent = remember(darkTheme, accentColor) {
+        resolveFluentColors(darkTheme = darkTheme, accentColor = accentColor)
+    }
+    return remember(fluent, baseScheme) {
+        fluentToMaterialColorScheme(fluent = fluent, baseScheme = baseScheme)
+    }
 }
 
 /**

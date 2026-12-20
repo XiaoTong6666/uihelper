@@ -11,7 +11,9 @@ package io.github.xiaotong6666.uihelper.adaptive
 
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +43,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -77,6 +80,18 @@ import io.github.neoruaa.glasmio.ui.GlasmioButtonDefaults
 import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
 import io.github.neoruaa.glasmio.ui.GlasmioCard
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.background.BackgroundSizing
+import io.github.composefluent.background.Layer as FluentLayer
+import io.github.composefluent.component.AccentButton as FluentAccentButton
+import io.github.composefluent.component.Button as FluentButton
+import io.github.composefluent.component.ProgressBar as FluentProgressBar
+import io.github.composefluent.component.ProgressRing as FluentProgressRing
+import io.github.composefluent.component.SubtleButton as FluentSubtleButton
+import io.github.composefluent.icons.Icons as FluentIcons
+import io.github.composefluent.icons.regular.ChevronDown as FluentChevronDown
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
+import io.github.xiaotong6666.uihelper.fluent.resolveFluentIcon
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioActivityIndicator
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioAdaptiveIcon
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
@@ -98,6 +113,7 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider as MiuixHorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator as MiuixInfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator as MiuixLinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.basic.VerticalDivider as MiuixVerticalDivider
@@ -113,7 +129,7 @@ fun AdaptiveContent(
     miuix: @Composable () -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> material()
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> material()
         UiMode.Miuix -> miuix()
     }
 }
@@ -126,9 +142,25 @@ fun AdaptiveContent(
     glasmio: @Composable () -> Unit,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Material, UiMode.Fluent -> material()
+        UiMode.Miuix -> miuix()
+        UiMode.Glasmio -> glasmio()
+    }
+}
+
+/** Explicit fourth-skin override including Fluent. */
+@Composable
+fun AdaptiveContent(
+    material: @Composable () -> Unit,
+    miuix: @Composable () -> Unit,
+    glasmio: @Composable () -> Unit,
+    fluent: @Composable () -> Unit,
+) {
+    when (LocalUiMode.current) {
         UiMode.Material -> material()
         UiMode.Miuix -> miuix()
         UiMode.Glasmio -> glasmio()
+        UiMode.Fluent -> fluent()
     }
 }
 
@@ -144,7 +176,7 @@ fun AdaptiveText(
     softWrap: Boolean = true,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> Text(
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> Text(
             text = text,
             modifier = modifier,
             style = style,
@@ -169,57 +201,66 @@ fun AdaptiveText(
 @Composable
 @ReadOnlyComposable
 fun <T> adaptiveValue(material: T, miuix: T): T = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> material
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> material
     UiMode.Miuix -> miuix
 }
 
 @Composable
 @ReadOnlyComposable
 fun <T> adaptiveValue(material: T, miuix: T, glasmio: T): T = when (LocalUiMode.current) {
-    UiMode.Material -> material
+    UiMode.Material, UiMode.Fluent -> material
     UiMode.Miuix -> miuix
     UiMode.Glasmio -> glasmio
 }
 
 @Composable
 @ReadOnlyComposable
+fun <T> adaptiveValue(material: T, miuix: T, glasmio: T, fluent: T): T = when (LocalUiMode.current) {
+    UiMode.Material -> material
+    UiMode.Miuix -> miuix
+    UiMode.Glasmio -> glasmio
+    UiMode.Fluent -> fluent
+}
+
+@Composable
+@ReadOnlyComposable
 fun adaptivePrimaryColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.primary
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.primary
     UiMode.Miuix -> MiuixTheme.colorScheme.primary
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveErrorColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.error
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.error
     UiMode.Miuix -> MiuixTheme.colorScheme.error
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveOnSurfaceColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurface
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurface
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurface
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveSecondaryTextColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurfaceVariant
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurfaceVariant
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurfaceVariantSummary
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveActionContentColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurfaceVariant
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurfaceVariant
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurfaceVariantActions
 }
 
 @Composable
 @ReadOnlyComposable
 fun adaptiveContainerContentColor(): Color = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurface
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> MaterialTheme.colorScheme.onSurface
     UiMode.Miuix -> MiuixTheme.colorScheme.onSurfaceContainer
 }
 
@@ -232,6 +273,7 @@ fun AdaptiveIcon(
 ) {
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioContent { GlasmioAdaptiveIcon(imageVector, contentDescription, modifier, tint) }
+        UiMode.Fluent -> Icon(resolveFluentIcon(imageVector), contentDescription, modifier, tint)
         UiMode.Material -> Icon(imageVector, contentDescription, modifier, tint)
         UiMode.Miuix -> MiuixIcon(resolveMiuixIcon(imageVector), contentDescription, modifier, tint)
     }
@@ -247,7 +289,7 @@ fun AdaptiveIcon(
     // MIUIX and Material both ultimately consume a Compose Painter. Keeping the dispatch here
     // prevents feature code from depending on the concrete icon widget family.
     when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Glasmio -> Icon(painter, contentDescription, modifier, tint)
+        UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> Icon(painter, contentDescription, modifier, tint)
         UiMode.Miuix -> MiuixIcon(painter, contentDescription, modifier, tint)
     }
 }
@@ -265,6 +307,10 @@ fun AdaptiveFilledIconButton(
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioContent {
             GlasmioIconButton(onClick = onClick, modifier = modifier) { content() }
+        }
+
+        UiMode.Fluent -> FluentContent {
+            FluentSubtleButton(onClick = onClick, modifier = modifier, iconOnly = true) { content() }
         }
 
         UiMode.Material -> FilledIconButton(
@@ -293,6 +339,7 @@ fun AdaptiveButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     prominent: Boolean = false,
+    fluentSubtle: Boolean = true,
     materialColors: ButtonColors = ButtonDefaults.buttonColors(),
     materialContentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
@@ -307,6 +354,31 @@ fun AdaptiveButton(
                 size = GlasmioButtonSize.Large,
                 content = content,
             )
+        }
+
+        UiMode.Fluent -> FluentContent {
+            if (prominent) {
+                FluentAccentButton(
+                    onClick = onClick,
+                    modifier = modifier,
+                    disabled = !enabled,
+                    content = content,
+                )
+            } else if (fluentSubtle) {
+                FluentSubtleButton(
+                    onClick = onClick,
+                    modifier = modifier,
+                    disabled = !enabled,
+                    content = content,
+                )
+            } else {
+                FluentButton(
+                    onClick = onClick,
+                    modifier = modifier,
+                    disabled = !enabled,
+                    content = content,
+                )
+            }
         }
 
         UiMode.Material -> Button(
@@ -350,6 +422,7 @@ private val CardActionIconSpacing = 8.dp
 @Composable
 private fun cardActionLabelStyle(): TextStyle = when (LocalUiMode.current) {
     UiMode.Miuix -> MiuixTheme.textStyles.button
+    UiMode.Fluent -> FluentTheme.typography.body.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium)
     UiMode.Material, UiMode.Glasmio -> MaterialTheme.typography.labelLarge
 }
 
@@ -501,6 +574,15 @@ fun AdaptiveTonalButton(
             GlasmioButton(onClick = onClick, modifier = modifier, enabled = enabled, size = GlasmioButtonSize.Large, content = content)
         }
 
+        UiMode.Fluent -> FluentContent {
+            FluentButton(
+                onClick = onClick,
+                modifier = modifier,
+                disabled = !enabled,
+                content = content,
+            )
+        }
+
         UiMode.Material -> FilledTonalButton(
             onClick = onClick,
             modifier = modifier,
@@ -526,6 +608,16 @@ fun AdaptiveTextButton(
     enabled: Boolean = true,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentContent {
+            FluentSubtleButton(
+                onClick = onClick,
+                modifier = modifier,
+                disabled = !enabled,
+            ) {
+                WrapSafeText(text = text)
+            }
+        }
+
         UiMode.Material, UiMode.Glasmio -> TextButton(
             onClick = onClick,
             modifier = modifier,
@@ -560,6 +652,18 @@ fun AdaptiveCardSurface(
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioContent {
             GlasmioCard(modifier = modifier) {
+                Column(modifier = Modifier.padding(contentPadding), content = content)
+            }
+        }
+
+        UiMode.Fluent -> FluentContent {
+            FluentLayer(
+                modifier = modifier,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outline),
+                backgroundSizing = BackgroundSizing.InnerBorderEdge,
+            ) {
                 Column(modifier = Modifier.padding(contentPadding), content = content)
             }
         }
@@ -610,7 +714,7 @@ fun Modifier.adaptiveSurfaceBackground(
     miuixColor: Color,
     miuixCornerRadius: Dp,
 ): Modifier = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> background(materialColor, materialShape)
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> background(materialColor, materialShape)
     UiMode.Miuix -> squircleBackground(miuixColor, miuixCornerRadius)
 }
 
@@ -619,7 +723,7 @@ fun Modifier.adaptiveSurfaceClip(
     materialShape: Shape,
     miuixCornerRadius: Dp,
 ): Modifier = when (LocalUiMode.current) {
-    UiMode.Material, UiMode.Glasmio -> clip(materialShape)
+    UiMode.Material, UiMode.Fluent, UiMode.Glasmio -> clip(materialShape)
     UiMode.Miuix -> squircleClip(miuixCornerRadius)
 }
 
@@ -635,6 +739,14 @@ fun AdaptiveHorizontalDivider(
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioContent {
             HorizontalDivider(modifier = modifier, thickness = thickness, color = LocalGlassColors.current.separator)
+        }
+
+        UiMode.Fluent -> FluentContent {
+            HorizontalDivider(
+                modifier = modifier,
+                thickness = 0.6.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
         }
 
         UiMode.Material -> if (materialColor == Color.Unspecified) {
@@ -659,6 +771,10 @@ fun AdaptiveVerticalDivider(
     miuixColor: Color = Color.Unspecified,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentContent {
+            VerticalDivider(modifier = modifier, thickness = 0.5.dp, color = FluentTheme.colors.stroke.divider.default)
+        }
+
         UiMode.Material, UiMode.Glasmio -> if (materialColor == Color.Unspecified) {
             VerticalDivider(modifier = modifier, thickness = thickness)
         } else {
@@ -682,6 +798,10 @@ fun AdaptiveCircularProgressIndicator(
     materialStrokeWidth: Dp = 2.5.dp,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentContent {
+            FluentProgressRing(modifier = modifier, size = size)
+        }
+
         UiMode.Material, UiMode.Glasmio -> CircularProgressIndicator(
             modifier = modifier.size(materialSize),
             strokeWidth = materialStrokeWidth,
@@ -693,6 +813,32 @@ fun AdaptiveCircularProgressIndicator(
 
 /** Material circular spinner paired with MIUIX's orbiting-dot progress indicator. */
 @Composable
+fun AdaptiveLinearProgressIndicator(
+    progress: Float,
+    modifier: Modifier = Modifier,
+) {
+    val clamped = progress.coerceIn(0f, 1f)
+    when (LocalUiMode.current) {
+        UiMode.Fluent -> FluentContent {
+            FluentProgressBar(
+                progress = clamped,
+                modifier = modifier,
+            )
+        }
+
+        UiMode.Material, UiMode.Glasmio -> LinearProgressIndicator(
+            progress = { clamped },
+            modifier = modifier,
+        )
+
+        UiMode.Miuix -> MiuixLinearProgressIndicator(
+            progress = clamped,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
 fun AdaptiveInfiniteProgressIndicator(
     modifier: Modifier = Modifier,
     size: Dp = 22.dp,
@@ -700,6 +846,10 @@ fun AdaptiveInfiniteProgressIndicator(
 ) {
     when (LocalUiMode.current) {
         UiMode.Glasmio -> GlasmioActivityIndicator(modifier = modifier, size = size)
+
+        UiMode.Fluent -> FluentContent {
+            FluentProgressRing(modifier = modifier, size = size)
+        }
 
         UiMode.Material -> CircularProgressIndicator(
             modifier = modifier.size(size),
@@ -735,6 +885,23 @@ fun AdaptiveExpandIcon(
                 modifier = modifier.rotate(rotation.value),
                 size = 18.dp,
                 tint = LocalGlassColors.current.tertiaryContent,
+            )
+        }
+
+        UiMode.Fluent -> FluentContent {
+            val rotation = animateFloatAsState(
+                targetValue = if (expanded) 180f else 0f,
+                animationSpec = spring(
+                    dampingRatio = 0.82f,
+                    stiffness = 420f,
+                ),
+                label = "FluentExpandIcon",
+            )
+            Icon(
+                imageVector = FluentIcons.Regular.FluentChevronDown,
+                contentDescription = contentDescription,
+                modifier = modifier.size(16.dp).rotate(rotation.value),
+                tint = FluentTheme.colors.text.text.secondary,
             )
         }
 

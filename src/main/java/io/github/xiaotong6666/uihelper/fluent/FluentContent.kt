@@ -29,7 +29,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
@@ -56,18 +55,18 @@ internal fun resolveFluentColors(darkTheme: Boolean, accentColor: Color): Colors
  * accent color so pages feel calm and layered rather than flat gray or harsh black.
  */
 internal fun fluentMicaPageColor(fluent: Colors): Color {
-    val base = if (fluent.darkMode) Color(0xFF202020) else Color(0xFFF3F3F3)
+    val base = if (fluent.darkMode) Color(0xFF1A1A1D) else Color(0xFFF3F3F5)
     val tint = if (fluent.darkMode) fluent.shades.dark2 else fluent.shades.light3
-    val fraction = if (fluent.darkMode) 0.08f else 0.04f
+    val fraction = if (fluent.darkMode) 0.03f else 0.02f
     return lerp(base, tint, fraction)
 }
 
 internal fun fluentMaterialShapes(): Shapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(6.dp),
-    medium = RoundedCornerShape(8.dp),
-    large = RoundedCornerShape(8.dp),
-    extraLarge = RoundedCornerShape(12.dp),
+    extraSmall = RoundedCornerShape(3.dp),
+    small = RoundedCornerShape(3.dp),
+    medium = RoundedCornerShape(4.dp),
+    large = RoundedCornerShape(4.dp),
+    extraLarge = RoundedCornerShape(4.dp),
 )
 
 /**
@@ -97,13 +96,11 @@ internal fun fluentToMaterialColorScheme(
     baseScheme: ColorScheme,
 ): ColorScheme {
     val micaPage = fluentMicaPageColor(fluent)
-    val cardSurface = fluent.background.card.default.compositeOver(micaPage)
-    val insetSurface = if (fluent.darkMode) {
-        Color(0xFF323232)
-    } else {
-        lerp(Color(0xFFF6F6F6), fluent.shades.light3, 0.03f)
-    }
-    val highestSurface = if (fluent.darkMode) Color(0xFF3A3A3A) else Color(0xFFECECEC)
+    val cardSurface = if (fluent.darkMode) Color(0xFF232327) else Color(0xFFFFFFFF)
+    val insetSurface = if (fluent.darkMode) Color(0xFF2B2B30) else Color(0xFFF6F6F8)
+    val highestSurface = if (fluent.darkMode) Color(0xFF333339) else Color(0xFFECECF0)
+    val cardBorder = if (fluent.darkMode) Color(0xFF36363C) else Color(0xFFE2E2E7)
+    val dividerColor = if (fluent.darkMode) Color(0xFF323238) else Color(0xFFE6E6EB)
     val accent = fluent.fillAccent.default
     val containerTint = if (fluent.darkMode) accent.copy(alpha = 0.22f) else accent.copy(alpha = 0.12f)
     val onContainerTint = if (fluent.darkMode) fluent.shades.light2 else fluent.shades.dark2
@@ -115,16 +112,16 @@ internal fun fluentToMaterialColorScheme(
         inversePrimary = if (fluent.darkMode) fluent.shades.dark1 else fluent.shades.light2,
         secondary = fluent.text.accent.primary,
         onSecondary = fluent.text.onAccent.primary,
-        secondaryContainer = if (fluent.darkMode) Color(0xFF363636) else Color(0xFFE9E9E9),
+        secondaryContainer = if (fluent.darkMode) Color(0xFF313137) else Color(0xFFEAEAEE),
         onSecondaryContainer = fluent.text.text.primary,
         tertiary = fluent.system.attention,
         onTertiary = fluent.text.onAccent.primary,
         tertiaryContainer = fluent.system.attentionBackground,
         onTertiaryContainer = fluent.text.text.primary,
-        error = fluent.system.critical,
+        error = if (fluent.darkMode) Color(0xFFF08A88) else Color(0xFFC42B1C),
         onError = fluent.text.onAccent.primary,
-        errorContainer = fluent.system.criticalBackground,
-        onErrorContainer = fluent.system.critical,
+        errorContainer = if (fluent.darkMode) Color(0xFF3B2527) else Color(0xFFFDE7E9),
+        onErrorContainer = if (fluent.darkMode) Color(0xFFF08A88) else Color(0xFFC42B1C),
         background = micaPage,
         onBackground = fluent.text.text.primary,
         surface = micaPage,
@@ -134,8 +131,8 @@ internal fun fluentToMaterialColorScheme(
         surfaceTint = Color.Transparent,
         inverseSurface = fluent.text.text.primary,
         inverseOnSurface = micaPage,
-        outline = fluent.stroke.card.default,
-        outlineVariant = fluent.stroke.divider.default,
+        outline = cardBorder,
+        outlineVariant = dividerColor,
         scrim = fluent.background.smoke.default,
         surfaceBright = cardSurface,
         surfaceDim = micaPage,

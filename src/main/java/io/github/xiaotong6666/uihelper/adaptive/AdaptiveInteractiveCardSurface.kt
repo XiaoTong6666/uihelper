@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,7 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
-import io.github.composefluent.FluentTheme
+import androidx.compose.ui.unit.dp
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -57,7 +58,7 @@ fun AdaptiveInteractiveCardSurface(
     val interactionSource = remember { MutableInteractionSource() }
     val indication = LocalIndication.current
     val clipModifier = if (LocalUiMode.current == UiMode.Fluent) {
-        Modifier.clip(FluentTheme.shapes.overlay)
+        Modifier.clip(RoundedCornerShape(4.dp))
     } else {
         Modifier
     }

@@ -11,6 +11,7 @@ package io.github.xiaotong6666.uihelper.adaptive
 
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -79,8 +80,6 @@ import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
 import io.github.neoruaa.glasmio.ui.GlasmioCard
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.composefluent.FluentTheme
-import io.github.composefluent.animation.FluentDuration
-import io.github.composefluent.animation.FluentEasing
 import io.github.composefluent.background.BackgroundSizing
 import io.github.composefluent.background.Layer as FluentLayer
 import io.github.composefluent.component.AccentButton as FluentAccentButton
@@ -146,6 +145,22 @@ fun AdaptiveContent(
     }
 }
 
+/** Explicit fourth-skin override including Fluent. */
+@Composable
+fun AdaptiveContent(
+    material: @Composable () -> Unit,
+    miuix: @Composable () -> Unit,
+    glasmio: @Composable () -> Unit,
+    fluent: @Composable () -> Unit,
+) {
+    when (LocalUiMode.current) {
+        UiMode.Material -> material()
+        UiMode.Miuix -> miuix()
+        UiMode.Glasmio -> glasmio()
+        UiMode.Fluent -> fluent()
+    }
+}
+
 /** Native text widget without inserting extra wrap opportunities. */
 @Composable
 fun AdaptiveText(
@@ -193,6 +208,15 @@ fun <T> adaptiveValue(material: T, miuix: T, glasmio: T): T = when (LocalUiMode.
     UiMode.Material, UiMode.Fluent -> material
     UiMode.Miuix -> miuix
     UiMode.Glasmio -> glasmio
+}
+
+@Composable
+@ReadOnlyComposable
+fun <T> adaptiveValue(material: T, miuix: T, glasmio: T, fluent: T): T = when (LocalUiMode.current) {
+    UiMode.Material -> material
+    UiMode.Miuix -> miuix
+    UiMode.Glasmio -> glasmio
+    UiMode.Fluent -> fluent
 }
 
 @Composable
@@ -337,7 +361,7 @@ fun AdaptiveButton(
                     content = content,
                 )
             } else {
-                FluentButton(
+                FluentSubtleButton(
                     onClick = onClick,
                     modifier = modifier,
                     disabled = !enabled,
@@ -387,7 +411,7 @@ private val CardActionIconSpacing = 8.dp
 @Composable
 private fun cardActionLabelStyle(): TextStyle = when (LocalUiMode.current) {
     UiMode.Miuix -> MiuixTheme.textStyles.button
-    UiMode.Fluent -> FluentTheme.typography.bodyStrong
+    UiMode.Fluent -> FluentTheme.typography.body.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium)
     UiMode.Material, UiMode.Glasmio -> MaterialTheme.typography.labelLarge
 }
 
@@ -624,9 +648,9 @@ fun AdaptiveCardSurface(
         UiMode.Fluent -> FluentContent {
             FluentLayer(
                 modifier = modifier,
-                shape = FluentTheme.shapes.overlay,
-                color = FluentTheme.colors.background.card.default,
-                border = BorderStroke(0.8.dp, FluentTheme.colors.stroke.card.default),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline),
                 backgroundSizing = BackgroundSizing.InnerBorderEdge,
             ) {
                 Column(modifier = Modifier.padding(contentPadding), content = content)
@@ -826,9 +850,9 @@ fun AdaptiveExpandIcon(
         UiMode.Fluent -> FluentContent {
             val rotation = animateFloatAsState(
                 targetValue = if (expanded) 180f else 0f,
-                animationSpec = tween(
-                    durationMillis = FluentDuration.ShortDuration,
-                    easing = FluentEasing.FastInvokeEasing,
+                animationSpec = spring(
+                    dampingRatio = 0.82f,
+                    stiffness = 420f,
                 ),
                 label = "FluentExpandIcon",
             )

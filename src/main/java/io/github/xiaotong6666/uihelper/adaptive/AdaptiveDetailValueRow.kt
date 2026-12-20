@@ -29,8 +29,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import io.github.composefluent.FluentTheme
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -134,6 +138,64 @@ fun AdaptiveDetailValueRow(
                                 },
                             )
                         }
+                    }
+                }
+            }
+        },
+        fluent = {
+            FluentContent {
+                val colors = FluentTheme.colors
+                Column(
+                    modifier = modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 7.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        androidx.compose.foundation.layout.Box(
+                            modifier = Modifier.padding(top = 2.dp).size(18.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            AdaptiveIcon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = iconTint,
+                                modifier = Modifier.size(15.dp),
+                            )
+                        }
+                        WrapSafeText(
+                            text = label,
+                            modifier = Modifier.weight(0.45f),
+                            style = FluentTheme.typography.caption.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
+                            color = colors.text.text.secondary,
+                        )
+                        WrapSafeText(
+                            text = value,
+                            modifier = Modifier.weight(0.55f).then(valueModifier),
+                            style = FluentTheme.typography.body.copy(
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp,
+                                fontWeight = FontWeight.Medium,
+                            ),
+                            color = colors.text.text.primary,
+                            textAlign = TextAlign.End,
+                        )
+                    }
+                    detail?.takeIf { it.isNotBlank() }?.let { raw ->
+                        WrapSafeText(
+                            text = raw,
+                            modifier = Modifier.fillMaxWidth().padding(start = 26.dp),
+                            style = FluentTheme.typography.caption.copy(
+                                fontFamily = if (detailMonospace) FontFamily.Monospace else null,
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp,
+                            ),
+                            color = colors.text.text.secondary,
+                        )
                     }
                 }
             }

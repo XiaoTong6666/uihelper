@@ -27,6 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -130,56 +134,66 @@ fun AdaptiveStatusHeroCard(
 
         UiMode.Fluent -> FluentContent {
             val colors = FluentTheme.colors
-            val bgColor = when (tone) {
-                StatusHeroTone.Danger -> colors.system.criticalBackground
-                StatusHeroTone.Warning -> colors.system.cautionBackground
-                StatusHeroTone.Success -> colors.system.successBackground
-                StatusHeroTone.Neutral -> colors.background.card.default
-            }
             val resolvedAccent = when (tone) {
-                StatusHeroTone.Danger -> colors.system.critical
-                StatusHeroTone.Warning -> colors.system.caution
-                StatusHeroTone.Success -> colors.system.success
+                StatusHeroTone.Danger, StatusHeroTone.Warning, StatusHeroTone.Success -> accentColor
                 StatusHeroTone.Neutral -> accentColor
+            }
+            val bgColor = when (tone) {
+                StatusHeroTone.Danger -> if (colors.darkMode) Color(0xFF362426) else Color(0xFFFDF0F0)
+                StatusHeroTone.Warning -> if (colors.darkMode) Color(0xFF35291E) else Color(0xFFFFF5EB)
+                StatusHeroTone.Success -> if (colors.darkMode) Color(0xFF1F2F23) else Color(0xFFEFF8F0)
+                StatusHeroTone.Neutral -> MaterialTheme.colorScheme.surfaceContainer
             }
             val contentColor = colors.text.text.primary
             val secondaryColor = colors.text.text.secondary
+            val interactionSource = remember { MutableInteractionSource() }
+            val pressed by interactionSource.collectIsPressedAsState()
             Layer(
                 modifier = modifier
                     .fillMaxWidth()
-                    .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-                shape = RoundedCornerShape(8.dp),
+                    .then(
+                        if (onClick != null) {
+                            Modifier.clickable(
+                                interactionSource = interactionSource,
+                                indication = null,
+                                onClick = onClick,
+                            )
+                        } else {
+                            Modifier
+                        },
+                    ),
+                shape = RoundedCornerShape(4.dp),
                 color = bgColor,
                 border = BorderStroke(
                     width = 0.8.dp,
-                    color = if (tone == StatusHeroTone.Neutral) colors.stroke.card.default else resolvedAccent.copy(alpha = 0.25f),
+                    color = if (tone == StatusHeroTone.Neutral) MaterialTheme.colorScheme.outline else resolvedAccent.copy(alpha = 0.28f),
                 ),
                 backgroundSizing = BackgroundSizing.InnerBorderEdge,
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Layer(
-                                modifier = Modifier.size(40.dp),
-                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.size(36.dp),
+                                shape = RoundedCornerShape(4.dp),
                                 color = resolvedAccent.copy(alpha = if (colors.darkMode) 0.18f else 0.12f),
                                 border = BorderStroke(0.5.dp, resolvedAccent.copy(alpha = 0.25f)),
                                 backgroundSizing = BackgroundSizing.InnerBorderEdge,
                             ) {
-                                Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                                Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                                     val heroGlyph = when (tone) {
                                         StatusHeroTone.Success -> FluentIcons.Filled.FluentShieldCheckmarkFilled
                                         StatusHeroTone.Warning -> FluentIcons.Filled.FluentWarningFilled
                                         StatusHeroTone.Danger -> FluentIcons.Filled.FluentShieldDismissFilled
                                         StatusHeroTone.Neutral -> FluentIcons.Filled.FluentInfoFilled
                                     }
-                                    Icon(heroGlyph, null, Modifier.size(24.dp), tint = resolvedAccent)
+                                    Icon(heroGlyph, null, Modifier.size(20.dp), tint = resolvedAccent)
                                 }
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -201,6 +215,9 @@ fun AdaptiveStatusHeroCard(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .background(
+                                    if (pressed) contentColor.copy(alpha = 0.05f) else Color.Transparent,
+                                )
                                 .padding(horizontal = 4.dp, vertical = 2.dp),
                         ) {
                             action(contentColor)

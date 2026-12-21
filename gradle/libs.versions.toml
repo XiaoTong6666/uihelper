@@ -2,7 +2,7 @@
 agp = "9.5.3"
 kotlin = "2.5.0"
 compose-bom = "2026.12.00"
-material3 = "1.6.0-alpha02"
+material3 = "1.6.0-alpha03"
 activity-compose = "1.13.0"
 androidx-core = "1.19.1"
 navigationevent = "1.2.0"

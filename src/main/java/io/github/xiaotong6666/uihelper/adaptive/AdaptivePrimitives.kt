@@ -468,19 +468,6 @@ private fun cardActionLabelStyle(): TextStyle = when (LocalUiMode.current) {
     UiMode.Material, UiMode.Glasmio -> MaterialTheme.typography.labelLarge
 }
 
-internal fun fitsCardActionRow(
-    width: Dp,
-    requiredWidths: List<Dp>,
-    weights: List<Float>,
-    spacing: Dp,
-): Boolean {
-    val available = width - spacing * (requiredWidths.size - 1)
-    val totalWeight = weights.sum()
-    return requiredWidths.indices.all { index ->
-        requiredWidths[index] <= available * (weights[index] / totalWeight)
-    }
-}
-
 /**
  * Keep a weighted action row when all localized labels fit. On narrow windows or large
  * fonts, give every action its own full-width line rather than truncating its meaning.
@@ -498,34 +485,21 @@ fun AdaptiveCardActionGroup(
     if (labels.isEmpty()) return
     val mode = LocalUiMode.current
     val group: @Composable () -> Unit = {
-        BoxWithConstraints(modifier = modifier) {
-            val measurer = rememberTextMeasurer()
-            val style = if (mode == UiMode.Glasmio) glasmioActionLabelStyle() else labelStyle
-            val density = LocalDensity.current
-            val direction = LocalLayoutDirection.current
-            val chrome = if (mode == UiMode.Glasmio) {
-                GlassActionHorizontalChrome
-            } else {
-                val padding = if (mode == UiMode.Miuix) MiuixButtonDefaults.InsideMargin else CardActionContentPadding
-                padding.calculateLeftPadding(direction) + padding.calculateRightPadding(direction) +
-                    CardActionIconSize + CardActionIconSpacing
-            }
-            val requiredWidths = labels.map { label ->
-                val labelWidth = with(density) {
-                    measurer.measure(label, style = style, softWrap = false, maxLines = 1).size.width.toDp()
-                }
-                labelWidth + chrome
-            }
-            if (fitsCardActionRow(maxWidth, requiredWidths, weights, spacing)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = Alignment.CenterVertically) {
-                    labels.indices.forEach { index -> content(index, Modifier.weight(weights[index])) }
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
-                    labels.indices.forEach { index -> content(index, Modifier.fillMaxWidth()) }
-                }
-            }
+        val style = if (mode == UiMode.Glasmio) glasmioActionLabelStyle() else labelStyle
+        val direction = LocalLayoutDirection.current
+        val chrome = if (mode == UiMode.Glasmio) {
+            GlassActionHorizontalChrome
+        } else {
+            val padding = if (mode == UiMode.Miuix) MiuixButtonDefaults.InsideMargin else CardActionContentPadding
+            padding.calculateLeftPadding(direction) + padding.calculateRightPadding(direction) +
+                CardActionIconSize + CardActionIconSpacing
         }
+        AdaptiveCardActionGroup(
+            measurements = labels.map { label -> CardActionMeasurement(label, style, extraWidth = chrome) },
+            weights = weights,
+            modifier = modifier,
+            spacing = spacing,
+        ) { index, actionModifier, _ -> content(index, actionModifier) }
     }
     if (mode == UiMode.Glasmio) GlasmioContent { group() } else group()
 }

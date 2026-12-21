@@ -73,7 +73,7 @@ publishing {
             }
             pom {
                 name.set("uihelper")
-                description.set("Adaptive Material and Miuix Compose components for utility-style Android apps.")
+                description.set("Adaptive Compose UI for Android with Material, MIUIX, Glasmio, and Fluent skins.")
                 url.set("https://github.com/XiaoTong6666/uihelper")
                 licenses {
                     license {

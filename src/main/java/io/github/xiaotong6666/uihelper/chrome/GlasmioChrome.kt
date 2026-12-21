@@ -10,6 +10,7 @@ package io.github.xiaotong6666.uihelper.chrome
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +49,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -59,6 +61,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -71,9 +75,10 @@ import androidx.compose.ui.unit.dp
 import io.github.neoruaa.glasmio.core.IosPageHorizontalPadding
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.core.LocalGlassColors
-import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
 import io.github.neoruaa.glasmio.glass.LocalBlurBackdrop
+import io.github.neoruaa.glasmio.glass.LocalGlassBackdrop
 import io.github.neoruaa.glasmio.glass.createAnimatedBlurComposeRenderEffect
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberCanvasBackdrop
 import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
 import io.github.neoruaa.glasmio.icons.SfSymbol
 import io.github.neoruaa.glasmio.scaffold.GlasmioAdaptiveNavigationScaffold
@@ -116,25 +121,95 @@ internal class GlasmioPageScrollRegistry {
 
 internal val LocalGlasmioPageScrollRegistry = staticCompositionLocalOf<GlasmioPageScrollRegistry?> { null }
 internal val LocalGlasmioPageIndex = staticCompositionLocalOf { -1 }
-private val LocalGlasmioLargeTitle = staticCompositionLocalOf<GlasmioLargeTitle?> { null }
+private val LocalGlasmioLargeTitle = compositionLocalOf<GlasmioLargeTitle?> { null }
 private val LocalGlasmioSidebarAction = staticCompositionLocalOf { false }
+private val EmptyGlasmioHeaderScrollState = GlasmioHeaderScrollState({ 0f })
 
 private data class GlasmioLargeTitle(val title: String, val leading: ComposableContent?, val collapse: () -> Float)
+
+internal data class GlasmioLargeTitleVisual(
+    val alpha: Float,
+    val scale: Float,
+    val quantizedBlurPx: Float,
+    val applyBlur: Boolean,
+)
+
+internal fun resolveGlasmioLargeTitleVisual(
+    collapseFraction: Float,
+    maxBlurPx: Float,
+): GlasmioLargeTitleVisual {
+    val fraction = collapseFraction.coerceIn(0f, 1f)
+    val alpha = 1f - fraction
+    val scale = 1f - 0.04f * fraction
+    val rawBlurPx = (maxBlurPx.coerceAtLeast(0f) * fraction)
+    val quantizedBlurPx = kotlin.math.round(rawBlurPx * 2f) / 2f
+    val applyBlur = alpha > 0.01f && quantizedBlurPx >= 0.5f
+    return GlasmioLargeTitleVisual(
+        alpha = alpha,
+        scale = scale,
+        quantizedBlurPx = if (applyBlur) quantizedBlurPx else 0f,
+        applyBlur = applyBlur,
+    )
+}
+
+internal fun resolveGlasmioHeaderCollapsed(
+    currentlyCollapsed: Boolean,
+    scrollOffsetPx: Int,
+    enterBreakpointPx: Float,
+    exitBreakpointPx: Float,
+): Boolean = if (currentlyCollapsed) {
+    scrollOffsetPx > exitBreakpointPx
+} else {
+    scrollOffsetPx >= enterBreakpointPx
+}
+
+internal class GlasmioBlurEffectCache {
+    private var lastBlurPx: Float = -1f
+    private var lastSize: Size = Size.Unspecified
+    private var cachedEffect: RenderEffect? = null
+
+    fun getOrCreate(
+        blurPx: Float,
+        size: Size,
+        create: (Float, Size) -> RenderEffect?,
+    ): RenderEffect? {
+        if (blurPx < 0.5f || size.width <= 0f || size.height <= 0f) {
+            return null
+        }
+        if (blurPx == lastBlurPx && size == lastSize) {
+            return cachedEffect
+        }
+        val created = create(blurPx, size)
+        lastBlurPx = blurPx
+        lastSize = size
+        cachedEffect = created
+        return created
+    }
+}
 
 @Composable
 fun AdaptiveGlasmioLargeTitle() {
     val spec = LocalGlasmioLargeTitle.current ?: return
+    val blurCache = remember { GlasmioBlurEffectCache() }
     Row(
         Modifier.fillMaxWidth().graphicsLayer {
-            val fraction = spec.collapse().coerceIn(0f, 1f)
-            alpha = 1f - fraction
-            scaleX = 1f - .04f * fraction
-            scaleY = scaleX
+            val visual = resolveGlasmioLargeTitleVisual(
+                collapseFraction = spec.collapse(),
+                maxBlurPx = 6.dp.toPx(),
+            )
+            alpha = visual.alpha
+            scaleX = visual.scale
+            scaleY = visual.scale
             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, .5f)
-            val blurPx = 6.dp.toPx() * fraction
-            clip = blurPx >= 0.5f
-            renderEffect = if (clip) {
-                createAnimatedBlurComposeRenderEffect(blurPx, android.graphics.Shader.TileMode.CLAMP, size)
+            clip = visual.applyBlur
+            renderEffect = if (visual.applyBlur) {
+                blurCache.getOrCreate(visual.quantizedBlurPx, size) { radius, targetSize ->
+                    createAnimatedBlurComposeRenderEffect(
+                        radius,
+                        android.graphics.Shader.TileMode.CLAMP,
+                        targetSize,
+                    )
+                }
             } else {
                 null
             }
@@ -174,7 +249,12 @@ private fun rememberHeaderState(state: ScrollableState?): GlasmioHeaderScrollSta
             var collapsed by remember(state, distance, exit) { mutableStateOf(state.value >= distance) }
             LaunchedEffect(state, distance, exit) {
                 snapshotFlow { state.value }.collect { offset ->
-                    collapsed = if (collapsed) offset > exit else offset >= distance
+                    collapsed = resolveGlasmioHeaderCollapsed(
+                        currentlyCollapsed = collapsed,
+                        scrollOffsetPx = offset,
+                        enterBreakpointPx = distance,
+                        exitBreakpointPx = exit,
+                    )
                 }
             }
             animateFloatAsState(
@@ -199,7 +279,11 @@ internal fun GlasmioShellPage(
     val registry = LocalGlasmioPageScrollRegistry.current ?: return content(padding)
     val scroll = registry.states[page]
     val header = rememberHeaderState(scroll)
-    SideEffect { registry.headers[page] = header }
+    SideEffect {
+        if (registry.headers[page] !== header) {
+            registry.headers[page] = header
+        }
+    }
     DisposableEffect(registry, page) { onDispose { registry.headers.remove(page) } }
     GlasmioCollapsingPageBody(
         page = page,
@@ -306,10 +390,20 @@ private fun GlasmioCollapsingPageBody(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val sharedBackdrop = LocalBlurBackdrop.current
-    GlasmioBackdropHost(sampledColor = LocalGlassColors.current.groupedBackground, modifier = Modifier.fillMaxSize()) {
+    val groupedBackground = LocalGlassColors.current.groupedBackground
+    val uniformBackdrop = rememberCanvasBackdrop(groupedBackground)
+    val largeTitleSpec = remember(title, largeTitleLeading, header) {
+        GlasmioLargeTitle(title, largeTitleLeading, header.collapseProgress)
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(groupedBackground),
+    ) {
         CompositionLocalProvider(
+            LocalGlassBackdrop provides uniformBackdrop,
             LocalBlurBackdrop provides sharedBackdrop,
-            LocalGlasmioLargeTitle provides GlasmioLargeTitle(title, largeTitleLeading, header.collapseProgress),
+            LocalGlasmioLargeTitle provides largeTitleSpec,
         ) {
             GlasmioPageBody(
                 contentPadding = padding,
@@ -477,9 +571,10 @@ internal fun GlasmioShellChrome(
         val pageHandle = remember(navigationScroll) {
             PageHostHandle(nestedScrollConnection = navigationScroll.nestedScrollConnection)
         }
-        val item = items[selectedIndex]
-        val tabs = items.mapIndexed { index, entry ->
-            GlasmioTabItem(index, entry.title, entry.symbol(index == selectedIndex))
+        val tabs = remember(items, selectedIndex) {
+            items.mapIndexed { index, entry ->
+                GlasmioTabItem(index, entry.title, entry.symbol(index == selectedIndex))
+            }
         }
         GlasmioAdaptiveNavigationScaffold(
             state = adaptive,
@@ -526,7 +621,7 @@ internal fun GlasmioShellChrome(
                         } else {
                             GlasmioTopBarStyle.Default
                         },
-                        scrollState = registry.headers[index] ?: GlasmioHeaderScrollState({ 0f }),
+                        scrollState = registry.headers[index] ?: EmptyGlasmioHeaderScrollState,
                         leading = if (useNavigationRail && !hideBottomBar) {
                             listOf(
                                 GlasmioHeaderGroup(

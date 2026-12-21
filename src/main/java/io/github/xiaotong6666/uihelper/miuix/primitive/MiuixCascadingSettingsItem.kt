@@ -142,6 +142,16 @@ fun MiuixCascadingSettingsItem(
             endActions = {
                 if (anchor == null) {
                     CascadingValue(valueLabel)
+                    OverlayCascadingListPopup(
+                        show = expanded,
+                        entries = entries,
+                        onDismissRequest = { expanded = false },
+                        surface = if (os4) {
+                            glassSurface(backdrop = backdrop, visuals = GlassPopupDefaults.visuals(style = miuixGlassStyle()))
+                        } else {
+                            null
+                        },
+                    )
                 } else {
                     Row(
                         modifier = Modifier.glassPopupAnchor(anchor, cornerRadius = GlassDropdownDefaults.StartCornerRadius),
@@ -161,18 +171,6 @@ fun MiuixCascadingSettingsItem(
             role = Role.DropdownList,
             holdDownState = expanded,
         )
-        if (glassMenu == null) {
-            OverlayCascadingListPopup(
-                show = expanded,
-                entries = entries,
-                onDismissRequest = { expanded = false },
-                surface = if (os4) {
-                    glassSurface(backdrop = backdrop, visuals = GlassPopupDefaults.visuals(style = miuixGlassStyle()))
-                } else {
-                    null
-                },
-            )
-        }
     }
 }
 

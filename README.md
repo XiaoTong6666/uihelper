@@ -5,20 +5,20 @@
 Its design goal is:
 
 - write business pages once
-- switch between `Material` and `Miuix` skins behind one abstraction layer
+- switch between Material, MIUIX, Glasmio, and Fluent skins behind one abstraction layer
 - keep project-specific widgets and business models out of the framework
 
 This module is intended to be extractable and reusable in other projects.
 
 ## Reuse
 
-`uihelper` is a standalone Android library project. It requires `compileSdk 37`, `minSdk 29`, Java/JVM 17 bytecode, and the Kotlin Compose compiler plugin. A JDK 21 build runtime is fine; the consumer does not have to match it. Its `rememberNavigator` uses a JVM-17-safe saver equivalent to MIUIX Nav's, because MIUIX Nav 0.9.4's own `rememberNavBackStack` is an inline JVM-21 API. This retains back-stack save/restore and allows JVM-17 consumers to call the public inline helper.
+`uihelper` is a standalone Android library project. It requires `compileSdk 37.2`, `minSdk 29`, Java/JVM 17 bytecode, and the Kotlin Compose compiler plugin. A JDK 21 build runtime is fine; the consumer does not have to match it. Its `rememberNavigator` uses a JVM-17-safe saver equivalent to MIUIX Nav's, because MIUIX Nav 0.9.5-rc06's own `rememberNavBackStack` is an inline JVM-21 API. This retains back-stack save/restore and allows JVM-17 consumers to call the public inline helper.
 
 ### MIUIX blur on API 29–32
 
-The upstream `miuix-blur-android` 0.9.4 AAR declares `minSdk 33` even though the rest of the MIUIX UI used here supports older Android versions. `uihelper` includes a scoped `tools:overrideLibrary` for that artifact in its own manifest, so consumers can retain `minSdk 29` without adding a second manifest override.
+The upstream `miuix-blur-android` 0.9.5-rc06 AAR declares `minSdk 33` even though the rest of the MIUIX UI used here supports older Android versions. `uihelper` includes a scoped `tools:overrideLibrary` for that artifact in its own manifest, so consumers can retain `minSdk 29` without adding a second manifest override.
 
-Actual backdrop blur is **only enabled when MIUIX RuntimeShader is supported** (Android 13 / API 33 or later). API 29–32 retain their MIUIX surfaces, navigation, cards and animations, but use opaque chrome rather than a transparent bar without a rendered blur. Keep the capability check in `miuix/effect/Blur.kt` in sync with the MIUIX blur implementation when upgrading the dependency. This manifest override is specific to the guarded MIUIX 0.9.4 blur integration, not a general permission to run arbitrary newer-API libraries on older devices.
+Live MIUIX blur requires RenderEffect and RuntimeShader (Android 13 / API 33 or later). Android 12 and 12L can keep supported OS4 native chrome, menus, and dialogs with static materials. Components that require a live backdrop use their existing fallback, and Android 10 and 11 retain classic MIUIX chrome. Keep the capability guard in `miuix/effect/Blur.kt` in sync when upgrading MIUIX.
 
 JVM-17 consumers can also use this library's reified `rememberNavigator` helper; do not call upstream MIUIX Nav's JVM-21 inline helper directly from a JVM-17 module. In projects with strict module dependency boundaries, consume the published AAR from a UI module (or classify the included module explicitly); do not add this UI dependency to a headless SDK module.
 
@@ -234,7 +234,7 @@ If a future change makes a business page import `material.primitive` or `miuix.p
 
 ### Optional Glasmio symbol shrinking
 
-Glasmio 0.1.6 ships the full SFCompose symbol archive as Android assets, so R8
+Glasmio ships the full SFCompose symbol archive as Android assets, so R8
 cannot remove unused symbols. Applications can opt in to the uihelper Gradle
 plugin, which transforms the final merged **release** assets before AGP
 compresses and packages them. Debug builds retain the original archive unless

@@ -855,6 +855,40 @@ fun NativeSettingsToggleItem(
     materialIconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     glasmioOnTintColor: Color = LocalGlasmioConfig.current.switchOnTintColor,
 ) {
+    NativeSettingsToggleItem(
+        checked = checked,
+        title = title,
+        description = description,
+        icon = icon,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
+        materialShapes = materialShapes,
+        materialColors = materialColors,
+        materialIconTint = materialIconTint,
+        glasmioOnTintColor = glasmioOnTintColor,
+        materialUseNativePressShape = false,
+    )
+}
+
+/**
+ * With [materialUseNativePressShape], Material uses the native interactive segmented row to morph
+ * its shape on press. The row still has switch semantics and the trailing switch is passive.
+ * Other skins are unaffected.
+ */
+@Composable
+fun NativeSettingsToggleItem(
+    checked: Boolean,
+    title: String,
+    description: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    onCheckedChange: (Boolean) -> Unit,
+    materialShapes: ListItemShapes? = null,
+    materialColors: ListItemColors = NativeSettingsItemColors(),
+    materialIconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    glasmioOnTintColor: Color = LocalGlasmioConfig.current.switchOnTintColor,
+    materialUseNativePressShape: Boolean,
+) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingsToggleItemMiuix(
             checked = checked,
@@ -914,16 +948,27 @@ fun NativeSettingsToggleItem(
 
         UiMode.Material -> {
             val shapes = materialShapes ?: NativeSettingsItemShapes(index = 0, count = 1)
+            val rowModifier = if (materialUseNativePressShape) {
+                modifier.semantics {
+                    role = Role.Switch
+                    toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
+                }
+            } else {
+                modifier.clip(shapes.shape).toggleable(
+                    value = checked,
+                    role = Role.Switch,
+                    onValueChange = onCheckedChange,
+                )
+            }
             NativeSettingsItem(
                 headline = title,
                 materialShapes = shapes,
-                modifier = modifier
-                    .clip(shapes.shape)
-                    .toggleable(
-                        value = checked,
-                        role = Role.Switch,
-                        onValueChange = onCheckedChange,
-                    ),
+                modifier = rowModifier,
+                onClick = if (materialUseNativePressShape) {
+                    { onCheckedChange(!checked) }
+                } else {
+                    null
+                },
                 materialColors = materialColors,
                 leadingContent = icon?.let {
                     { NativeSettingsIconTile(icon = it, materialTint = materialIconTint) }

@@ -17,12 +17,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCardActionGroup
+import io.github.xiaotong6666.uihelper.adaptive.CardActionMeasurement
 import io.github.xiaotong6666.uihelper.chrome.LocalAppChromeState
 import io.github.xiaotong6666.uihelper.miuix.effect.LocalMiuixBlurBackdrop
 import io.github.xiaotong6666.uihelper.mode.isMiuixOs4ChromeActive
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonDefaults
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.layout.DialogDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -108,4 +111,33 @@ internal fun MiuixGlassDetailsAction(
             style = MiuixTheme.textStyles.button,
         )
     }
+}
+
+/** Lays out text-only native glass actions without measuring for a nonexistent icon. */
+@Suppress("ktlint:standard:function-naming")
+@Composable
+fun MiuixGlassDialogActionGroup(
+    labels: List<String>,
+    modifier: Modifier = Modifier,
+    spacing: Dp = 12.dp,
+    stackedSpacing: Dp = spacing,
+    reverseStacked: Boolean = false,
+    content: @Composable (index: Int, modifier: Modifier) -> Unit,
+) {
+    val buttonStyle = MiuixTheme.textStyles.button
+    AdaptiveCardActionGroup(
+        measurements = labels.map { label ->
+            CardActionMeasurement(
+                label = label,
+                textStyle = buttonStyle,
+                contentPadding = GlassDialogButtonDefaults.InsideMargin,
+                minimumWidth = GlassDialogButtonDefaults.MinWidth,
+            )
+        },
+        weights = List(labels.size) { 1f },
+        modifier = modifier,
+        spacing = spacing,
+        stackedSpacing = stackedSpacing,
+        reverseStacked = reverseStacked,
+    ) { index, actionModifier, _ -> content(index, actionModifier) }
 }

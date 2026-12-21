@@ -7,8 +7,6 @@
 
 package io.github.xiaotong6666.uihelper.dialog
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -23,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonRole
 import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonSpec
 import io.github.neoruaa.glasmio.ui.GlasmioAlertDialog
@@ -139,21 +136,20 @@ fun AdaptiveSceneDecisionDialog(
                     latch.finish()?.let(::dispatch)
                 },
             ) {
-                Row(
+                MiuixGlassDialogActionGroup(
+                    labels = listOf(dismissLabel, confirmLabel),
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    MiuixGlassDetailsAction(
-                        label = dismissLabel,
-                        onClick = { choose(SceneDecisionAction.Decline) },
-                        modifier = Modifier.weight(1f),
-                    )
-                    MiuixGlassDetailsAction(
-                        label = confirmLabel,
-                        onClick = { choose(SceneDecisionAction.Confirm) },
-                        modifier = Modifier.weight(1f),
-                        primary = true,
-                    )
+                ) { index, actionModifier ->
+                    if (index == 0) {
+                        MiuixGlassDetailsAction(dismissLabel, { choose(SceneDecisionAction.Decline) }, actionModifier)
+                    } else {
+                        MiuixGlassDetailsAction(
+                            label = confirmLabel,
+                            onClick = { choose(SceneDecisionAction.Confirm) },
+                            modifier = actionModifier,
+                            primary = true,
+                        )
+                    }
                 }
             }
         }

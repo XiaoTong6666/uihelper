@@ -137,22 +137,32 @@ fun UpdatePromptDialogMiuix(
                     }
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (glassHost != null) {
-                    MiuixGlassDetailsAction(dismissLabel, onDismiss, Modifier.weight(1f))
-                    Spacer(Modifier.width(16.dp))
-                    MiuixGlassDetailsAction(
-                        label = confirmLabel,
-                        onClick = onConfirm,
-                        modifier = Modifier.weight(1f),
-                        primary = true,
-                        enabled = confirmEnabled,
-                    )
-                } else {
+            val footerModifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+            if (glassHost != null) {
+                MiuixGlassDialogActionGroup(
+                    labels = listOf(dismissLabel, confirmLabel),
+                    modifier = footerModifier,
+                    spacing = 16.dp,
+                    stackedSpacing = 10.dp,
+                ) { index, actionModifier ->
+                    if (index == 0) {
+                        MiuixGlassDetailsAction(dismissLabel, onDismiss, actionModifier)
+                    } else {
+                        MiuixGlassDetailsAction(
+                            label = confirmLabel,
+                            onClick = onConfirm,
+                            modifier = actionModifier,
+                            primary = true,
+                            enabled = confirmEnabled,
+                        )
+                    }
+                }
+            } else {
+                Row(
+                    modifier = footerModifier,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     TextButton(text = dismissLabel, onClick = onDismiss, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(16.dp))
                     TextButton(

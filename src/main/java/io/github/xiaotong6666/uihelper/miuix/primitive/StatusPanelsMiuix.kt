@@ -58,8 +58,8 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Ok
-import top.yukonga.miuix.kmp.icon.extended.Report
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Report
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -179,7 +179,7 @@ fun HomeStatusCardMiuix(
                             }
 
                             MiuixHeroIconMode.Native -> {
-                                if (healthy) MiuixIcons.Ok else MiuixIcons.Report
+                                if (healthy) MiuixIcons.Symbol.Ok.nativeVector else MiuixIcons.Symbol.Report.nativeVector
                             }
                         },
                         tint = if (checking) {

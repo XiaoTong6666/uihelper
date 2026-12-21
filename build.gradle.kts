@@ -140,7 +140,9 @@ dependencies {
     implementation(libs.compose.fluent)
     implementation(libs.compose.fluent.icons.extended)
     api(libs.miuix.ui)
-    implementation(libs.miuix.icons)
+    implementation(libs.miuix.symbols)
+    implementation(libs.miuix.glass)
+    implementation(libs.miuix.material)
     implementation(libs.miuix.blur)
     implementation(libs.miuix.preference)
     // NavKey/NavBackStack and the public inline Saver contract cross the AAR API boundary.

@@ -17,53 +17,61 @@
 package io.github.xiaotong6666.uihelper.miuix.primitive
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import java.util.concurrent.ConcurrentHashMap
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Alarm
-import top.yukonga.miuix.kmp.icon.extended.All
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.Backup
-import top.yukonga.miuix.kmp.icon.extended.ChevronForward
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.ContactsCircle
-import top.yukonga.miuix.kmp.icon.extended.Copy
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Download
-import top.yukonga.miuix.kmp.icon.extended.Email
-import top.yukonga.miuix.kmp.icon.extended.ExpandMore
-import top.yukonga.miuix.kmp.icon.extended.Filter
-import top.yukonga.miuix.kmp.icon.extended.Folder
-import top.yukonga.miuix.kmp.icon.extended.Forward
-import top.yukonga.miuix.kmp.icon.extended.GridView
-import top.yukonga.miuix.kmp.icon.extended.Help
-import top.yukonga.miuix.kmp.icon.extended.Hide
-import top.yukonga.miuix.kmp.icon.extended.Home
-import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Link
-import top.yukonga.miuix.kmp.icon.extended.ListView
-import top.yukonga.miuix.kmp.icon.extended.Lock
-import top.yukonga.miuix.kmp.icon.extended.MapAlbum
-import top.yukonga.miuix.kmp.icon.extended.MindMap
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.Notes
-import top.yukonga.miuix.kmp.icon.extended.Ok
-import top.yukonga.miuix.kmp.icon.extended.Phone
-import top.yukonga.miuix.kmp.icon.extended.Pin
-import top.yukonga.miuix.kmp.icon.extended.Promotions
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.Replace
-import top.yukonga.miuix.kmp.icon.extended.Report
-import top.yukonga.miuix.kmp.icon.extended.Search
-import top.yukonga.miuix.kmp.icon.extended.SearchDevice
-import top.yukonga.miuix.kmp.icon.extended.Settings
-import top.yukonga.miuix.kmp.icon.extended.Show
-import top.yukonga.miuix.kmp.icon.extended.Sidebar
-import top.yukonga.miuix.kmp.icon.extended.Stopwatch
-import top.yukonga.miuix.kmp.icon.extended.Tasks
-import top.yukonga.miuix.kmp.icon.extended.Timer
-import top.yukonga.miuix.kmp.icon.extended.Translate
-import top.yukonga.miuix.kmp.icon.extended.Tune
-import top.yukonga.miuix.kmp.icon.extended.Update
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Alarm
+import top.yukonga.miuix.kmp.icon.symbol.All
+import top.yukonga.miuix.kmp.icon.symbol.Back
+import top.yukonga.miuix.kmp.icon.symbol.Backup
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.ContactsCircle
+import top.yukonga.miuix.kmp.icon.symbol.Copy
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.Email
+import top.yukonga.miuix.kmp.icon.symbol.ExpandMore1
+import top.yukonga.miuix.kmp.icon.symbol.Filter
+import top.yukonga.miuix.kmp.icon.symbol.Folder
+import top.yukonga.miuix.kmp.icon.symbol.Forward
+import top.yukonga.miuix.kmp.icon.symbol.GridView
+import top.yukonga.miuix.kmp.icon.symbol.Help
+import top.yukonga.miuix.kmp.icon.symbol.Hide
+import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
+import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.Link
+import top.yukonga.miuix.kmp.icon.symbol.ListView
+import top.yukonga.miuix.kmp.icon.symbol.Lock
+import top.yukonga.miuix.kmp.icon.symbol.MapAlbum
+import top.yukonga.miuix.kmp.icon.symbol.MindMap
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Notes
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Phone
+import top.yukonga.miuix.kmp.icon.symbol.Pin
+import top.yukonga.miuix.kmp.icon.symbol.Promotions
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Replace
+import top.yukonga.miuix.kmp.icon.symbol.Report
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.icon.symbol.SearchDevice
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Show
+import top.yukonga.miuix.kmp.icon.symbol.Sidebar
+import top.yukonga.miuix.kmp.icon.symbol.Stopwatch
+import top.yukonga.miuix.kmp.icon.symbol.Tasks
+import top.yukonga.miuix.kmp.icon.symbol.Timer
+import top.yukonga.miuix.kmp.icon.symbol.Translate
+import top.yukonga.miuix.kmp.icon.symbol.Tune
+import top.yukonga.miuix.kmp.icon.symbol.Update
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
+import top.yukonga.miuix.kmp.symbol.toImageVector
+
+// The native navigation item API still takes ImageVector; decode used symbols only once.
+private val symbolVectors = ConcurrentHashMap<VariableSymbol, ImageVector>()
+internal val VariableSymbol.nativeVector: ImageVector
+    get() = symbolVectors.computeIfAbsent(this) { it.toImageVector() }
 
 /**
  * Converts app-owned Material icon semantics into the nearest native MIUIX glyph.
@@ -72,62 +80,57 @@ import top.yukonga.miuix.kmp.icon.extended.Update
  * mapping is genuinely equivalent. App-specific semantic icons are intentionally preserved rather
  * than collapsed into a generic MIUIX glyph.
  */
-internal fun resolveMiuixIcon(source: ImageVector): ImageVector = when (source.name.substringAfterLast('.')) {
-    "Add" -> MiuixIcons.Add
-    "AccountCircle", "Badge" -> MiuixIcons.ContactsCircle
-    "AccountTree", "Hub" -> MiuixIcons.MindMap
-    "DisplaySettings" -> source
-    "Settings", "SettingsOutline" -> MiuixIcons.Settings
-    "AdminPanelSettings", "SettingsEthernet", "SettingsSuggest" -> source
-    "Android", "PhoneAndroid" -> MiuixIcons.Phone
-    "Apps" -> MiuixIcons.GridView
-    "ArrowBack" -> MiuixIcons.Back
-    "ArrowForward" -> MiuixIcons.Forward
-    "Build" -> MiuixIcons.Tune
-    "BugReport" -> source
-    "Cable", "NetworkCheck" -> MiuixIcons.Link
-    "Calculate" -> MiuixIcons.Tasks
-    "Category" -> MiuixIcons.All
-    "CheckCircle", "CheckCircleOutline", "Verified" -> MiuixIcons.Ok
-    "CloudSync" -> MiuixIcons.Backup
-    "Code", "Description", "Source" -> source
-    "CompareArrows", "SyncAlt" -> MiuixIcons.Replace
-    "ContentCopy" -> MiuixIcons.Copy
-    "Close" -> MiuixIcons.Close
-    "CrisisAlert", "ErrorOutline", "GppBad", "Warning", "WarningAmber" -> MiuixIcons.Report
-    "Details" -> MiuixIcons.ListView
-    "Delete" -> MiuixIcons.Delete
-    "Dns" -> MiuixIcons.SearchDevice
-    "Email" -> MiuixIcons.Email
-    "ExpandMore" -> MiuixIcons.ExpandMore
-    "FactCheck" -> MiuixIcons.Tasks
-    "FileDownload", "VerticalAlignBottom" -> MiuixIcons.Download
-    "FilterList" -> MiuixIcons.Filter
-    "Lock" -> MiuixIcons.Lock
-    "Fingerprint", "Gavel", "Key", "Policy", "PrivacyTip", "Security", "Shield", "VerifiedUser", "VpnKey" -> source
-    "Folder" -> MiuixIcons.Folder
-    "FolderOpen", "FolderZip", "Inventory2", "Storage" -> source
-    "Home", "HomeOutline" -> MiuixIcons.Home
-    "Info", "TipsAndUpdates" -> MiuixIcons.Info
-    "KeyboardArrowRight" -> MiuixIcons.ChevronForward
-    "Language" -> source
-    "Map" -> MiuixIcons.MapAlbum
-    "Memory", "ViewInAr" -> source
-    "MenuBook" -> MiuixIcons.Notes
-    "Menu", "MenuOpen" -> MiuixIcons.Sidebar
-    "MoreVert" -> MiuixIcons.More
-    "NewReleases" -> MiuixIcons.Promotions
-    "NotificationsActive" -> MiuixIcons.Alarm
-    "OpenInNew" -> MiuixIcons.Forward
-    "QuestionMark" -> MiuixIcons.Help
-    "Refresh" -> MiuixIcons.Refresh
-    "Schedule", "Timer" -> MiuixIcons.Timer
-    "Search" -> MiuixIcons.Search
-    "Speed" -> MiuixIcons.Stopwatch
-    "SystemUpdate", "Update" -> MiuixIcons.Update
-    "Translate" -> MiuixIcons.Translate
-    "Tag" -> MiuixIcons.Pin
-    "Visibility" -> MiuixIcons.Show
-    "VisibilityOff" -> MiuixIcons.Hide
-    else -> source
+internal fun resolveMiuixIcon(source: ImageVector): ImageVector =
+    nativeSymbol(source.name.substringAfterLast('.'))?.nativeVector ?: source
+
+private fun nativeSymbol(name: String): VariableSymbol? = when (name) {
+    "Add" -> MiuixIcons.Symbol.Add
+    "AccountCircle", "Badge" -> MiuixIcons.Symbol.ContactsCircle
+    "AccountTree", "Hub" -> MiuixIcons.Symbol.MindMap
+    "Settings", "SettingsOutline" -> MiuixIcons.Symbol.Settings
+    "Android", "PhoneAndroid" -> MiuixIcons.Symbol.Phone
+    "Apps" -> MiuixIcons.Symbol.GridView
+    "ArrowBack" -> MiuixIcons.Symbol.Back
+    "ArrowForward" -> MiuixIcons.Symbol.Forward
+    "Build" -> MiuixIcons.Symbol.Tune
+    "Cable", "NetworkCheck" -> MiuixIcons.Symbol.Link
+    "Calculate" -> MiuixIcons.Symbol.Tasks
+    "Category" -> MiuixIcons.Symbol.All
+    "CheckCircle", "CheckCircleOutline", "Verified" -> MiuixIcons.Symbol.Ok
+    "CloudSync" -> MiuixIcons.Symbol.Backup
+    "CompareArrows", "SyncAlt" -> MiuixIcons.Symbol.Replace
+    "ContentCopy" -> MiuixIcons.Symbol.Copy
+    "Close" -> MiuixIcons.Symbol.Close1
+    "CrisisAlert", "ErrorOutline", "GppBad", "Warning", "WarningAmber" -> MiuixIcons.Symbol.Report
+    "Details" -> MiuixIcons.Symbol.ListView
+    "Delete" -> MiuixIcons.Symbol.Delete
+    "Dns" -> MiuixIcons.Symbol.SearchDevice
+    "Email" -> MiuixIcons.Symbol.Email
+    "ExpandMore" -> MiuixIcons.Symbol.ExpandMore1
+    "FactCheck" -> MiuixIcons.Symbol.Tasks
+    "FileDownload", "VerticalAlignBottom" -> MiuixIcons.Symbol.Download
+    "FilterList" -> MiuixIcons.Symbol.Filter
+    "Lock" -> MiuixIcons.Symbol.Lock
+    "Folder" -> MiuixIcons.Symbol.Folder
+    "Home", "HomeOutline" -> MiuixIcons.Symbol.HomeScreen
+    "Info", "TipsAndUpdates" -> MiuixIcons.Symbol.Info
+    "KeyboardArrowRight" -> MiuixIcons.Symbol.ChevronForward
+    "Map" -> MiuixIcons.Symbol.MapAlbum
+    "MenuBook" -> MiuixIcons.Symbol.Notes
+    "Menu", "MenuOpen" -> MiuixIcons.Symbol.Sidebar
+    "MoreVert" -> MiuixIcons.Symbol.More
+    "NewReleases" -> MiuixIcons.Symbol.Promotions
+    "NotificationsActive" -> MiuixIcons.Symbol.Alarm
+    "OpenInNew" -> MiuixIcons.Symbol.Forward
+    "QuestionMark" -> MiuixIcons.Symbol.Help
+    "Refresh" -> MiuixIcons.Symbol.Refresh
+    "Schedule", "Timer" -> MiuixIcons.Symbol.Timer
+    "Search" -> MiuixIcons.Symbol.Search
+    "Speed" -> MiuixIcons.Symbol.Stopwatch
+    "SystemUpdate", "Update" -> MiuixIcons.Symbol.Update
+    "Translate" -> MiuixIcons.Symbol.Translate
+    "Tag" -> MiuixIcons.Symbol.Pin
+    "Visibility" -> MiuixIcons.Symbol.Show
+    "VisibilityOff" -> MiuixIcons.Symbol.Hide
+    else -> null
 }

@@ -70,9 +70,10 @@ import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
 import top.yukonga.miuix.kmp.basic.BasicComponent
+import io.github.xiaotong6666.uihelper.miuix.primitive.nativeVector
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ExpandLess
-import top.yukonga.miuix.kmp.icon.extended.ExpandMore
+import top.yukonga.miuix.kmp.icon.symbol.ExpandLess
+import top.yukonga.miuix.kmp.icon.symbol.ExpandMore1
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.HorizontalDivider as MiuixDivider
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
@@ -133,7 +134,7 @@ fun AdaptiveExpandableSection(
                         ) {
                             trailingContent()
                             MiuixIcon(
-                                imageVector = if (expanded) MiuixIcons.ExpandLess else MiuixIcons.ExpandMore,
+                                imageVector = if (expanded) MiuixIcons.Symbol.ExpandLess.nativeVector else MiuixIcons.Symbol.ExpandMore1.nativeVector,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                                 tint = MiuixTheme.colorScheme.onSurfaceVariantActions,

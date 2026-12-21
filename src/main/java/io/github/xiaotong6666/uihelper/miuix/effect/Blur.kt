@@ -31,7 +31,8 @@ import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
-import top.yukonga.miuix.kmp.shader.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.material.isRenderEffectSupported
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 val LocalMiuixBlurActive = staticCompositionLocalOf { false }
@@ -42,12 +43,9 @@ val LocalMiuixBlurBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 fun rememberMiuixBlurBackdrop(enabled: Boolean = LocalMiuixBlurEnabled.current): LayerBackdrop? {
     // RenderEffect exists on API 31, but MIUIX's backdrop pipeline also needs
     // RuntimeShader (API 33). Never make chrome transparent without that effect.
-    if (!enabled || !isRuntimeShaderSupported()) return null
+    if (!enabled || !isRuntimeShaderSupported() || !isRenderEffectSupported()) return null
     val surface = MiuixTheme.colorScheme.surface
-    return rememberLayerBackdrop {
-        drawRect(surface)
-        drawContent()
-    }
+    return rememberLayerBackdrop(backgroundColor = surface)
 }
 
 @Composable
@@ -56,25 +54,25 @@ fun MiuixBlurredChrome(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val chromeModifier = if (backdrop == null) {
-        modifier
-    } else {
-        modifier.textureBlur(
-            backdrop = backdrop,
-            shape = RectangleShape,
-            blurRadius = LocalMiuixConfig.current.blurRadius,
-            colors = BlurColors(
-                blendColors = listOf(
-                    BlendColorEntry(
-                        color = MiuixTheme.colorScheme.surface.copy(alpha = LocalMiuixConfig.current.blurSurfaceAlpha),
-                    ),
-                ),
-            ),
-        )
-    }
-    Box(modifier = chromeModifier) {
+    Box(modifier = modifier.miuixChromeBlur(backdrop)) {
         content()
     }
+}
+
+@Composable
+internal fun Modifier.miuixChromeBlur(backdrop: LayerBackdrop?): Modifier {
+    if (backdrop == null) return this
+    val config = LocalMiuixConfig.current
+    return textureBlur(
+        backdrop = backdrop,
+        shape = RectangleShape,
+        blurRadius = config.blurRadius,
+        colors = BlurColors(
+            blendColors = listOf(
+                BlendColorEntry(color = MiuixTheme.colorScheme.surface.copy(alpha = config.blurSurfaceAlpha)),
+            ),
+        ),
+    )
 }
 
 @Composable

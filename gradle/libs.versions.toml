@@ -6,7 +6,7 @@ material3 = "1.6.0-alpha03"
 activity-compose = "1.13.1"
 androidx-core = "1.20.0"
 navigationevent = "1.2.0"
-miuix = "0.9.4"
+miuix = "0.9.5-rc06"
 glasmio = "0.1.7"
 compose-fluent = "0.2.0-SNAPSHOT"
 commonmark = "0.33.0"
@@ -32,7 +32,9 @@ androidx-navigationevent-compose = { module = "androidx.navigationevent:navigati
 commonmark = { module = "org.commonmark:commonmark", version.ref = "commonmark" }
 appiconloader = { module = "me.zhanghai.android.appiconloader:appiconloader", version.ref = "appiconloader" }
 miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui-android", version.ref = "miuix" }
-miuix-icons = { module = "top.yukonga.miuix.kmp:miuix-icons-android", version.ref = "miuix" }
+miuix-symbols = { module = "top.yukonga.miuix.kmp:miuix-icons-symbol-android", version.ref = "miuix" }
+miuix-glass = { module = "top.yukonga.miuix.kmp:miuix-glass-android", version.ref = "miuix" }
+miuix-material = { module = "top.yukonga.miuix.kmp:miuix-material-android", version.ref = "miuix" }
 miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur-android", version.ref = "miuix" }
 miuix-nav = { module = "top.yukonga.miuix.kmp:miuix-nav-android", version.ref = "miuix" }
 miuix-preference = { module = "top.yukonga.miuix.kmp:miuix-preference-android", version.ref = "miuix" }

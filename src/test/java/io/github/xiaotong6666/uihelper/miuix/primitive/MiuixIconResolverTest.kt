@@ -10,12 +10,12 @@ import androidx.compose.material.icons.rounded.Wifi
 import org.junit.Assert.assertSame
 import org.junit.Test
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.symbol.Back
 
 class MiuixIconResolverTest {
     @Test fun mapsNavigationChromeToNativeMiuixGlyph() {
         assertSame(
-            MiuixIcons.Back,
+            MiuixIcons.Symbol.Back.nativeVector,
             resolveMiuixIcon(Icons.AutoMirrored.Rounded.ArrowBack),
         )
     }

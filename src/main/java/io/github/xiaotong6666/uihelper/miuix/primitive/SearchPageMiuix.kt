@@ -86,8 +86,8 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.Search
-import top.yukonga.miuix.kmp.icon.basic.SearchCleanup
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.icon.symbol.SearchBoxClear
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 
 internal fun Modifier.deferredTopPadding(top: () -> Dp): Modifier = layout { measurable, constraints ->
@@ -282,7 +282,7 @@ fun SearchOverlayBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Basic.Search,
+                    imageVector = MiuixIcons.Symbol.Search.nativeVector,
                     contentDescription = "search",
                     modifier = Modifier
                         .size(44.dp)
@@ -298,7 +298,7 @@ fun SearchOverlayBar(
                     exit = fadeOut() + scaleOut(),
                 ) {
                     Icon(
-                        imageVector = MiuixIcons.Basic.SearchCleanup,
+                        imageVector = MiuixIcons.Symbol.SearchBoxClear.nativeVector,
                         tint = colorScheme.onSurface,
                         contentDescription = "Clean",
                         modifier = Modifier
@@ -337,7 +337,7 @@ fun SearchBarFake(
         label = label,
         leadingIcon = {
             Icon(
-                imageVector = MiuixIcons.Basic.Search,
+                imageVector = MiuixIcons.Symbol.Search.nativeVector,
                 contentDescription = "Clean",
                 modifier = Modifier
                     .size(44.dp)

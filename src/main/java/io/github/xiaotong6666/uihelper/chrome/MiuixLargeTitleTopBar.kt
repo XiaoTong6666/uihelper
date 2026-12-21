@@ -36,6 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import io.github.xiaotong6666.uihelper.miuix.effect.LocalMiuixBlurBackdrop
+import io.github.xiaotong6666.uihelper.miuix.effect.miuixChromeBlur
+import io.github.xiaotong6666.uihelper.mode.isMiuixOs4ChromeActive
 import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.Text
@@ -52,7 +55,7 @@ private const val STABLE_LARGE_TITLE_MEASURE_TEXT = "\u00A0"
  * MIUIX's [TopAppBar] only accepts text for its large title. This helper preserves the native
  * scroll geometry while drawing a slot-based expanded title as a pure overlay. When an expanded
  * leading slot is present, the compact leading slot is revealed with the same spring as the title
- * collapses.
+ * collapses. OS4 uses MIUIX's glass bar and its own title and leading-slot layout.
  */
 @Composable
 fun MiuixLargeTitleTopBar(
@@ -66,6 +69,20 @@ fun MiuixLargeTitleTopBar(
     compactLeadingContent: (@Composable () -> Unit)? = expandedLeadingContent,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val backdrop = LocalMiuixBlurBackdrop.current
+    if (isMiuixOs4ChromeActive()) {
+        MiuixGlassTopBar(
+            title = compactTitle,
+            largeTitle = title,
+            modifier = modifier,
+            backdrop = backdrop,
+            scrollBehavior = scrollBehavior,
+            navigationIcon = { (compactLeadingContent ?: expandedLeadingContent)?.invoke() },
+            actions = actions,
+        )
+        return
+    }
+
     val hasExpandedLeading = expandedLeadingContent != null
     val compactLeadingVisible by remember(scrollBehavior, hasExpandedLeading) {
         derivedStateOf {
@@ -77,12 +94,13 @@ fun MiuixLargeTitleTopBar(
         modifier = modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .clipToBounds(),
+            .clipToBounds()
+            .miuixChromeBlur(backdrop),
     ) {
         TopAppBar(
             title = compactTitle,
             largeTitle = STABLE_LARGE_TITLE_MEASURE_TEXT,
-            color = color,
+            color = if (backdrop == null) color else Color.Transparent,
             titleColor = titleColor,
             titlePadding = TopAppBarDefaults.TitlePadding,
             navigationIcon = {

@@ -97,6 +97,8 @@ import io.github.xiaotong6666.uihelper.mode.LocalGlasmioConfig
 import io.github.xiaotong6666.uihelper.mode.LocalMiuixConfig
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
+import io.github.xiaotong6666.uihelper.mode.isMiuixOs4Active
+import io.github.xiaotong6666.uihelper.mode.isMiuixOs4ChromeActive
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -265,8 +267,9 @@ fun AdaptiveNavigationShell(
 
     val coercedSelectedIndex = selectedIndex.coerceIn(0, items.lastIndex)
     val useNavigationRail = navigationRail ?: shouldShowSplitPane()
-    val pagerMode = PagerInterceptionMode.CrossAxisInterceptor
+    val pagerMode = PagerInterceptionMode.CrossAxis
     val pagerState = rememberPagerState(initialPage = coercedSelectedIndex, pageCount = { items.size })
+    val pagerFlingBehavior = flingBehavior(pagerState, snapAnimationSpec = PagerNavigationSpringSpec)
     val pagerSwipeExclusions = remember { PagerSwipeExclusionRegistry() }
     val shellPagerState = rememberNavigationShellPagerState(
         pagerState = pagerState,
@@ -280,7 +283,7 @@ fun AdaptiveNavigationShell(
     val pageUsesRegionAwarePager =
         items.getOrNull(settledPage)?.pagerGesturePolicy == NavigationShellPagerGesturePolicy.RegionAware
     val useCustomPagerGestures = swipeNavigationEnabled && !pageUsesRegionAwarePager
-    val interceptPagerGestures = useCustomPagerGestures && pagerMode == PagerInterceptionMode.CrossAxisInterceptor
+    val interceptPagerGestures = useCustomPagerGestures && pagerMode == PagerInterceptionMode.CrossAxis
     // Keep the physical-page behavior available for consumers that explicitly want chrome to
     // follow the viewport during a transition. By default, shellPagerState.selectedPage is updated
     // immediately by animateToPage(), so navigation chrome reacts to the requested destination
@@ -375,8 +378,12 @@ fun AdaptiveNavigationShell(
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> {
-            val blurBackdrop = rememberMiuixBlurBackdrop(enableMiuixBlur)
+            val glass = isMiuixOs4ChromeActive()
+            val blurBackdrop = rememberMiuixBlurBackdrop(isMiuixOs4Active() || enableMiuixBlur)
             val blurActive = blurBackdrop != null
+            val glassRailState = if (glass) rememberResponsiveMiuixGlassRailState() else null
+            val visibleGlassRail = glassRailState?.takeIf { useNavigationRail && !chromeSpec.hideBottomBar }
+            val popupHost: ComposableContent = chromeSpec.miuixPopupHost ?: { MiuixPopupHost() }
             val pageHostHandle = remember(miuixScrollBehavior, isTopBarScrollable) {
                 if (isTopBarScrollable) {
                     PageHostHandle(
@@ -393,8 +400,15 @@ fun AdaptiveNavigationShell(
                     .then(modifier),
                 topBar = {
                     CompositionLocalProvider(LocalMiuixBlurActive provides blurActive) {
-                        MiuixBlurredChrome(backdrop = blurBackdrop) {
-                            val defaultTopBar: ComposableContent = {
+                        val defaultTopBar: ComposableContent = {
+                            if (glass) {
+                                MiuixGlassShellTopBar(
+                                    item = activeItem,
+                                    backdrop = blurBackdrop,
+                                    scrollBehavior = miuixScrollBehavior.takeIf { isTopBarScrollable },
+                                    railState = visibleGlassRail,
+                                )
+                            } else {
                                 if (isTopBarScrollable) {
                                     val largeLeading = activeItem.largeTitleLeadingContent
                                     MiuixLargeTitleTopBar(
@@ -446,6 +460,8 @@ fun AdaptiveNavigationShell(
                                     )
                                 }
                             }
+                        }
+                        val topBar: ComposableContent = {
                             val miuixTopBar = chromeSpec.miuixTopBar
                             val miuixTopBarWrapper = chromeSpec.miuixTopBarWrapper
                             when {
@@ -454,14 +470,35 @@ fun AdaptiveNavigationShell(
                                 else -> defaultTopBar()
                             }
                         }
+                        if (glass) topBar() else MiuixBlurredChrome(backdrop = blurBackdrop, content = topBar)
                     }
                 },
-                popupHost = chromeSpec.miuixPopupHost ?: { MiuixPopupHost() },
+                popupHost = if (visibleGlassRail == null) popupHost else {
+                    // Native scaffold draws this layer above the top bar. Actual popups
+                    // stay above the rail, and the rail stays outside the recording.
+                    {
+                        MiuixGlassShellRail(
+                            items = items,
+                            selectedIndex = activePageIndex,
+                            onSelectedIndexChange = onPageSelected,
+                            backdrop = blurBackdrop.takeUnless { chromeSpec.consumeOuterScroll },
+                            state = visibleGlassRail,
+                        )
+                        popupHost()
+                    }
+                },
                 bottomBar = if (chromeSpec.hideBottomBar || useNavigationRail) {
                     {}
                 } else {
                     {
-                        if (enableMiuixFloatingBottomBar) {
+                        if (glass) {
+                            MiuixGlassShellBottomBar(
+                                items = items,
+                                selectedIndex = activePageIndex,
+                                onSelectedIndexChange = onPageSelected,
+                                backdrop = blurBackdrop,
+                            )
+                        } else if (enableMiuixFloatingBottomBar) {
                             MiuixFloatingNavigationBar {
                                 items.forEachIndexed { index, item ->
                                     MiuixFloatingNavigationBarItem(
@@ -491,6 +528,7 @@ fun AdaptiveNavigationShell(
                     }
                 },
             ) { paddingValues ->
+                val pagePadding = miuixGlassRailPadding(paddingValues, visibleGlassRail)
                 CompositionLocalProvider(
                     LocalAppChromeState provides appChromeState,
                     LocalPageHostHandle provides pageHostHandle,
@@ -513,7 +551,7 @@ fun AdaptiveNavigationShell(
                                 },
                             ),
                     ) {
-                        if (useNavigationRail && !chromeSpec.hideBottomBar) {
+                        if (useNavigationRail && !chromeSpec.hideBottomBar && visibleGlassRail == null) {
                             val railState = rememberNavigationRailState(
                                 initialValue = if (navigationRailExpanded) {
                                     NavigationRailValue.Expanded
@@ -559,6 +597,7 @@ fun AdaptiveNavigationShell(
                                     .fillMaxSize()
                                     .pagerGestureOverride(
                                         pagerState = pagerState,
+                                        flingBehavior = pagerFlingBehavior,
                                         mode = pagerMode,
                                         enabled = useCustomPagerGestures,
                                     ),
@@ -573,10 +612,7 @@ fun AdaptiveNavigationShell(
                                         orientation = Orientation.Horizontal,
                                     )
                                 },
-                                flingBehavior = flingBehavior(
-                                    state = pagerState,
-                                    snapAnimationSpec = PagerNavigationSpringSpec,
-                                ),
+                                flingBehavior = pagerFlingBehavior,
                             ) { page ->
                                 if (!contentReady && page != settledPage) {
                                     return@HorizontalPager
@@ -618,13 +654,13 @@ fun AdaptiveNavigationShell(
                                 ) {
                                     content(
                                         page,
-                                        paddingValues,
+                                        pagePadding,
                                         page == currentContentPageIndex,
                                         pageModifier,
                                     )
                                 }
                             }
-                            chromeSpec.overlayContent?.invoke(paddingValues)
+                            chromeSpec.overlayContent?.invoke(pagePadding)
                         }
                     }
                 }
@@ -662,6 +698,7 @@ fun AdaptiveNavigationShell(
                             state = pagerState,
                             modifier = Modifier.fillMaxSize().pagerGestureOverride(
                                 pagerState = pagerState,
+                                flingBehavior = pagerFlingBehavior,
                                 mode = pagerMode,
                                 enabled = useCustomPagerGestures,
                             ),
@@ -673,7 +710,7 @@ fun AdaptiveNavigationShell(
                             } else {
                                 pageNestedScrollConnection(pagerState, Orientation.Horizontal)
                             },
-                            flingBehavior = flingBehavior(pagerState, snapAnimationSpec = PagerNavigationSpringSpec),
+                            flingBehavior = pagerFlingBehavior,
                         ) { page ->
                             if (!contentReady && page != settledPage) return@HorizontalPager
                             val current = page == currentContentPageIndex
@@ -723,6 +760,7 @@ fun AdaptiveNavigationShell(
                             state = pagerState,
                             modifier = Modifier.fillMaxSize().pagerGestureOverride(
                                 pagerState = pagerState,
+                                flingBehavior = pagerFlingBehavior,
                                 mode = pagerMode,
                                 enabled = useCustomPagerGestures,
                             ),
@@ -733,7 +771,7 @@ fun AdaptiveNavigationShell(
                             } else {
                                 pageNestedScrollConnection(pagerState, Orientation.Horizontal)
                             },
-                            flingBehavior = flingBehavior(pagerState, snapAnimationSpec = PagerNavigationSpringSpec),
+                            flingBehavior = pagerFlingBehavior,
                         ) { page ->
                             if (!contentReady && page != settledPage) return@HorizontalPager
                             val current = page == currentContentPageIndex
@@ -955,6 +993,7 @@ fun AdaptiveNavigationShell(
                                     .fillMaxSize()
                                     .pagerGestureOverride(
                                         pagerState = pagerState,
+                                        flingBehavior = pagerFlingBehavior,
                                         mode = pagerMode,
                                         enabled = useCustomPagerGestures,
                                     ),
@@ -969,10 +1008,7 @@ fun AdaptiveNavigationShell(
                                         orientation = Orientation.Horizontal,
                                     )
                                 },
-                                flingBehavior = flingBehavior(
-                                    state = pagerState,
-                                    snapAnimationSpec = PagerNavigationSpringSpec,
-                                ),
+                                flingBehavior = pagerFlingBehavior,
                             ) { page ->
                                 if (!contentReady && page != settledPage) {
                                     return@HorizontalPager

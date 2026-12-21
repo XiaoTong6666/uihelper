@@ -101,9 +101,10 @@ import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
+import io.github.xiaotong6666.uihelper.miuix.primitive.nativeVector
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ExpandLess
-import top.yukonga.miuix.kmp.icon.extended.ExpandMore
+import top.yukonga.miuix.kmp.icon.symbol.ExpandLess
+import top.yukonga.miuix.kmp.icon.symbol.ExpandMore1
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -963,7 +964,7 @@ fun AdaptiveExpandIcon(
 
             Box(modifier = modifier.size(miuixSize)) {
                 MiuixIcon(
-                    imageVector = MiuixIcons.ExpandMore,
+                    imageVector = MiuixIcons.Symbol.ExpandMore1.nativeVector,
                     contentDescription = if (expanded) null else contentDescription,
                     modifier = Modifier
                         .fillMaxSize()
@@ -974,7 +975,7 @@ fun AdaptiveExpandIcon(
                     tint = miuixTint,
                 )
                 MiuixIcon(
-                    imageVector = MiuixIcons.ExpandLess,
+                    imageVector = MiuixIcons.Symbol.ExpandLess.nativeVector,
                     contentDescription = if (expanded) contentDescription else null,
                     modifier = Modifier
                         .fillMaxSize()

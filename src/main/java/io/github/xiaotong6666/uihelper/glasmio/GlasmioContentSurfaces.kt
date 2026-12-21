@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,19 +48,10 @@ import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioListRow
 
-private val CollapsedEnter: EnterTransition =
-    expandVertically(tween(280, delayMillis = 90), expandFrom = Alignment.Top) +
-        fadeIn(tween(150, delayMillis = 90))
+private fun collapsedEnter(): EnterTransition = expandVertically(tween(280, delayMillis = 90), expandFrom = Alignment.Top) +
+    fadeIn(tween(150, delayMillis = 90))
 
-private val CollapsedExit: ExitTransition =
-    shrinkVertically(tween(280), shrinkTowards = Alignment.Top) + fadeOut(tween(150))
-
-private val ExpandedEnter: EnterTransition =
-    expandVertically(tween(280), expandFrom = Alignment.Top) +
-        fadeIn(tween(160, delayMillis = 120))
-
-private val ExpandedExit: ExitTransition =
-    shrinkVertically(tween(280), shrinkTowards = Alignment.Top) + fadeOut(tween(120))
+private fun collapsedExit(): ExitTransition = shrinkVertically(tween(280), shrinkTowards = Alignment.Top) + fadeOut(tween(150))
 
 /** Share the same expansion state as the header to coordinate overview and detail motion. */
 @Composable
@@ -74,15 +64,16 @@ fun GlasmioExpandableCardBody(
 ) {
     transition.AnimatedVisibility(
         visible = { !it },
-        enter = CollapsedEnter,
-        exit = CollapsedExit,
+        enter = collapsedEnter(),
+        exit = collapsedExit(),
     ) {
         Column(Modifier.fillMaxWidth(), content = collapsedContent)
     }
     transition.AnimatedVisibility(
         visible = { it },
-        enter = ExpandedEnter,
-        exit = ExpandedExit,
+        enter = expandVertically(tween(280), expandFrom = Alignment.Top) +
+            fadeIn(tween(160, delayMillis = 120)),
+        exit = shrinkVertically(tween(280), shrinkTowards = Alignment.Top) + fadeOut(tween(120)),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
@@ -132,8 +123,8 @@ fun GlasmioCardRow(
                         subtitle?.let { label ->
                             expansionTransition.AnimatedVisibility(
                                 visible = { !it },
-                                enter = CollapsedEnter,
-                                exit = CollapsedExit,
+                                enter = collapsedEnter(),
+                                exit = collapsedExit(),
                             ) {
                                 Text(
                                     label,
@@ -213,8 +204,8 @@ fun GlasmioCardRow(
                         }
                         AnimatedVisibility(
                             visible = subtitleVisible,
-                            enter = CollapsedEnter,
-                            exit = CollapsedExit,
+                            enter = collapsedEnter(),
+                            exit = collapsedExit(),
                         ) { label() }
                     }
                 },
@@ -262,8 +253,7 @@ fun GlasmioInsetSurface(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     GlasmioContent {
-        val cornerRadius = LocalGlassDimensions.current.compactCornerRadius
-        val shape = remember(cornerRadius) { ContinuousRoundedRectangle(cornerRadius) }
+        val shape = ContinuousRoundedRectangle(LocalGlassDimensions.current.compactCornerRadius)
         Column(
             modifier = modifier.clip(shape).background(if (color == Color.Unspecified) LocalGlassColors.current.systemGray5 else color)
                 .padding(contentPadding),

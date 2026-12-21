@@ -31,6 +31,12 @@ import androidx.compose.ui.unit.dp
 import io.github.neoruaa.glasmio.ui.GlasmioListRow
 import io.github.neoruaa.glasmio.ui.GlasmioListRowText
 import io.github.neoruaa.glasmio.ui.glasmioGroupedListRowBackground
+import io.github.xiaotong6666.uihelper.fluent.FluentDetailSectionTitle
+import io.github.xiaotong6666.uihelper.fluent.FluentDetailSectionsCard
+import io.github.xiaotong6666.uihelper.fluent.FluentHeaderContentCard
+import io.github.xiaotong6666.uihelper.fluent.FluentInsetTextPanel
+import io.github.xiaotong6666.uihelper.fluent.FluentMetricSummaryCard
+import io.github.xiaotong6666.uihelper.fluent.FluentTextRowsCard
 import io.github.xiaotong6666.uihelper.material.primitive.MaterialDetailSectionTitle
 import io.github.xiaotong6666.uihelper.material.primitive.MaterialDetailSectionsCard
 import io.github.xiaotong6666.uihelper.material.primitive.MaterialGroupedTextRow
@@ -50,12 +56,6 @@ import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixMetricSummaryCard
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixSectionTitle
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixTextRow
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixTextRowsCard
-import io.github.xiaotong6666.uihelper.fluent.FluentDetailSectionTitle
-import io.github.xiaotong6666.uihelper.fluent.FluentDetailSectionsCard
-import io.github.xiaotong6666.uihelper.fluent.FluentHeaderContentCard
-import io.github.xiaotong6666.uihelper.fluent.FluentInsetTextPanel
-import io.github.xiaotong6666.uihelper.fluent.FluentMetricSummaryCard
-import io.github.xiaotong6666.uihelper.fluent.FluentTextRowsCard
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -112,6 +112,7 @@ fun AdaptiveDetailSectionsCard(
         )
 
         UiMode.Fluent -> FluentDetailSectionsCard(sections, modifier, labelWidth)
+
         UiMode.Material, UiMode.Glasmio -> MaterialDetailSectionsCard(sections, modifier, labelWidth)
     }
 }

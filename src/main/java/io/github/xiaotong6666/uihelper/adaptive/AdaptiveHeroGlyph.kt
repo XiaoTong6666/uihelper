@@ -22,9 +22,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kyant.capsule.ContinuousRoundedRectangle
+import io.github.composefluent.FluentTheme
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.core.LocalGlassDimensions
-import io.github.composefluent.FluentTheme
 import io.github.xiaotong6666.uihelper.fluent.FluentCardLayer
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent

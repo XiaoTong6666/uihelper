@@ -45,6 +45,7 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
 
@@ -78,14 +79,8 @@ fun UpdatePromptDialogMiuix(
     onViewAll: (() -> Unit)? = null,
     onDismissFinished: (() -> Unit)? = null,
 ) {
-    WindowDialog(
-        show = show,
-        modifier = modifier.windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top)),
-        title = title,
-        summary = summary,
-        onDismissRequest = onDismiss,
-        onDismissFinished = onDismissFinished,
-    ) {
+    val glassHost = LocalMiuixSceneDialogHost.current
+    val content: @Composable () -> Unit = {
         Layout(content = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -135,7 +130,11 @@ fun UpdatePromptDialogMiuix(
                     }
                 }
                 if (viewAllLabel != null && onViewAll != null) {
-                    TextButton(text = viewAllLabel, onClick = onViewAll, modifier = Modifier.fillMaxWidth())
+                    if (glassHost != null) {
+                        MiuixGlassDetailsAction(viewAllLabel, onViewAll, Modifier.fillMaxWidth())
+                    } else {
+                        TextButton(text = viewAllLabel, onClick = onViewAll, modifier = Modifier.fillMaxWidth())
+                    }
                 }
             }
             Row(
@@ -143,15 +142,27 @@ fun UpdatePromptDialogMiuix(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(text = dismissLabel, onClick = onDismiss, modifier = Modifier.weight(1f))
-                Spacer(Modifier.width(16.dp))
-                TextButton(
-                    text = confirmLabel,
-                    onClick = onConfirm,
-                    enabled = confirmEnabled,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                )
+                if (glassHost != null) {
+                    MiuixGlassDetailsAction(dismissLabel, onDismiss, Modifier.weight(1f))
+                    Spacer(Modifier.width(16.dp))
+                    MiuixGlassDetailsAction(
+                        label = confirmLabel,
+                        onClick = onConfirm,
+                        modifier = Modifier.weight(1f),
+                        primary = true,
+                        enabled = confirmEnabled,
+                    )
+                } else {
+                    TextButton(text = dismissLabel, onClick = onDismiss, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(16.dp))
+                    TextButton(
+                        text = confirmLabel,
+                        onClick = onConfirm,
+                        enabled = confirmEnabled,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.textButtonColorsPrimary(),
+                    )
+                }
             }
         }) { measurables, constraints ->
             // Footer-first measurement keeps long notes scrollable while actions stay visible.
@@ -164,6 +175,29 @@ fun UpdatePromptDialogMiuix(
                 footer.place(0, body.height)
             }
         }
+    }
+    if (glassHost != null) {
+        GlassDialog(
+            show = show,
+            title = title,
+            summary = summary,
+            modifier = modifier,
+            backdrop = glassHost.backdrop,
+            renderInRootScaffold = false,
+            onDismissRequest = onDismiss,
+            onDismissFinished = onDismissFinished,
+            content = content,
+        )
+    } else {
+        WindowDialog(
+            show = show,
+            modifier = modifier.windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top)),
+            title = title,
+            summary = summary,
+            onDismissRequest = onDismiss,
+            onDismissFinished = onDismissFinished,
+            content = content,
+        )
     }
 }
 

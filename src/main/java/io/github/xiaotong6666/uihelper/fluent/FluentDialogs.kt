@@ -38,7 +38,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LocalContentColor as MaterialLocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -58,7 +57,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.composefluent.FluentTheme
-import io.github.composefluent.LocalContentColor as FluentLocalContentColor
 import io.github.composefluent.background.BackgroundSizing
 import io.github.composefluent.background.Layer
 import io.github.composefluent.component.AccentButton
@@ -73,6 +71,8 @@ import io.github.xiaotong6666.uihelper.dialog.ConfirmDialogVisuals
 import io.github.xiaotong6666.uihelper.dialog.DefaultConfirmDialogMessage
 import io.github.xiaotong6666.uihelper.dialog.UpdatePromptChange
 import io.github.xiaotong6666.uihelper.dialog.UpdatePromptMetadata
+import androidx.compose.material3.LocalContentColor as MaterialLocalContentColor
+import io.github.composefluent.LocalContentColor as FluentLocalContentColor
 
 /**
  * Authentic Windows 11 ContentDialog container backed by Android's [Dialog] so it respects

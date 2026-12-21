@@ -224,6 +224,59 @@ fun AdaptiveLazyDetailsDialog(
     }
 }
 
+/**
+ * An explicit opt-in for lazy details hosted by AdaptiveNavigationShell. Only its standard
+ * MIUIX OS4 popup host uses native glass; other hosts retain the existing window behavior.
+ */
+@Composable
+fun AdaptiveShellLazyDetailsDialog(
+    show: Boolean,
+    title: String,
+    summary: String,
+    icon: ImageVector,
+    closeLabel: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    materialTitleStyle: TextStyle = MaterialTheme.typography.titleLargeEmphasized,
+    content: LazyListScope.() -> Unit,
+) {
+    if (!LocalMiuixShellGlassDetailsAvailable.current || !isMiuixGlassDetailsDialogActive()) {
+        AdaptiveLazyDetailsDialog(
+            show = show,
+            title = title,
+            summary = summary,
+            icon = icon,
+            closeLabel = closeLabel,
+            onDismiss = onDismiss,
+            modifier = modifier,
+            materialTitleStyle = materialTitleStyle,
+            content = content,
+        )
+        return
+    }
+    MiuixGlassDetailsDialog(
+        show = show,
+        title = title,
+        onDismissRequest = onDismiss,
+        maxContentHeight = 560.dp,
+        summary = summary,
+        maxWidth = 560.dp,
+        modifier = modifier,
+        actions = {
+            MiuixGlassDetailsAction(
+                label = closeLabel,
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+    ) {
+        LazyColumn(
+            modifier = Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(max = 440.dp),
+            content = content,
+        )
+    }
+}
+
 @Composable
 private fun GlasmioDetailsSummary(icon: ImageVector, summary: String) {
     Row(

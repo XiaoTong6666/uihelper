@@ -31,11 +31,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.composefluent.component.ProgressRing as FluentProgressRing
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import io.github.composefluent.component.ProgressRing as FluentProgressRing
 
 @Composable
 fun LazyTabContent(

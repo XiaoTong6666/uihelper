@@ -67,6 +67,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -80,6 +81,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.xiaotong6666.uihelper.adaptive.shouldShowSplitPane
+import io.github.xiaotong6666.uihelper.dialog.LocalMiuixShellGlassDetailsAvailable
 import io.github.xiaotong6666.uihelper.material.materialChromeIconButtonColors
 import io.github.xiaotong6666.uihelper.material.materialSurfaceLadder
 import io.github.xiaotong6666.uihelper.material.scaffold.ExpressiveScaffold
@@ -92,6 +94,8 @@ import io.github.xiaotong6666.uihelper.miuix.effect.LocalMiuixBlurEnabled
 import io.github.xiaotong6666.uihelper.miuix.effect.MiuixBlurredChrome
 import io.github.xiaotong6666.uihelper.miuix.effect.miuixChromeColor
 import io.github.xiaotong6666.uihelper.miuix.effect.rememberMiuixBlurBackdrop
+import io.github.xiaotong6666.uihelper.miuix.primitive.LocalMiuixGlassCascadeHost
+import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixGlassCascadeHost
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
 import io.github.xiaotong6666.uihelper.mode.LocalGlasmioConfig
 import io.github.xiaotong6666.uihelper.mode.LocalMiuixConfig
@@ -276,12 +280,11 @@ fun AdaptiveNavigationShell(
         animatePageChanges = !useNavigationRail,
     )
     val settledPage = pagerState.settledPage
-    // A page with interactive canvases/maps uses uihelper's region-aware shell drag instead of
-    // either HorizontalPager's native drag or MIUIX's pagerGestureOverride. This makes ownership
-    // a down-time geometry decision: a gesture that starts in an exclusion never enters a pager
-    // recognizer at all, while the rest of the page keeps normal horizontal tab navigation.
-    val pageUsesRegionAwarePager =
-        items.getOrNull(settledPage)?.pagerGesturePolicy == NavigationShellPagerGesturePolicy.RegionAware
+    val pageUsesRegionAwarePager = usesRegionAwarePager(
+        uiMode = LocalUiMode.current,
+        policies = items.map { it.pagerGesturePolicy },
+        settledPage = settledPage,
+    )
     val useCustomPagerGestures = swipeNavigationEnabled && !pageUsesRegionAwarePager
     val interceptPagerGestures = useCustomPagerGestures && pagerMode == PagerInterceptionMode.CrossAxis
     // Keep the physical-page behavior available for consumers that explicitly want chrome to
@@ -379,7 +382,17 @@ fun AdaptiveNavigationShell(
     when (LocalUiMode.current) {
         UiMode.Miuix -> {
             val glass = isMiuixOs4ChromeActive()
-            val blurBackdrop = rememberMiuixBlurBackdrop(isMiuixOs4Active() || enableMiuixBlur)
+            val glassEffects = isMiuixOs4Active()
+            val blurBackdrop = rememberMiuixBlurBackdrop(glassEffects || enableMiuixBlur)
+            val glassCascadeHost = if (glass) {
+                // The native cascade can animate on Android 12 with a static surface.
+                val cascadeBackdrop = rememberUpdatedState(
+                    blurBackdrop.takeIf { glassEffects && !chromeSpec.consumeOuterScroll },
+                )
+                remember { MiuixGlassCascadeHost(cascadeBackdrop) }
+            } else {
+                null
+            }
             val blurActive = blurBackdrop != null
             val glassRailState = if (glass) rememberResponsiveMiuixGlassRailState() else null
             val visibleGlassRail = glassRailState?.takeIf { useNavigationRail && !chromeSpec.hideBottomBar }
@@ -473,10 +486,10 @@ fun AdaptiveNavigationShell(
                         if (glass) topBar() else MiuixBlurredChrome(backdrop = blurBackdrop, content = topBar)
                     }
                 },
-                popupHost = if (visibleGlassRail == null) popupHost else {
+                popupHost = {
                     // Native scaffold draws this layer above the top bar. Actual popups
                     // stay above the rail, and the rail stays outside the recording.
-                    {
+                    if (visibleGlassRail != null) {
                         MiuixGlassShellRail(
                             items = items,
                             selectedIndex = activePageIndex,
@@ -484,8 +497,9 @@ fun AdaptiveNavigationShell(
                             backdrop = blurBackdrop.takeUnless { chromeSpec.consumeOuterScroll },
                             state = visibleGlassRail,
                         )
-                        popupHost()
                     }
+                    glassCascadeHost?.Content()
+                    popupHost()
                 },
                 bottomBar = if (chromeSpec.hideBottomBar || useNavigationRail) {
                     {}
@@ -535,6 +549,8 @@ fun AdaptiveNavigationShell(
                     LocalPagerSwipeExclusionRegistry provides pagerSwipeExclusions,
                     LocalMiuixBlurActive provides blurActive,
                     LocalMiuixBlurBackdrop provides blurBackdrop,
+                    LocalMiuixGlassCascadeHost provides glassCascadeHost,
+                    LocalMiuixShellGlassDetailsAvailable provides (glass && chromeSpec.miuixPopupHost == null),
                     LocalMiuixNestedScrollConnection provides miuixScrollBehavior.nestedScrollConnection.takeIf { isTopBarScrollable },
                     LocalMiuixCollapsedFractionProvider provides {
                         if (isTopBarScrollable) miuixScrollBehavior.state.collapsedFraction else 1f

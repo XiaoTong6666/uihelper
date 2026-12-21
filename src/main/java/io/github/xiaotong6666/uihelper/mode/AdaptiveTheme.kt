@@ -129,13 +129,16 @@ fun AdaptiveTheme(
     }
     val scheme = materialColorScheme ?: when {
         glass -> remember(darkTheme) { glasmioColorScheme(darkTheme) }
+
         fluent -> remember(fluentColors, darkTheme) {
             fluentToMaterialColorScheme(
                 fluent = requireNotNull(fluentColors),
                 baseScheme = if (darkTheme) darkColorScheme() else lightColorScheme(),
             )
         }
+
         darkTheme -> darkColorScheme()
+
         else -> lightColorScheme()
     }
     val typography = when {
@@ -167,12 +170,14 @@ fun AdaptiveTheme(
                     content = {
                         when {
                             glass -> GlasmioContent(content)
+
                             fluent -> FluentContent(
                                 darkTheme = darkTheme,
                                 accentColor = fluentConfig.accentColor,
                                 useAcrylicPopup = fluentConfig.useAcrylicPopup,
                                 content = content,
                             )
+
                             else -> content()
                         }
                     },

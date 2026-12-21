@@ -17,7 +17,6 @@
 package io.github.xiaotong6666.uihelper.miuix.primitive
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import java.util.concurrent.ConcurrentHashMap
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Alarm
@@ -67,6 +66,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.icon.symbol.Update
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.toImageVector
+import java.util.concurrent.ConcurrentHashMap
 
 // The native navigation item API still takes ImageVector; decode used symbols only once.
 private val symbolVectors = ConcurrentHashMap<VariableSymbol, ImageVector>()
@@ -80,8 +80,7 @@ internal val VariableSymbol.nativeVector: ImageVector
  * mapping is genuinely equivalent. App-specific semantic icons are intentionally preserved rather
  * than collapsed into a generic MIUIX glyph.
  */
-internal fun resolveMiuixIcon(source: ImageVector): ImageVector =
-    nativeSymbol(source.name.substringAfterLast('.'))?.nativeVector ?: source
+internal fun resolveMiuixIcon(source: ImageVector): ImageVector = nativeSymbol(source.name.substringAfterLast('.'))?.nativeVector ?: source
 
 private fun nativeSymbol(name: String): VariableSymbol? = when (name) {
     "Add" -> MiuixIcons.Symbol.Add

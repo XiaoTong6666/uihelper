@@ -73,13 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.composefluent.FluentTheme
-import io.github.composefluent.component.DropDownButton as FluentDropDownButton
-import io.github.composefluent.component.Switcher as FluentSwitcher
-import io.github.composefluent.icons.Icons as FluentIcons
-import io.github.composefluent.icons.regular.ChevronRight as FluentChevronRight
-import io.github.composefluent.surface.Card as FluentCard
 import io.github.composefluent.surface.CardColor
-import io.github.composefluent.surface.CardDefaults as FluentCardDefaults
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.icons.SfIcon
@@ -89,8 +83,8 @@ import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioListRow
 import io.github.neoruaa.glasmio.ui.GlasmioPopUpButton
 import io.github.neoruaa.glasmio.ui.GlasmioSwitch
-import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.fluent.FluentCardLayer
+import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.fluent.FluentPopupMenu
 import io.github.xiaotong6666.uihelper.fluent.FluentRadioSelectionDialog
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioAdaptiveIcon
@@ -111,6 +105,12 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
+import io.github.composefluent.component.DropDownButton as FluentDropDownButton
+import io.github.composefluent.component.Switcher as FluentSwitcher
+import io.github.composefluent.icons.Icons as FluentIcons
+import io.github.composefluent.icons.regular.ChevronRight as FluentChevronRight
+import io.github.composefluent.surface.Card as FluentCard
+import io.github.composefluent.surface.CardDefaults as FluentCardDefaults
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 
 /** Keep text readable on narrow windows with large system fonts; controls move below the prose. */

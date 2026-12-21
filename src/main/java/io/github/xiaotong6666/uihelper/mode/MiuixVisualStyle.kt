@@ -22,14 +22,12 @@ val LocalMiuixVisualStyle = staticCompositionLocalOf { MiuixVisualStyle.Os3 }
 /** Live glass backdrop sampling requires RenderEffect and the Android 13 shader path. */
 @Composable
 @ReadOnlyComposable
-fun isMiuixOs4Supported(): Boolean =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isRenderEffectSupported()
+fun isMiuixOs4Supported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isRenderEffectSupported()
 
 @Composable
 @ReadOnlyComposable
-private fun isMiuixOs4Selected(): Boolean =
-    LocalUiMode.current == UiMode.Miuix &&
-        LocalMiuixVisualStyle.current == MiuixVisualStyle.Os4
+private fun isMiuixOs4Selected(): Boolean = LocalUiMode.current == UiMode.Miuix &&
+    LocalMiuixVisualStyle.current == MiuixVisualStyle.Os4
 
 @Composable
 @ReadOnlyComposable
@@ -38,7 +36,6 @@ internal fun isMiuixOs4Active(): Boolean = isMiuixOs4Selected() && isMiuixOs4Sup
 /** Android 12/12L can use the native glass chrome without a live backdrop. */
 @Composable
 @ReadOnlyComposable
-internal fun isMiuixOs4ChromeActive(): Boolean =
-    isMiuixOs4Selected() && supportsMiuixOs4Chrome(Build.VERSION.SDK_INT)
+internal fun isMiuixOs4ChromeActive(): Boolean = isMiuixOs4Selected() && supportsMiuixOs4Chrome(Build.VERSION.SDK_INT)
 
 internal fun supportsMiuixOs4Chrome(sdk: Int): Boolean = sdk >= Build.VERSION_CODES.S

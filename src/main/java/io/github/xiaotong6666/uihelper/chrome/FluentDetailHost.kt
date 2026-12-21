@@ -60,19 +60,18 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.background.MaterialContainer
 import io.github.composefluent.background.MaterialDefaults
 import io.github.composefluent.component.AccentButton
+import io.github.composefluent.component.ExpanderItemSeparator
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.TextField
 import io.github.composefluent.component.TooltipBox
-import io.github.composefluent.component.ExpanderItemSeparator
-import io.github.composefluent.icons.Icons as FluentIcons
 import io.github.composefluent.icons.regular.ArrowLeft
 import io.github.xiaotong6666.uihelper.R
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
@@ -80,6 +79,7 @@ import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.fluent.fluentMicaPageColor
 import io.github.xiaotong6666.uihelper.popup.PopupMenuGroup
 import io.github.xiaotong6666.uihelper.popup.PopupMenuIconButton
+import io.github.composefluent.icons.Icons as FluentIcons
 
 private val FluentDetailBarHeight = 60.dp
 
@@ -346,8 +346,11 @@ internal fun FluentFilterableListHost(
                             .align(Alignment.TopCenter)
                             .padding(top = 12.dp),
                     ) {
-                        if (isRefreshing) ProgressRing(size = 24.dp)
-                        else ProgressRing(progress = pullProgress, size = 24.dp)
+                        if (isRefreshing) {
+                            ProgressRing(size = 24.dp)
+                        } else {
+                            ProgressRing(progress = pullProgress, size = 24.dp)
+                        }
                     }
                 }
             }

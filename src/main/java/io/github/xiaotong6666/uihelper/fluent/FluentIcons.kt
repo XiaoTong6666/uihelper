@@ -18,23 +18,6 @@ package io.github.xiaotong6666.uihelper.fluent
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.composefluent.icons.Icons
-import io.github.composefluent.icons.filled.Apps as FilledApps
-import io.github.composefluent.icons.filled.AppsList as FilledAppsList
-import io.github.composefluent.icons.filled.CheckmarkCircle as FilledCheckmarkCircle
-import io.github.composefluent.icons.filled.DeveloperBoard as FilledDeveloperBoard
-import io.github.composefluent.icons.filled.ErrorCircle as FilledErrorCircle
-import io.github.composefluent.icons.filled.History as FilledHistory
-import io.github.composefluent.icons.filled.Home as FilledHome
-import io.github.composefluent.icons.filled.Info as FilledInfo
-import io.github.composefluent.icons.filled.PeopleTeam as FilledPeopleTeam
-import io.github.composefluent.icons.filled.Phone as FilledPhone
-import io.github.composefluent.icons.filled.Search as FilledSearch
-import io.github.composefluent.icons.filled.Settings as FilledSettings
-import io.github.composefluent.icons.filled.Shield as FilledShield
-import io.github.composefluent.icons.filled.ShieldCheckmark as FilledShieldCheckmark
-import io.github.composefluent.icons.filled.ShieldDismiss as FilledShieldDismiss
-import io.github.composefluent.icons.filled.ShieldError as FilledShieldError
-import io.github.composefluent.icons.filled.Warning as FilledWarning
 import io.github.composefluent.icons.regular.Add
 import io.github.composefluent.icons.regular.AlertBadge
 import io.github.composefluent.icons.regular.Apps
@@ -119,6 +102,23 @@ import io.github.composefluent.icons.regular.Timer
 import io.github.composefluent.icons.regular.Wifi1
 import io.github.composefluent.icons.regular.WindowDevTools
 import io.github.composefluent.icons.regular.Wrench
+import io.github.composefluent.icons.filled.Apps as FilledApps
+import io.github.composefluent.icons.filled.AppsList as FilledAppsList
+import io.github.composefluent.icons.filled.CheckmarkCircle as FilledCheckmarkCircle
+import io.github.composefluent.icons.filled.DeveloperBoard as FilledDeveloperBoard
+import io.github.composefluent.icons.filled.ErrorCircle as FilledErrorCircle
+import io.github.composefluent.icons.filled.History as FilledHistory
+import io.github.composefluent.icons.filled.Home as FilledHome
+import io.github.composefluent.icons.filled.Info as FilledInfo
+import io.github.composefluent.icons.filled.PeopleTeam as FilledPeopleTeam
+import io.github.composefluent.icons.filled.Phone as FilledPhone
+import io.github.composefluent.icons.filled.Search as FilledSearch
+import io.github.composefluent.icons.filled.Settings as FilledSettings
+import io.github.composefluent.icons.filled.Shield as FilledShield
+import io.github.composefluent.icons.filled.ShieldCheckmark as FilledShieldCheckmark
+import io.github.composefluent.icons.filled.ShieldDismiss as FilledShieldDismiss
+import io.github.composefluent.icons.filled.ShieldError as FilledShieldError
+import io.github.composefluent.icons.filled.Warning as FilledWarning
 
 /**
  * Resolves known Material icon vectors to their Windows 11 Segoe Fluent equivalents from

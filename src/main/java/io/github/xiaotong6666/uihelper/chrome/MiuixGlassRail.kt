@@ -53,17 +53,14 @@ internal class MiuixGlassRailPaddingValues(
     private val base: PaddingValues,
     private val progress: () -> Float,
 ) : PaddingValues {
-    private fun railStart(): Dp =
-        (GlassNavigationRailDefaults.Margin + GlassNavigationRailDefaults.ExpandedWidth) *
-            progress().coerceIn(0f, 1f)
+    private fun railStart(): Dp = (GlassNavigationRailDefaults.Margin + GlassNavigationRailDefaults.ExpandedWidth) *
+        progress().coerceIn(0f, 1f)
 
-    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp =
-        base.calculateLeftPadding(layoutDirection) +
-            if (layoutDirection == LayoutDirection.Ltr) railStart() else 0.dp
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp = base.calculateLeftPadding(layoutDirection) +
+        if (layoutDirection == LayoutDirection.Ltr) railStart() else 0.dp
 
-    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp =
-        base.calculateRightPadding(layoutDirection) +
-            if (layoutDirection == LayoutDirection.Rtl) railStart() else 0.dp
+    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp = base.calculateRightPadding(layoutDirection) +
+        if (layoutDirection == LayoutDirection.Rtl) railStart() else 0.dp
 
     override fun calculateTopPadding(): Dp = base.calculateTopPadding()
 
@@ -74,10 +71,15 @@ internal class MiuixGlassRailPaddingValues(
 internal fun miuixGlassRailPadding(
     base: PaddingValues,
     state: GlassNavigationRailState?,
-): PaddingValues = if (state == null) base else remember(base, state) {
-    MiuixGlassRailPaddingValues(base) { state.progress }
+): PaddingValues = if (state == null) {
+    base
+} else {
+    remember(base, state) {
+        MiuixGlassRailPaddingValues(base) { state.progress }
+    }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 internal fun MiuixGlassShellRail(
     items: List<NavigationShellItem>,

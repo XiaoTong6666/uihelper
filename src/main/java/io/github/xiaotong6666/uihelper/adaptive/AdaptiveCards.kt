@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.composefluent.FluentTheme
-import io.github.composefluent.surface.Card as FluentCard
 import io.github.xiaotong6666.uihelper.fluent.FluentCardLayer
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.miuix.primitive.miuixCardPressFeedback
@@ -41,6 +40,7 @@ import io.github.xiaotong6666.uihelper.mode.LocalMiuixConfig
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.composefluent.surface.Card as FluentCard
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon

@@ -34,17 +34,17 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.composefluent.FluentTheme
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.preference.GlasmioPreferenceEntry
-import io.github.composefluent.FluentTheme
-import io.github.composefluent.component.CheckBox as FluentCheckBox
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.composefluent.component.CheckBox as FluentCheckBox
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 
 /** A read-only status row. The host supplies state, localized accessibility text and any controls. */

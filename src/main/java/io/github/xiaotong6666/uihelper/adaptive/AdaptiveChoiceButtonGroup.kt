@@ -31,9 +31,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.composefluent.component.SegmentedButton as FluentSegmentedButton
-import io.github.composefluent.component.SegmentedControl as FluentSegmentedControl
-import io.github.composefluent.component.SegmentedItemPosition as FluentSegmentedItemPosition
 import io.github.neoruaa.glasmio.ui.GlasmioSegmentedControl
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContent
@@ -43,6 +40,9 @@ import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.composefluent.component.SegmentedButton as FluentSegmentedButton
+import io.github.composefluent.component.SegmentedControl as FluentSegmentedControl
+import io.github.composefluent.component.SegmentedItemPosition as FluentSegmentedItemPosition
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 
 /**
@@ -211,10 +211,12 @@ fun AdaptiveSingleChoiceButtonGroup(
                 MaterialHorizontalSingleChoiceTabs(labels, selectedIndex, onSelectedIndexChange, modifier, enabled)
                 return
             }
+
             UiMode.Miuix -> if (enabled) {
                 MiuixHorizontalSingleChoiceTabs(labels, selectedIndex, onSelectedIndexChange, modifier)
                 return
             }
+
             else -> Unit
         }
     }

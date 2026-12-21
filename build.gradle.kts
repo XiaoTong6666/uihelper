@@ -143,7 +143,8 @@ dependencies {
     implementation(libs.miuix.symbols)
     implementation(libs.miuix.glass)
     implementation(libs.miuix.material)
-    implementation(libs.miuix.blur)
+    // LayerBackdrop is exposed by the public blur helpers.
+    api(libs.miuix.blur)
     implementation(libs.miuix.preference)
     // NavKey/NavBackStack and the public inline Saver contract cross the AAR API boundary.
     api(libs.miuix.nav)

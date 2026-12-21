@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveVerticalDivider
 
 /** Shared Fluent geometry for four facts. Each cell applies its supplied modifier to its root. */
+@Suppress("ktlint:standard:function-naming")
 @Composable
 public fun FluentFactGrid(
     containerColor: Color,
@@ -56,6 +57,7 @@ public fun FluentFactGrid(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun FluentFactGridRow(
     start: @Composable (Modifier) -> Unit,

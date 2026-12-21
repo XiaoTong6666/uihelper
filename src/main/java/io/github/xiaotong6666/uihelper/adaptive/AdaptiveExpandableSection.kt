@@ -56,7 +56,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.background.BackgroundSizing
-import io.github.composefluent.background.Layer as FluentLayer
 import io.github.composefluent.component.Expander
 import io.github.composefluent.component.ExpanderItemSeparator
 import io.github.neoruaa.glasmio.core.GlassColors
@@ -68,19 +67,19 @@ import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.fluent.fluentDisclosureFeedback
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioInsetSurface
+import io.github.xiaotong6666.uihelper.miuix.primitive.nativeVector
 import io.github.xiaotong6666.uihelper.miuix.primitive.resolveMiuixIcon
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import io.github.xiaotong6666.uihelper.miuix.primitive.nativeVector
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ExpandLess
 import top.yukonga.miuix.kmp.icon.symbol.ExpandMore1
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.composefluent.background.Layer as FluentLayer
 import top.yukonga.miuix.kmp.basic.HorizontalDivider as MiuixDivider
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 
 // The light separator is intended for white cards and nearly matches the nested systemGray5 fill.
-internal fun GlassColors.insetSectionColors(): GlassColors =
-    if (isDark) this else copy(separator = systemGray4)
+internal fun GlassColors.insetSectionColors(): GlassColors = if (isDark) this else copy(separator = systemGray4)
 
 /**
  * Expandable grouped section with native MIUIX and Material containers.

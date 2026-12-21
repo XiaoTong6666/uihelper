@@ -90,8 +90,7 @@ fun GlasmioDetailSheet(
 
 // A fitted sheet that reaches the full-height detent switches to an opaque material in Glasmio.
 // Only lower the ceiling: short lists must still be measured at their natural height.
-internal fun Constraints.fittedListConstraints(): Constraints =
-    if (hasBoundedHeight) copy(maxHeight = (maxHeight * 0.9f).toInt().coerceAtLeast(minHeight)) else this
+internal fun Constraints.fittedListConstraints(): Constraints = if (hasBoundedHeight) copy(maxHeight = (maxHeight * 0.9f).toInt().coerceAtLeast(minHeight)) else this
 
 @Composable
 internal fun GlasmioLazyDetailSheet(

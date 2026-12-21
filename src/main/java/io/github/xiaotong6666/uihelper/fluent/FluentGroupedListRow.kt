@@ -26,6 +26,7 @@ import io.github.composefluent.component.ListItem
 import io.github.composefluent.component.ListItemSeparator
 
 /** A nonselecting row in a shared Fluent surface; informational rows are not controls. */
+@Suppress("ktlint:standard:function-naming")
 @Composable
 public fun FluentGroupedListRow(
     onClick: (() -> Unit)?,
@@ -50,6 +51,7 @@ public fun FluentGroupedListRow(
 }
 
 /** The native divider for adjacent rows sharing a Fluent surface. */
+@Suppress("ktlint:standard:function-naming")
 @Composable
 public fun FluentGroupedListSeparator(modifier: Modifier = Modifier) {
     FluentContent { ListItemSeparator(modifier) }

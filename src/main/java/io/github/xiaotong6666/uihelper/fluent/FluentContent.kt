@@ -20,7 +20,6 @@ package io.github.xiaotong6666.uihelper.fluent
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.LocalContentColor as MaterialLocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -41,6 +40,7 @@ import io.github.composefluent.FluentTheme
 import io.github.composefluent.darkColors
 import io.github.composefluent.lightColors
 import io.github.xiaotong6666.uihelper.mode.LocalFluentConfig
+import androidx.compose.material3.LocalContentColor as MaterialLocalContentColor
 
 private val LocalFluentThemeInstalled = staticCompositionLocalOf { false }
 
@@ -54,11 +54,9 @@ internal fun resolveFluentColors(darkTheme: Boolean, accentColor: Color): Colors
  * Windows 11 Mica-inspired base canvas: gently tints the neutral solid base with the active
  * accent color so pages feel calm and layered rather than flat gray or harsh black.
  */
-internal fun fluentMicaPageColor(fluent: Colors): Color =
-    fluent.background.layer.default.compositeOver(fluent.background.mica.baseFallback)
+internal fun fluentMicaPageColor(fluent: Colors): Color = fluent.background.layer.default.compositeOver(fluent.background.mica.baseFallback)
 
-internal fun fluentChromeBarColor(fluent: Colors): Color =
-    fluent.background.mica.baseFallback
+internal fun fluentChromeBarColor(fluent: Colors): Color = fluent.background.mica.baseFallback
 
 internal fun fluentMaterialShapes(): Shapes = Shapes(
     extraSmall = RoundedCornerShape(3.dp),

@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CornerBasedShape
@@ -47,7 +49,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,7 +62,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
+import kotlin.math.abs
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -1051,18 +1058,59 @@ fun NativeSettingsDropdownItem(
 
         UiMode.Fluent -> FluentContent {
             var expanded by remember { mutableStateOf(false) }
+            var anchorTopPx by remember { mutableIntStateOf(Int.MIN_VALUE) }
+            var anchorLeftPx by remember { mutableIntStateOf(Int.MIN_VALUE) }
+            var openedAnchorTopPx by remember { mutableIntStateOf(Int.MIN_VALUE) }
+            var openedAnchorLeftPx by remember { mutableIntStateOf(Int.MIN_VALUE) }
+            val density = LocalDensity.current
+            val statusBarTopPx = WindowInsets.statusBars.getTop(density)
+            val scrollDismissThresholdPx = with(density) { 3.dp.roundToPx() }
             val safeIndex = selectedIndex.coerceIn(0, items.lastIndex)
+            val openMenu = {
+                if (anchorTopPx == Int.MIN_VALUE || anchorTopPx >= statusBarTopPx) {
+                    openedAnchorTopPx = anchorTopPx
+                    openedAnchorLeftPx = anchorLeftPx
+                    expanded = true
+                }
+            }
+            DisposableEffect(Unit) {
+                onDispose { expanded = false }
+            }
             NativeSettingsItem(
                 headline = title,
                 modifier = modifier,
-                onClick = { expanded = true },
+                onClick = openMenu,
                 leadingContent = icon?.let {
                     { NativeSettingsIconTile(icon = it, materialTint = FluentTheme.colors.text.text.secondary) }
                 },
                 supportingContent = { Text(description) },
                 trailingContent = {
-                    Box {
-                        FluentDropDownButton(onClick = { expanded = true }) {
+                    Box(
+                        modifier = Modifier.onGloballyPositioned { coordinates ->
+                            if (!coordinates.isAttached) {
+                                if (expanded) expanded = false
+                                return@onGloballyPositioned
+                            }
+                            val position = coordinates.positionInWindow()
+                            val currentTop = position.y.roundToInt()
+                            val currentLeft = position.x.roundToInt()
+                            anchorTopPx = currentTop
+                            anchorLeftPx = currentLeft
+                            if (expanded) {
+                                if (openedAnchorTopPx == Int.MIN_VALUE) {
+                                    openedAnchorTopPx = currentTop
+                                    openedAnchorLeftPx = currentLeft
+                                } else if (
+                                    abs(currentTop - openedAnchorTopPx) > scrollDismissThresholdPx ||
+                                    abs(currentLeft - openedAnchorLeftPx) > scrollDismissThresholdPx ||
+                                    currentTop < statusBarTopPx
+                                ) {
+                                    expanded = false
+                                }
+                            }
+                        },
+                    ) {
+                        FluentDropDownButton(onClick = openMenu) {
                             Text(
                                 text = items[safeIndex],
                                 maxLines = 1,

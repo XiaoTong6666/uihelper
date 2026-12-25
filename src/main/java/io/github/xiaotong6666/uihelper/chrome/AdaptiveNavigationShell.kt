@@ -560,7 +560,9 @@ fun AdaptiveNavigationShell(
                         modifier = Modifier
                             .fillMaxSize()
                             .then(
-                                if (blurBackdrop != null && !chromeSpec.consumeOuterScroll) {
+                                // Pager neighbours can draw together. Keep one backdrop owner
+                                // even when a page handles its own nested scrolling.
+                                if (blurBackdrop != null) {
                                     Modifier.layerBackdrop(blurBackdrop)
                                 } else {
                                     Modifier

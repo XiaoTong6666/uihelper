@@ -85,7 +85,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.xiaotong6666.uihelper.material.materialChromeIconButtonColors
 import io.github.xiaotong6666.uihelper.material.materialSurfaceLadder
-import io.github.xiaotong6666.uihelper.miuix.effect.LocalMiuixBlurBackdrop
 import io.github.xiaotong6666.uihelper.miuix.primitive.CollapsedSearchBox
 import io.github.xiaotong6666.uihelper.miuix.primitive.SearchBarFake
 import io.github.xiaotong6666.uihelper.miuix.primitive.SearchOverlayPager
@@ -94,7 +93,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
-import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState as rememberMaterialPullToRefreshState
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
@@ -365,7 +363,6 @@ private fun MiuixFilterableListHost(
 ) {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val blurBackdrop = LocalMiuixBlurBackdrop.current
     val resolvedRefreshTexts = refreshTexts?.asList() ?: listOf(
         stringResource(io.github.xiaotong6666.uihelper.R.string.uihelper_pull_refresh),
         stringResource(io.github.xiaotong6666.uihelper.R.string.uihelper_release_refresh),
@@ -470,15 +467,7 @@ private fun MiuixFilterableListHost(
                         end = contentPadding.calculateEndPadding(layoutDirection),
                     ),
                 ) {
-                    Box(
-                        modifier = if (blurBackdrop != null) {
-                            Modifier.layerBackdrop(blurBackdrop)
-                        } else {
-                            Modifier
-                        },
-                    ) {
-                        mainContent(pageHost.nestedScroll(Modifier))
-                    }
+                    mainContent(pageHost.nestedScroll(Modifier))
                 }
             }
         }

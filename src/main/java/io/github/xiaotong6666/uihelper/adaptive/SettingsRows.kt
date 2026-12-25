@@ -105,6 +105,7 @@ import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import io.github.composefluent.component.DropDownButton as FluentDropDownButton
 import io.github.composefluent.component.Switcher as FluentSwitcher

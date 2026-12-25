@@ -518,7 +518,7 @@ internal fun GlasmioShellChrome(
                 header = { key ->
                     val index = key as Int
                     val entry = items[index]
-                    val action = entry.action
+                    val action = entry.action.takeIf { entry.trailingContent == null }
                     GlasmioHeaderSpec(
                         title = entry.compactTopBarTitle,
                         style = if (entry.leadingContent != null) {
@@ -558,6 +558,19 @@ internal fun GlasmioShellChrome(
                     )
                 },
                 bottomBar = {
+                    // This BoxScope overlays the header and shares its backdrop. App-owned
+                    // buttons handle their own clicks and must not be wrapped in a HeaderAction.
+                    item.trailingContent?.let { trailing ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().glasmioAdaptiveContent()
+                                .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.captionBar.only(WindowInsetsSides.Top)))
+                                .height(GlasmioToolbarDefaults.Height)
+                                .padding(horizontal = IosPageHorizontalPadding),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = trailing,
+                        )
+                    }
                     if (showBottom) {
                         GlasmioNavigationBar(
                             items = tabs,

@@ -56,7 +56,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.background.BackgroundSizing
-import io.github.composefluent.component.Expander
 import io.github.composefluent.component.ExpanderItemSeparator
 import io.github.neoruaa.glasmio.core.GlassColors
 import io.github.neoruaa.glasmio.core.IosTextStyle
@@ -207,59 +206,23 @@ fun AdaptiveExpandableSection(
         },
         fluent = {
             FluentContent {
-                val groupIndex = LocalFluentSectionIndex.current
-                if (groupIndex == null && showDivider) {
-                    val colors = FluentTheme.colors
-                    Expander(
-                        expanded = expanded,
-                        onExpandedChanged = { onToggle() },
-                        heading = {
-                            WrapSafeText(
-                                text = title,
-                                modifier = Modifier.semantics { heading() },
-                                style = FluentTheme.typography.bodyStrong,
-                                color = colors.text.text.primary,
-                                maxLines = 2,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            )
-                        },
-                        modifier = modifier.fillMaxWidth(),
-                        icon = {
-                            AdaptiveIcon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = colors.text.text.secondary,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        },
-                        trailing = {
-                            Row(verticalAlignment = Alignment.CenterVertically, content = trailingContent)
-                        },
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
-                            content = content,
-                        )
-                    }
-                    return@FluentContent
-                }
-                // The native Expander always owns a border and divider. Shared group rows
-                // and standalone rows requesting no divider keep the existing layout.
-                val grouped = groupIndex != null
                 val interactionSource = remember { MutableInteractionSource() }
                 val pressed by interactionSource.collectIsPressedAsState()
                 val colors = FluentTheme.colors
-                val sectionContent: @Composable () -> Unit = {
+                val chevronHighlight = if (pressed) colors.subtleFill.secondary else Color.Transparent
+                FluentLayer(
+                    modifier = modifier.fillMaxWidth(),
+                    shape = FluentTheme.shapes.overlay,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(1.dp, colors.stroke.card.default),
+                    clipContent = true,
+                    backgroundSizing = BackgroundSizing.InnerBorderEdge,
+                ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        if (grouped && groupIndex > 0) {
-                            ExpanderItemSeparator()
-                        }
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 44.dp)
+                                .heightIn(min = 56.dp)
                                 .fluentDisclosureFeedback(
                                     interactionSource = interactionSource,
                                     expanded = expanded,
@@ -271,17 +234,17 @@ fun AdaptiveExpandableSection(
                                     role = Role.Button,
                                     onClick = onToggle,
                                 )
-                                .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+                                .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp)
                                 .semantics(mergeDescendants = true) { heading() },
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                            Box(modifier = Modifier.size(22.dp), contentAlignment = Alignment.Center) {
                                 AdaptiveIcon(
                                     imageVector = icon,
                                     contentDescription = null,
                                     tint = colors.text.text.secondary,
-                                    modifier = Modifier.size(16.dp),
+                                    modifier = Modifier.size(19.dp),
                                 )
                             }
                             WrapSafeText(
@@ -296,8 +259,8 @@ fun AdaptiveExpandableSection(
                             Box(
                                 modifier = Modifier
                                     .size(30.dp)
-                                    .clip(RoundedCornerShape(3.dp))
-                                    .background(if (pressed) colors.subtleFill.secondary else Color.Transparent),
+                                    .clip(FluentTheme.shapes.control)
+                                    .background(chevronHighlight),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 AdaptiveExpandIcon(expanded = expanded)
@@ -325,23 +288,17 @@ fun AdaptiveExpandableSection(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(FluentTheme.colors.background.card.default)
-                                    .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
-                                content = content,
-                            )
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                            ) {
+                                ExpanderItemSeparator()
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 14.dp),
+                                    content = content,
+                                )
+                            }
                         }
-                    }
-                }
-                if (grouped) {
-                    Column(modifier = modifier.fillMaxWidth()) { sectionContent() }
-                } else {
-                    Column(
-                        modifier = modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                    ) {
-                        sectionContent()
                     }
                 }
             }

@@ -146,27 +146,29 @@ fun AdaptiveDetailValueRow(
             FluentContent {
                 val colors = FluentTheme.colors
                 val stackValueBelow = value.contains('\n') || value.length > 28
+                val isSingleLine = !stackValueBelow && detail.isNullOrBlank()
                 Column(
                     modifier = modifier
                         .fillMaxWidth()
-                        .padding(vertical = 7.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                        .heightIn(min = 46.dp)
+                        .padding(vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                 ) {
                     if (stackValueBelow) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.Top,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             androidx.compose.foundation.layout.Box(
-                                modifier = Modifier.padding(top = 2.dp).size(18.dp),
+                                modifier = Modifier.padding(top = 2.dp).size(20.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 AdaptiveIcon(
                                     imageVector = icon,
                                     contentDescription = null,
                                     tint = iconTint,
-                                    modifier = Modifier.size(15.dp),
+                                    modifier = Modifier.size(17.dp),
                                 )
                             }
                             Column(
@@ -176,7 +178,7 @@ fun AdaptiveDetailValueRow(
                                 WrapSafeText(
                                     text = label,
                                     modifier = Modifier.fillMaxWidth(),
-                                    style = FluentTheme.typography.bodyStrong.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
+                                    style = FluentTheme.typography.bodyStrong.copy(fontSize = 13.sp, lineHeight = 19.sp),
                                     color = colors.text.text.primary,
                                 )
                                 WrapSafeText(
@@ -184,7 +186,7 @@ fun AdaptiveDetailValueRow(
                                     modifier = Modifier.fillMaxWidth().then(valueModifier),
                                     style = FluentTheme.typography.caption.copy(
                                         fontSize = 12.5.sp,
-                                        lineHeight = 18.sp,
+                                        lineHeight = 19.sp,
                                     ),
                                     color = colors.text.text.secondary,
                                 )
@@ -193,32 +195,34 @@ fun AdaptiveDetailValueRow(
                     } else {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.Top,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = if (isSingleLine) Alignment.CenterVertically else Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             androidx.compose.foundation.layout.Box(
-                                modifier = Modifier.padding(top = 2.dp).size(18.dp),
+                                modifier = Modifier
+                                    .then(if (isSingleLine) Modifier else Modifier.padding(top = 2.dp))
+                                    .size(20.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 AdaptiveIcon(
                                     imageVector = icon,
                                     contentDescription = null,
                                     tint = iconTint,
-                                    modifier = Modifier.size(15.dp),
+                                    modifier = Modifier.size(17.dp),
                                 )
                             }
                             WrapSafeText(
                                 text = label,
                                 modifier = Modifier.weight(0.45f),
-                                style = FluentTheme.typography.caption.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
+                                style = FluentTheme.typography.body.copy(fontSize = 13.sp, lineHeight = 19.sp),
                                 color = colors.text.text.secondary,
                             )
                             WrapSafeText(
                                 text = value,
                                 modifier = Modifier.weight(0.55f).then(valueModifier),
                                 style = FluentTheme.typography.body.copy(
-                                    fontSize = 13.sp,
-                                    lineHeight = 18.sp,
+                                    fontSize = 13.5.sp,
+                                    lineHeight = 19.sp,
                                     fontWeight = FontWeight.Medium,
                                 ),
                                 color = colors.text.text.primary,
@@ -229,11 +233,11 @@ fun AdaptiveDetailValueRow(
                     detail?.takeIf { it.isNotBlank() }?.let { raw ->
                         WrapSafeText(
                             text = raw,
-                            modifier = Modifier.fillMaxWidth().padding(start = 26.dp),
+                            modifier = Modifier.fillMaxWidth().padding(start = 30.dp, top = 2.dp),
                             style = FluentTheme.typography.caption.copy(
                                 fontFamily = if (detailMonospace) FontFamily.Monospace else null,
                                 fontSize = 12.sp,
-                                lineHeight = 17.sp,
+                                lineHeight = 18.sp,
                             ),
                             color = colors.text.text.secondary,
                         )

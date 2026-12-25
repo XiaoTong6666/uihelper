@@ -18,6 +18,10 @@
 
 package io.github.xiaotong6666.uihelper.fluent
 
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,12 +44,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -60,6 +67,8 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.animation.FluentDuration
+import io.github.composefluent.animation.FluentEasing
 import io.github.composefluent.background.BackgroundSizing
 import io.github.composefluent.background.Layer
 import io.github.xiaotong6666.uihelper.popup.PopupMenuGroup
@@ -71,11 +80,14 @@ internal fun FluentPopupMenu(
     onDismissRequest: () -> Unit,
     groups: List<PopupMenuGroup>,
 ) {
-    if (!expanded) return
     val nonEmpty = groups.filter { it.items.isNotEmpty() }
-    if (nonEmpty.isEmpty()) return
+    val expandedState = remember { MutableTransitionState(false) }
+    expandedState.targetState = expanded && nonEmpty.isNotEmpty()
+    if (!expandedState.currentState && !expandedState.targetState) return
+
     val density = LocalDensity.current
     val statusBarTopPx = WindowInsets.statusBars.getTop(density)
+    val slideOffsetPx = with(density) { 10.dp.toPx() }
     val positionProvider = remember(density, statusBarTopPx) {
         with(density) {
             ClampedBelowPopupPositionProvider(
@@ -86,6 +98,38 @@ internal fun FluentPopupMenu(
             )
         }
     }
+    val transition = updateTransition(expandedState, label = "FluentPopupMenuTransition")
+    val alpha by transition.animateFloat(
+        transitionSpec = {
+            if (false isTransitioningTo true) {
+                tween(durationMillis = FluentDuration.MediumDuration, easing = FluentEasing.FastInvokeEasing)
+            } else {
+                tween(durationMillis = FluentDuration.ShortDuration, easing = FluentEasing.FastDismissEasing)
+            }
+        },
+        label = "FluentPopupMenuAlpha",
+    ) { isExpanded -> if (isExpanded) 1f else 0f }
+    val scale by transition.animateFloat(
+        transitionSpec = {
+            if (false isTransitioningTo true) {
+                tween(durationMillis = FluentDuration.MediumDuration, easing = FluentEasing.FastInvokeEasing)
+            } else {
+                tween(durationMillis = FluentDuration.ShortDuration, easing = FluentEasing.FastDismissEasing)
+            }
+        },
+        label = "FluentPopupMenuScale",
+    ) { isExpanded -> if (isExpanded) 1f else 0.94f }
+    val translationY by transition.animateFloat(
+        transitionSpec = {
+            if (false isTransitioningTo true) {
+                tween(durationMillis = FluentDuration.MediumDuration, easing = FluentEasing.FastInvokeEasing)
+            } else {
+                tween(durationMillis = FluentDuration.ShortDuration, easing = FluentEasing.FastDismissEasing)
+            }
+        },
+        label = "FluentPopupMenuOffset",
+    ) { isExpanded -> if (isExpanded) 0f else -slideOffsetPx }
+
     Popup(
         popupPositionProvider = positionProvider,
         onDismissRequest = onDismissRequest,
@@ -101,6 +145,13 @@ internal fun FluentPopupMenu(
             val surfaceBg = colors.background.acrylic.default.compositeOver(colors.background.solid.base)
             Layer(
                 modifier = Modifier
+                    .graphicsLayer {
+                        this.alpha = alpha
+                        scaleX = scale
+                        scaleY = scale
+                        this.translationY = translationY
+                        transformOrigin = TransformOrigin(0.5f, 0f)
+                    }
                     .width(IntrinsicSize.Max)
                     .widthIn(min = 156.dp, max = 260.dp),
                 shape = RoundedCornerShape(8.dp),

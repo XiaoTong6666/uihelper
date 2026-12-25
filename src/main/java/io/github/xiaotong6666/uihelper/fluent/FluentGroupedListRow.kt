@@ -36,7 +36,7 @@ public fun FluentGroupedListRow(
     FluentContent {
         if (onClick == null) {
             // Match ListItem's outer 5.dp and inner 12.dp horizontal padding.
-            Box(modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 11.dp)) {
+            Box(modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
                 content()
             }
         } else {
@@ -44,7 +44,7 @@ public fun FluentGroupedListRow(
                 onClick = onClick,
                 modifier = modifier.fillMaxWidth(),
                 // ListItem already contributes 2.dp of outer vertical padding.
-                text = { Box(Modifier.padding(vertical = 9.dp)) { content() } },
+                text = { Box(Modifier.padding(vertical = 13.dp)) { content() } },
             )
         }
     }

@@ -20,10 +20,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,11 +39,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.background.BackgroundSizing
 import io.github.composefluent.background.Layer
+import io.github.composefluent.component.InfoBarDefaults
+import io.github.composefluent.component.InfoBarSeverity
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioFeatureSurface
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixHeroIconMode
@@ -134,27 +141,28 @@ fun AdaptiveStatusHeroCard(
 
         UiMode.Fluent -> FluentContent {
             val colors = FluentTheme.colors
-            val resolvedAccent = accentColor
-            val bgColor = when (tone) {
-                StatusHeroTone.Danger -> colors.system.criticalBackground
-                StatusHeroTone.Warning -> colors.system.cautionBackground
-                StatusHeroTone.Success -> colors.system.successBackground
-                StatusHeroTone.Neutral -> MaterialTheme.colorScheme.surfaceContainer
+            val severity = when (tone) {
+                StatusHeroTone.Danger -> InfoBarSeverity.Critical
+                StatusHeroTone.Warning -> InfoBarSeverity.Warning
+                StatusHeroTone.Success -> InfoBarSeverity.Success
+                StatusHeroTone.Neutral -> InfoBarSeverity.Informational
             }
-            val heroBorder = if (tone == StatusHeroTone.Neutral) {
-                BorderStroke(1.dp, colors.stroke.card.default)
+            val infoBarColors = InfoBarDefaults.colors(severity)
+            val bgColor = if (tone == StatusHeroTone.Neutral) {
+                MaterialTheme.colorScheme.surfaceContainer
             } else {
-                null
+                infoBarColors.backgroundColor
             }
-            val contentColor = colors.text.text.primary
+            val contentColor = infoBarColors.contentColor
             val secondaryColor = colors.text.text.secondary
             val interactionSource = remember { MutableInteractionSource() }
-            val pressed by interactionSource.collectIsPressedAsState()
+            val actionInteraction = remember { MutableInteractionSource() }
+            val actionPressed by actionInteraction.collectIsPressedAsState()
             Layer(
                 modifier = modifier
                     .fillMaxWidth()
                     .then(
-                        if (onClick != null) {
+                        if (onClick != null && actionContent == null) {
                             Modifier.clickable(
                                 interactionSource = interactionSource,
                                 indication = null,
@@ -164,26 +172,27 @@ fun AdaptiveStatusHeroCard(
                             Modifier
                         },
                     ),
-                shape = RoundedCornerShape(4.dp),
+                shape = FluentTheme.shapes.overlay,
                 color = bgColor,
-                border = heroBorder,
+                border = BorderStroke(1.dp, colors.stroke.card.default),
+                clipContent = true,
                 backgroundSizing = BackgroundSizing.InnerBorderEdge,
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .size(32.dp)
                                     .background(
-                                        color = colors.subtleFill.secondary,
-                                        shape = RoundedCornerShape(4.dp),
+                                        color = infoBarColors.iconColor,
+                                        shape = RoundedCornerShape(FluentTheme.cornerRadius.control),
                                     ),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -193,12 +202,16 @@ fun AdaptiveStatusHeroCard(
                                     StatusHeroTone.Danger -> FluentIcons.Filled.FluentShieldDismissFilled
                                     StatusHeroTone.Neutral -> FluentIcons.Filled.FluentInfoFilled
                                 }
-                                Icon(heroGlyph, null, Modifier.size(20.dp), tint = resolvedAccent)
+                                Icon(heroGlyph, null, Modifier.size(18.dp), tint = colors.text.onAccent.primary)
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 WrapSafeText(
                                     text = title,
-                                    style = FluentTheme.typography.subtitle,
+                                    style = FluentTheme.typography.subtitle.copy(
+                                        fontSize = 18.sp,
+                                        lineHeight = 24.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    ),
                                     color = contentColor,
                                 )
                                 WrapSafeText(
@@ -211,13 +224,30 @@ fun AdaptiveStatusHeroCard(
                         metaContent?.invoke(this, contentColor)
                     }
                     actionContent?.let { action ->
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            thickness = 1.dp,
+                            color = colors.stroke.divider.default,
+                        )
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(
-                                    if (pressed) colors.subtleFill.tertiary else Color.Transparent,
+                                .heightIn(min = 48.dp)
+                                .background(if (actionPressed) colors.subtleFill.secondary else Color.Transparent)
+                                .then(
+                                    if (onClick != null) {
+                                        Modifier.clickable(
+                                            interactionSource = actionInteraction,
+                                            indication = null,
+                                            role = Role.Button,
+                                            onClick = onClick,
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
                                 )
-                                .padding(horizontal = 4.dp, vertical = 2.dp),
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.Center,
                         ) {
                             action(contentColor)
                         }

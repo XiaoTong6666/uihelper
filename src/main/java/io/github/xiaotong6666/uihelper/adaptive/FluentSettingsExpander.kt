@@ -11,11 +11,13 @@ package io.github.xiaotong6666.uihelper.adaptive
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Expander
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
@@ -46,6 +48,7 @@ fun FluentSettingsExpander(
             },
             caption = { Text(text = caption, style = FluentTheme.typography.caption) },
             modifier = modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(8.dp),
             icon = icon,
             expandContent = content,
         )

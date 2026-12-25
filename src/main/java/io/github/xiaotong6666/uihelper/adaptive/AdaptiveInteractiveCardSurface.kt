@@ -58,7 +58,7 @@ fun AdaptiveInteractiveCardSurface(
     val interactionSource = remember { MutableInteractionSource() }
     val indication = LocalIndication.current
     val clipModifier = if (LocalUiMode.current == UiMode.Fluent) {
-        Modifier.clip(RoundedCornerShape(4.dp))
+        Modifier.clip(RoundedCornerShape(8.dp))
     } else {
         Modifier
     }

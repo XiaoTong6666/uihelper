@@ -51,19 +51,19 @@ internal fun resolveFluentColors(darkTheme: Boolean, accentColor: Color): Colors
 }
 
 /**
- * Windows 11 Mica-inspired base canvas: gently tints the neutral solid base with the active
- * accent color so pages feel calm and layered rather than flat gray or harsh black.
+ * Uses compose-fluent-ui's built-in Mica base fallback token (`background.mica.baseFallback`)
+ * so cards (`background.card.default`) lift naturally off the page canvas in both light and dark modes.
  */
-internal fun fluentMicaPageColor(fluent: Colors): Color = fluent.background.layer.default.compositeOver(fluent.background.mica.baseFallback)
+internal fun fluentMicaPageColor(fluent: Colors): Color = fluent.background.mica.baseFallback
 
 internal fun fluentChromeBarColor(fluent: Colors): Color = fluent.background.mica.baseFallback
 
 internal fun fluentMaterialShapes(): Shapes = Shapes(
-    extraSmall = RoundedCornerShape(3.dp),
-    small = RoundedCornerShape(3.dp),
-    medium = RoundedCornerShape(4.dp),
-    large = RoundedCornerShape(4.dp),
-    extraLarge = RoundedCornerShape(4.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(4.dp),
+    medium = RoundedCornerShape(6.dp),
+    large = RoundedCornerShape(8.dp),
+    extraLarge = RoundedCornerShape(8.dp),
 )
 
 /**

@@ -29,18 +29,23 @@ import io.github.composefluent.icons.regular.ArrowDownload
 import io.github.composefluent.icons.regular.ArrowForward
 import io.github.composefluent.icons.regular.ArrowLeft
 import io.github.composefluent.icons.regular.ArrowRight
+import io.github.composefluent.icons.regular.ArrowSplit
 import io.github.composefluent.icons.regular.ArrowSwap
 import io.github.composefluent.icons.regular.Badge
+import io.github.composefluent.icons.regular.BookOpen
+import io.github.composefluent.icons.regular.Bot
 import io.github.composefluent.icons.regular.Box
 import io.github.composefluent.icons.regular.BranchFork
 import io.github.composefluent.icons.regular.Bug
 import io.github.composefluent.icons.regular.Calculator
 import io.github.composefluent.icons.regular.Certificate
 import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.regular.CheckmarkCircle
 import io.github.composefluent.icons.regular.ChevronDown
 import io.github.composefluent.icons.regular.ChevronLeft
 import io.github.composefluent.icons.regular.ChevronRight
 import io.github.composefluent.icons.regular.ChevronUp
+import io.github.composefluent.icons.regular.ClipboardCheckmark
 import io.github.composefluent.icons.regular.Clock
 import io.github.composefluent.icons.regular.CloudSync
 import io.github.composefluent.icons.regular.Code
@@ -49,8 +54,10 @@ import io.github.composefluent.icons.regular.Cube
 import io.github.composefluent.icons.regular.Delete
 import io.github.composefluent.icons.regular.DeveloperBoard
 import io.github.composefluent.icons.regular.Dismiss
+import io.github.composefluent.icons.regular.DocumentBulletList
 import io.github.composefluent.icons.regular.DocumentText
 import io.github.composefluent.icons.regular.Edit
+import io.github.composefluent.icons.regular.ErrorCircle
 import io.github.composefluent.icons.regular.Eye
 import io.github.composefluent.icons.regular.EyeOff
 import io.github.composefluent.icons.regular.Filter
@@ -64,6 +71,7 @@ import io.github.composefluent.icons.regular.Globe
 import io.github.composefluent.icons.regular.Heart
 import io.github.composefluent.icons.regular.History
 import io.github.composefluent.icons.regular.Home
+import io.github.composefluent.icons.regular.Info
 import io.github.composefluent.icons.regular.Key
 import io.github.composefluent.icons.regular.Layer
 import io.github.composefluent.icons.regular.Lightbulb
@@ -94,11 +102,14 @@ import io.github.composefluent.icons.regular.Settings
 import io.github.composefluent.icons.regular.Share
 import io.github.composefluent.icons.regular.Shield
 import io.github.composefluent.icons.regular.ShieldCheckmark
+import io.github.composefluent.icons.regular.ShieldDismiss
+import io.github.composefluent.icons.regular.ShieldError
 import io.github.composefluent.icons.regular.ShieldKeyhole
 import io.github.composefluent.icons.regular.Sparkle
 import io.github.composefluent.icons.regular.Star
 import io.github.composefluent.icons.regular.Storage
 import io.github.composefluent.icons.regular.Timer
+import io.github.composefluent.icons.regular.Warning
 import io.github.composefluent.icons.regular.Wifi1
 import io.github.composefluent.icons.regular.WindowDevTools
 import io.github.composefluent.icons.regular.Wrench
@@ -147,6 +158,7 @@ internal fun resolveFluentIcon(icon: ImageVector, filled: Boolean = false): Imag
         "AccountTree" -> Icons.Regular.Organization
         "Add" -> Icons.Regular.Add
         "AdminPanelSettings", "Policy", "VerifiedUser" -> Icons.Regular.ShieldCheckmark
+        "Android" -> Icons.Regular.Bot
         "Apps" -> Icons.Regular.Apps
         "ArrowBack", "KeyboardArrowLeft" -> Icons.Regular.ArrowLeft
         "ArrowDropDown", "ExpandMore", "KeyboardArrowDown" -> Icons.Regular.ChevronDown
@@ -159,23 +171,27 @@ internal fun resolveFluentIcon(icon: ImageVector, filled: Boolean = false): Imag
         "Build", "Construction" -> Icons.Regular.Wrench
         "Cable", "Usb" -> Icons.Regular.PlugConnected
         "Calculate" -> Icons.Regular.Calculator
+        "CallSplit" -> Icons.Regular.ArrowSplit
         "Check", "Done" -> Icons.Regular.Checkmark
-        "CheckCircle", "CheckCircleOutline", "Verified" -> Icons.Filled.FilledCheckmarkCircle
+        "CheckCircle", "CheckCircleOutline", "Verified" -> Icons.Regular.CheckmarkCircle
         "Close", "Clear", "Cancel" -> Icons.Regular.Dismiss
         "CloudSync" -> Icons.Regular.CloudSync
         "Code" -> Icons.Regular.Code
+        "CompareArrows", "SyncAlt" -> Icons.Regular.ArrowSwap
         "ContentCopy" -> Icons.Regular.Copy
-        "CrisisAlert" -> Icons.Filled.FilledShieldError
+        "CrisisAlert" -> Icons.Regular.ShieldError
         "Delete", "DeleteOutline" -> Icons.Regular.Delete
         "Description", "Source", "Article" -> Icons.Regular.DocumentText
+        "Details" -> Icons.Regular.DocumentBulletList
         "DeveloperBoard", "Memory" -> Icons.Regular.DeveloperBoard
         "DeveloperMode", "Terminal" -> Icons.Regular.WindowDevTools
         "DisplaySettings", "Tune" -> Icons.Regular.Options
         "Dns" -> Icons.Regular.Server
         "Edit" -> Icons.Regular.Edit
         "Email", "MailOutline" -> Icons.Regular.Mail
-        "Error", "ErrorOutline" -> Icons.Filled.FilledErrorCircle
+        "Error", "ErrorOutline" -> Icons.Regular.ErrorCircle
         "Extension" -> Icons.Regular.PuzzlePiece
+        "FactCheck" -> Icons.Regular.ClipboardCheckmark
         "FileDownload", "Download" -> Icons.Regular.ArrowDownload
         "FilterList" -> Icons.Regular.Filter
         "Fingerprint" -> Icons.Regular.Fingerprint
@@ -183,13 +199,13 @@ internal fun resolveFluentIcon(icon: ImageVector, filled: Boolean = false): Imag
         "FolderOpen" -> Icons.Regular.FolderOpen
         "FolderZip" -> Icons.Regular.FolderZip
         "Gavel" -> Icons.Regular.Gavel
-        "GppBad", "RemoveModerator" -> Icons.Filled.FilledShieldDismiss
+        "GppBad", "RemoveModerator" -> Icons.Regular.ShieldDismiss
         "Group", "People" -> Icons.Regular.PeopleTeam
         "Favorite", "FavoriteBorder" -> Icons.Regular.Heart
         "History" -> Icons.Regular.History
         "Home", "HomeOutline" -> Icons.Regular.Home
         "Hub" -> Icons.Regular.BranchFork
-        "Info", "InfoOutline" -> Icons.Filled.FilledInfo
+        "Info", "InfoOutline" -> Icons.Regular.Info
         "Inventory2" -> Icons.Regular.Box
         "Key", "VpnKey" -> Icons.Regular.Key
         "Language", "Public" -> Icons.Regular.Globe
@@ -200,6 +216,7 @@ internal fun resolveFluentIcon(icon: ImageVector, filled: Boolean = false): Imag
         "Lock", "LockOutline" -> Icons.Regular.LockClosed
         "Map" -> Icons.Regular.Map
         "Menu", "MenuOpen" -> Icons.Regular.Navigation
+        "MenuBook" -> Icons.Regular.BookOpen
         "MoreHoriz" -> Icons.Regular.MoreHorizontal
         "MoreVert" -> Icons.Regular.MoreVertical
         "NetworkCheck", "SettingsEthernet", "Wifi" -> Icons.Regular.Wifi1
@@ -220,7 +237,6 @@ internal fun resolveFluentIcon(icon: ImageVector, filled: Boolean = false): Imag
         "Speed" -> Icons.Regular.Gauge
         "Star", "StarBorder" -> Icons.Regular.Star
         "Storage" -> Icons.Regular.Storage
-        "SyncAlt" -> Icons.Regular.ArrowSwap
         "SystemUpdate" -> Icons.Regular.PhoneUpdate
         "Tag" -> Icons.Regular.NumberSymbol
         "Timer" -> Icons.Regular.Timer
@@ -229,7 +245,7 @@ internal fun resolveFluentIcon(icon: ImageVector, filled: Boolean = false): Imag
         "ViewInAr" -> Icons.Regular.Cube
         "Visibility" -> Icons.Regular.Eye
         "VisibilityOff" -> Icons.Regular.EyeOff
-        "Warning", "WarningAmber" -> Icons.Filled.FilledWarning
+        "Warning", "WarningAmber" -> Icons.Regular.Warning
         "WorkspacePremium" -> Icons.Regular.Certificate
         else -> icon
     }

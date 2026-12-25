@@ -19,7 +19,6 @@
 package io.github.xiaotong6666.uihelper.chrome
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -74,7 +73,6 @@ import io.github.composefluent.animation.FluentDuration
 import io.github.composefluent.animation.FluentEasing
 import io.github.composefluent.background.MaterialContainer
 import io.github.composefluent.background.MaterialDefaults
-import io.github.composefluent.component.NavigationDefaults
 import io.github.composefluent.component.NavigationDisplayMode
 import io.github.composefluent.component.NavigationView
 import io.github.composefluent.component.SubtleButton
@@ -292,8 +290,8 @@ internal fun FluentShellChrome(
                             .background(colors.background.layerOnAcrylic.default),
                     ) {
                         HorizontalDivider(
-                            thickness = 0.6.dp,
-                            color = subtleBorder,
+                            thickness = 1.dp,
+                            color = colors.stroke.divider.default,
                         )
                         FluentBottomNavigationBar(
                             items = items,
@@ -339,6 +337,7 @@ private fun FluentTopHeader(
                         imageVector = resolveFluentIcon(action.icon),
                         contentDescription = action.contentDescription,
                         modifier = Modifier.size(18.dp),
+                        tint = FluentTheme.colors.fillAccent.default,
                     )
                 }
             }
@@ -407,31 +406,24 @@ private fun FluentBottomNavigationBar(
                 durationMillis = FluentDuration.QuickDuration,
                 easing = FluentEasing.FastInvokeEasing,
             )
+            val accentColor = colors.fillAccent.default
             val iconColor by animateColorAsState(
-                targetValue = if (isSelected) colors.fillAccent.default else colors.text.text.secondary,
+                targetValue = if (isSelected) accentColor else colors.text.text.secondary,
                 animationSpec = spec,
                 label = "FluentNavIcon",
             )
             val labelColor by animateColorAsState(
-                targetValue = if (isSelected) colors.text.text.primary else colors.text.text.secondary,
+                targetValue = if (isSelected) accentColor else colors.text.text.secondary,
                 animationSpec = spec,
                 label = "FluentNavLabel",
             )
             val pressOverlay = if (pressed) colors.subtleFill.secondary else Color.Transparent
-            val indicatorWidth by animateDpAsState(
-                targetValue = if (isSelected) 22.dp else 0.dp,
-                animationSpec = tween(
-                    durationMillis = FluentDuration.ShortDuration,
-                    easing = FluentEasing.FastInvokeEasing,
-                ),
-                label = "FluentNavIndicator",
-            )
 
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(FluentTheme.shapes.control)
                     .background(pressOverlay)
                     .selectable(
                         selected = isSelected,
@@ -453,7 +445,7 @@ private fun FluentBottomNavigationBar(
                         ),
                         contentDescription = null,
                         tint = iconColor,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(21.dp),
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
@@ -464,14 +456,6 @@ private fun FluentBottomNavigationBar(
                         color = labelColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (indicatorWidth > 0.dp) {
-                    NavigationDefaults.HorizontalIndicator(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .width(indicatorWidth)
-                            .padding(bottom = 2.dp),
                     )
                 }
             }

@@ -18,6 +18,7 @@
 
 package io.github.xiaotong6666.uihelper.fluent
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,13 +60,15 @@ import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
 internal fun FluentCardLayer(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.surfaceContainer,
-    cornerRadius: Dp = 4.dp,
+    cornerRadius: Dp = 8.dp,
     content: @Composable () -> Unit,
 ) {
     Layer(
         modifier = modifier,
         shape = RoundedCornerShape(cornerRadius),
         color = color,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        clipContent = true,
         // The native 1.dp card border matches Layer's rounded fill inset.
         backgroundSizing = BackgroundSizing.InnerBorderEdge,
         content = content,
@@ -274,7 +277,7 @@ internal fun FluentInsetTextPanel(
         val colors = FluentTheme.colors
         Layer(
             modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(4.dp),
+            shape = RoundedCornerShape(6.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             border = null,
             backgroundSizing = BackgroundSizing.InnerBorderEdge,

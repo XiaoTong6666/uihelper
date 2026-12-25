@@ -48,10 +48,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -62,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -73,19 +70,41 @@ import io.github.composefluent.animation.FluentDuration
 import io.github.composefluent.animation.FluentEasing
 import io.github.composefluent.background.MaterialContainer
 import io.github.composefluent.background.MaterialDefaults
+import io.github.composefluent.component.Icon
 import io.github.composefluent.component.NavigationDisplayMode
 import io.github.composefluent.component.NavigationView
 import io.github.composefluent.component.SubtleButton
+import io.github.composefluent.component.Text
 import io.github.composefluent.component.menuItem
 import io.github.composefluent.component.rememberNavigationState
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
-import io.github.xiaotong6666.uihelper.fluent.fluentChromeBarColor
 import io.github.xiaotong6666.uihelper.fluent.fluentMicaPageColor
 import io.github.xiaotong6666.uihelper.fluent.resolveFluentIcon
 
 private val FluentTopBarHeight = 64.dp
 private val FluentBottomBarHeight = 64.dp
 private val LocalFluentCoolNavigationMica = staticCompositionLocalOf { false }
+
+internal fun fluentMicaNavGradientStops(
+    colors: io.github.composefluent.Colors,
+    overlayAlpha: Float = 1f,
+): List<Color> {
+    val base = if (colors.darkMode) colors.background.mica.base else colors.background.acrylic.default
+    val accent = colors.fillAccent.default
+    val alphas = if (colors.darkMode) {
+        listOf(0.10f, 0.05f, 0.02f)
+    } else {
+        listOf(0.08f, 0.045f, 0.025f)
+    }
+    return alphas.map { tintAlpha ->
+        accent.copy(alpha = tintAlpha).compositeOver(base).copy(alpha = overlayAlpha)
+    }
+}
+
+private fun fluentMicaNavBrush(
+    colors: io.github.composefluent.Colors,
+    overlayAlpha: Float = 1f,
+): Brush = Brush.linearGradient(colors = fluentMicaNavGradientStops(colors, overlayAlpha))
 
 /**
  * Opts the wide Fluent navigation rail into the Gallery's cool backdrop preview.
@@ -175,8 +194,7 @@ internal fun FluentShellChrome(
     FluentContent {
         val colors = FluentTheme.colors
         val pageBg = remember(colors) { fluentMicaPageColor(colors) }
-        val chromeBg = remember(colors) { fluentChromeBarColor(colors) }
-        val subtleBorder = colors.stroke.card.default
+        val tabMicaBrush = remember(colors) { fluentMicaNavBrush(colors) }
         val activeItem = items.getOrNull(selectedIndex) ?: items.first()
         val safeTop = WindowInsets.systemBars.union(WindowInsets.displayCutout)
             .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
@@ -185,17 +203,7 @@ internal fun FluentShellChrome(
 
         if (useNavigationRail && !hideBottomBar) {
             val navState = rememberNavigationState(initialExpanded = false)
-            val chromeBackdrop = if (LocalFluentCoolNavigationMica.current) {
-                // The debug backdrop compares themed Accent Acrylic with normal Mica,
-                // without adding another backdrop-filter pass around NavigationView.
-                val accentBackdrop = colors.background.accentAcrylic.baseFallback
-                val coolBrush = remember(chromeBg, accentBackdrop) {
-                    Brush.linearGradient(listOf(accentBackdrop, chromeBg))
-                }
-                Modifier.background(coolBrush)
-            } else {
-                Modifier.background(chromeBg)
-            }
+            val chromeBackdrop = Modifier.background(tabMicaBrush)
             NavigationView(
                 modifier = modifier
                     .fillMaxSize()
@@ -282,16 +290,19 @@ internal fun FluentShellChrome(
                 }
 
                 if (!hideBottomBar) {
+                    val bottomBarBrush = remember(colors) { fluentMicaNavBrush(colors, overlayAlpha = 0.92f) }
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
                             .materialOverlay(MaterialDefaults.acrylicDefault())
-                            .background(colors.background.layerOnAcrylic.default),
+                            .background(bottomBarBrush),
                     ) {
-                        HorizontalDivider(
-                            thickness = 1.dp,
-                            color = colors.stroke.divider.default,
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(colors.stroke.divider.default),
                         )
                         FluentBottomNavigationBar(
                             items = items,

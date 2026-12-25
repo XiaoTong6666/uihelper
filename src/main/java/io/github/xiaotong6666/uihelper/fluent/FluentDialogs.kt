@@ -38,7 +38,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -64,6 +63,7 @@ import io.github.composefluent.component.Button
 import io.github.composefluent.component.ExpanderItemSeparator
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.RadioButton
+import io.github.composefluent.component.Text
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
 import io.github.xiaotong6666.uihelper.dialog.ConfirmDialogMessageContent
@@ -107,7 +107,7 @@ fun FluentContentDialogShell(
                     .widthIn(max = maxWidth)
                     .fillMaxWidth()
                     .heightIn(max = maxHeight),
-                shape = RoundedCornerShape(8.dp),
+                shape = FluentTheme.shapes.overlay,
                 color = bodyBg,
                 border = BorderStroke(1.dp, colors.stroke.surface.flyout),
                 elevation = 24.dp,
@@ -512,7 +512,7 @@ internal fun FluentRadioSelectionDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 44.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(FluentTheme.shapes.control)
                         .selectable(
                             selected = selected,
                             role = Role.RadioButton,

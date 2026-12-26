@@ -51,10 +51,21 @@ internal fun resolveFluentColors(darkTheme: Boolean, accentColor: Color): Colors
 }
 
 /**
- * Uses compose-fluent-ui's built-in Mica base fallback token (`background.mica.baseFallback`)
- * so cards (`background.card.default`) lift naturally off the page canvas in both light and dark modes.
+ * Resolves the Fluent page canvas color from compose-fluent-ui native tokens.
+ * By default returns `background.mica.baseFallback` (`#F3F3F3` / `#202020`). When [coolMicaSurface]
+ * is enabled, blends a subtle Windows accent mist over native surface tokens for a cool-Mica look
+ * (`~#E5EFF7` / `#F7FAFD` light, `~#1E2126` / `#292C31` dark) without hardcoded hex values.
  */
-internal fun fluentMicaPageColor(fluent: Colors): Color = fluent.background.mica.baseFallback
+internal fun fluentMicaPageColor(
+    fluent: Colors,
+    coolMicaSurface: Boolean = false,
+): Color {
+    if (!coolMicaSurface) return fluent.background.mica.baseFallback
+    val base = if (fluent.darkMode) fluent.background.mica.baseFallback else fluent.background.acrylic.default
+    val tint = if (fluent.darkMode) fluent.shades.dark2 else fluent.fillAccent.default
+    val tintAlpha = if (fluent.darkMode) 0.05f else 0.09f
+    return tint.copy(alpha = tintAlpha).compositeOver(base)
+}
 
 internal fun fluentMaterialShapes(): Shapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
@@ -89,8 +100,9 @@ internal fun fluentMaterialTypography(): Typography = Typography(
 internal fun fluentToMaterialColorScheme(
     fluent: Colors,
     baseScheme: ColorScheme,
+    coolMicaSurface: Boolean = false,
 ): ColorScheme {
-    val micaPage = fluentMicaPageColor(fluent)
+    val micaPage = fluentMicaPageColor(fluent, coolMicaSurface)
     val cardSurface = fluent.background.card.default.compositeOver(micaPage)
     val insetSurface = fluent.background.card.secondary.compositeOver(micaPage)
     val highestSurface = fluent.background.solid.tertiary

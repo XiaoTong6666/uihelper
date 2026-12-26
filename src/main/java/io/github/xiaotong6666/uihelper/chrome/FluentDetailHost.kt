@@ -77,6 +77,7 @@ import io.github.xiaotong6666.uihelper.R
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.fluent.fluentMicaPageColor
+import io.github.xiaotong6666.uihelper.mode.LocalFluentConfig
 import io.github.xiaotong6666.uihelper.popup.PopupMenuGroup
 import io.github.xiaotong6666.uihelper.popup.PopupMenuIconButton
 import io.github.composefluent.icons.Icons as FluentIcons
@@ -98,7 +99,8 @@ internal fun DetailPageHostFluent(
 ) {
     FluentContent {
         val colors = FluentTheme.colors
-        val pageBg = remember(colors) { fluentMicaPageColor(colors) }
+        val coolMicaSurface = LocalFluentConfig.current.coolMicaSurface
+        val pageBg = remember(colors, coolMicaSurface) { fluentMicaPageColor(colors, coolMicaSurface) }
         val insets = contentWindowInsets ?: WindowInsets.systemBars.union(WindowInsets.displayCutout)
         val safeTop = insets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
         val safeBottom = insets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)

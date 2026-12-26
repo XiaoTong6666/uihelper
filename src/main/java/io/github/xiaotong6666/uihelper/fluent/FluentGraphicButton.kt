@@ -7,7 +7,6 @@
 package io.github.xiaotong6666.uihelper.fluent
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -21,6 +20,7 @@ import io.github.composefluent.component.Button
 import io.github.composefluent.component.ButtonColor
 import io.github.composefluent.component.ButtonDefaults
 import io.github.composefluent.component.Icon
+import io.github.composefluent.component.Text
 
 /** Standard Fluent icon-only toolbar button tinted with the active Windows accent blue. */
 @Composable

@@ -50,4 +50,16 @@ class ClampedBelowPopupPositionProviderTest {
         assertEquals(80, pos.x)
         assertEquals(512, pos.y)
     }
+
+    @Test
+    fun clampsLeftEdgeAndHandlesOversizedPopupGracefully() {
+        val leftAnchor = IntRect(left = 0, top = 100, right = 100, bottom = 140)
+        val pos = provider.calculatePosition(leftAnchor, windowSize, LayoutDirection.Ltr, popupSize)
+        assertEquals(24, pos.x)
+
+        val hugePopup = IntSize(width = 2000, height = 3000)
+        val clamped = provider.calculatePosition(leftAnchor, windowSize, LayoutDirection.Ltr, hugePopup)
+        assertEquals(24, clamped.x)
+        assertEquals(120, clamped.y)
+    }
 }

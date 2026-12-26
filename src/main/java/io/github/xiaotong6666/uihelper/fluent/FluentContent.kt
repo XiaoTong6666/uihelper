@@ -56,8 +56,6 @@ internal fun resolveFluentColors(darkTheme: Boolean, accentColor: Color): Colors
  */
 internal fun fluentMicaPageColor(fluent: Colors): Color = fluent.background.mica.baseFallback
 
-internal fun fluentChromeBarColor(fluent: Colors): Color = fluent.background.mica.baseFallback
-
 internal fun fluentMaterialShapes(): Shapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(4.dp),

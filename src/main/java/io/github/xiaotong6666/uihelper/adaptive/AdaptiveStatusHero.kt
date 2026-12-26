@@ -57,10 +57,10 @@ import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import io.github.composefluent.icons.Icons as FluentIcons
-import io.github.composefluent.icons.filled.Info as FluentInfoFilled
-import io.github.composefluent.icons.filled.ShieldCheckmark as FluentShieldCheckmarkFilled
-import io.github.composefluent.icons.filled.ShieldDismiss as FluentShieldDismissFilled
-import io.github.composefluent.icons.filled.Warning as FluentWarningFilled
+import io.github.composefluent.icons.regular.Info as FluentInfoRegular
+import io.github.composefluent.icons.regular.ShieldCheckmark as FluentShieldCheckmarkRegular
+import io.github.composefluent.icons.regular.ShieldError as FluentShieldErrorRegular
+import io.github.composefluent.icons.regular.Warning as FluentWarningRegular
 
 enum class StatusHeroTone {
     Danger,
@@ -189,20 +189,25 @@ fun AdaptiveStatusHeroCard(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(32.dp)
+                                    .size(40.dp)
                                     .background(
-                                        color = infoBarColors.iconColor,
-                                        shape = RoundedCornerShape(FluentTheme.cornerRadius.control),
+                                        color = infoBarColors.iconColor.copy(alpha = 0.12f),
+                                        shape = RoundedCornerShape(12.dp),
                                     ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 val heroGlyph = when (tone) {
-                                    StatusHeroTone.Success -> FluentIcons.Filled.FluentShieldCheckmarkFilled
-                                    StatusHeroTone.Warning -> FluentIcons.Filled.FluentWarningFilled
-                                    StatusHeroTone.Danger -> FluentIcons.Filled.FluentShieldDismissFilled
-                                    StatusHeroTone.Neutral -> FluentIcons.Filled.FluentInfoFilled
+                                    StatusHeroTone.Success -> FluentIcons.Regular.FluentShieldCheckmarkRegular
+                                    StatusHeroTone.Warning -> FluentIcons.Regular.FluentWarningRegular
+                                    StatusHeroTone.Danger -> FluentIcons.Regular.FluentShieldErrorRegular
+                                    StatusHeroTone.Neutral -> FluentIcons.Regular.FluentInfoRegular
                                 }
-                                Icon(heroGlyph, null, Modifier.size(18.dp), tint = colors.text.onAccent.primary)
+                                io.github.composefluent.component.Icon(
+                                    imageVector = heroGlyph,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp),
+                                    tint = infoBarColors.iconColor,
+                                )
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 WrapSafeText(

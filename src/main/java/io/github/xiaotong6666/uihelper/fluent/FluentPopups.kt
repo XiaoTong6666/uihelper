@@ -18,10 +18,12 @@
 
 package io.github.xiaotong6666.uihelper.fluent
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,18 +43,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -71,6 +68,7 @@ import io.github.composefluent.animation.FluentDuration
 import io.github.composefluent.animation.FluentEasing
 import io.github.composefluent.background.BackgroundSizing
 import io.github.composefluent.background.Layer
+import io.github.composefluent.component.Text
 import io.github.xiaotong6666.uihelper.popup.PopupMenuGroup
 import io.github.xiaotong6666.uihelper.popup.PopupMenuItem
 
@@ -87,7 +85,6 @@ internal fun FluentPopupMenu(
 
     val density = LocalDensity.current
     val statusBarTopPx = WindowInsets.statusBars.getTop(density)
-    val slideOffsetPx = with(density) { 10.dp.toPx() }
     val positionProvider = remember(density, statusBarTopPx) {
         with(density) {
             ClampedBelowPopupPositionProvider(
@@ -98,37 +95,6 @@ internal fun FluentPopupMenu(
             )
         }
     }
-    val transition = updateTransition(expandedState, label = "FluentPopupMenuTransition")
-    val alpha by transition.animateFloat(
-        transitionSpec = {
-            if (false isTransitioningTo true) {
-                tween(durationMillis = FluentDuration.MediumDuration, easing = FluentEasing.FastInvokeEasing)
-            } else {
-                tween(durationMillis = FluentDuration.ShortDuration, easing = FluentEasing.FastDismissEasing)
-            }
-        },
-        label = "FluentPopupMenuAlpha",
-    ) { isExpanded -> if (isExpanded) 1f else 0f }
-    val scale by transition.animateFloat(
-        transitionSpec = {
-            if (false isTransitioningTo true) {
-                tween(durationMillis = FluentDuration.MediumDuration, easing = FluentEasing.FastInvokeEasing)
-            } else {
-                tween(durationMillis = FluentDuration.ShortDuration, easing = FluentEasing.FastDismissEasing)
-            }
-        },
-        label = "FluentPopupMenuScale",
-    ) { isExpanded -> if (isExpanded) 1f else 0.94f }
-    val translationY by transition.animateFloat(
-        transitionSpec = {
-            if (false isTransitioningTo true) {
-                tween(durationMillis = FluentDuration.MediumDuration, easing = FluentEasing.FastInvokeEasing)
-            } else {
-                tween(durationMillis = FluentDuration.ShortDuration, easing = FluentEasing.FastDismissEasing)
-            }
-        },
-        label = "FluentPopupMenuOffset",
-    ) { isExpanded -> if (isExpanded) 0f else -slideOffsetPx }
 
     Popup(
         popupPositionProvider = positionProvider,
@@ -143,42 +109,49 @@ internal fun FluentPopupMenu(
         FluentContent {
             val colors = FluentTheme.colors
             val surfaceBg = colors.background.acrylic.default.compositeOver(colors.background.solid.base)
-            Layer(
-                modifier = Modifier
-                    .graphicsLayer {
-                        this.alpha = alpha
-                        scaleX = scale
-                        scaleY = scale
-                        this.translationY = translationY
-                        transformOrigin = TransformOrigin(0.5f, 0f)
-                    }
-                    .width(IntrinsicSize.Max)
-                    .widthIn(min = 156.dp, max = 260.dp),
-                shape = RoundedCornerShape(8.dp),
-                color = surfaceBg,
-                border = BorderStroke(1.dp, colors.stroke.surface.flyout),
-                elevation = 8.dp,
-                backgroundSizing = BackgroundSizing.InnerBorderEdge,
+            AnimatedVisibility(
+                visibleState = expandedState,
+                enter = fadeIn(
+                    tween(FluentDuration.ShortDuration, easing = FluentEasing.FastInvokeEasing),
+                ) + slideInVertically(
+                    tween(FluentDuration.ShortDuration, easing = FluentEasing.FastInvokeEasing),
+                ),
+                exit = fadeOut(
+                    tween(FluentDuration.ShortDuration, easing = FluentEasing.FastDismissEasing),
+                ),
             ) {
-                Column(
+                Layer(
                     modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                        .width(IntrinsicSize.Max)
+                        .widthIn(min = 156.dp, max = 260.dp),
+                    shape = FluentTheme.shapes.overlay,
+                    color = surfaceBg,
+                    border = BorderStroke(1.dp, colors.stroke.surface.flyout),
+                    elevation = 8.dp,
+                    backgroundSizing = BackgroundSizing.InnerBorderEdge,
                 ) {
-                    nonEmpty.forEachIndexed { groupIndex, group ->
-                        if (groupIndex > 0) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(vertical = 3.dp),
-                                thickness = 1.dp,
-                                color = colors.stroke.divider.default,
-                            )
-                        }
-                        group.items.forEach { item ->
-                            FluentPopupMenuItemRow(
-                                item = item,
-                                onDismissRequest = onDismissRequest,
-                            )
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        nonEmpty.forEachIndexed { groupIndex, group ->
+                            if (groupIndex > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 3.dp)
+                                        .height(1.dp)
+                                        .background(colors.stroke.divider.default),
+                                )
+                            }
+                            group.items.forEach { item ->
+                                FluentPopupMenuItemRow(
+                                    item = item,
+                                    onDismissRequest = onDismissRequest,
+                                )
+                            }
                         }
                     }
                 }
@@ -198,7 +171,7 @@ private fun FluentPopupMenuItemRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp)
-            .clip(RoundedCornerShape(4.dp))
+            .clip(FluentTheme.shapes.control)
             .background(rowBg)
             .semantics { selected = item.selected }
             .clickable(role = Role.Button) {

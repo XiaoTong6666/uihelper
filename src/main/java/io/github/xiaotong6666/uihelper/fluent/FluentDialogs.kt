@@ -246,7 +246,7 @@ internal fun FluentDetailsDialog(
         ) {
             Layer(
                 modifier = Modifier.size(36.dp),
-                shape = RoundedCornerShape(6.dp),
+                shape = FluentTheme.shapes.control,
                 color = colors.subtleFill.secondary,
                 border = BorderStroke(0.5.dp, colors.stroke.card.default),
                 backgroundSizing = BackgroundSizing.InnerBorderEdge,
@@ -353,7 +353,7 @@ internal fun FluentUpdatePromptDialog(
             if (metadata.isNotEmpty()) {
                 FluentCardLayer(
                     modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 6.dp,
+                    cornerRadius = FluentTheme.cornerRadius.control,
                     color = colors.subtleFill.secondary,
                 ) {
                     Column(

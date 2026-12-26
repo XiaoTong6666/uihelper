@@ -277,7 +277,7 @@ internal fun FluentInsetTextPanel(
         val colors = FluentTheme.colors
         Layer(
             modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(6.dp),
+            shape = FluentTheme.shapes.control,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             border = null,
             backgroundSizing = BackgroundSizing.InnerBorderEdge,

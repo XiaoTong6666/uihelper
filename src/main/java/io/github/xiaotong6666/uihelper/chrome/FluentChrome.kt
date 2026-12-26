@@ -203,7 +203,11 @@ internal fun FluentShellChrome(
 
         if (useNavigationRail && !hideBottomBar) {
             val navState = rememberNavigationState(initialExpanded = false)
-            val chromeBackdrop = Modifier.background(tabMicaBrush)
+            val chromeBackdrop = if (LocalFluentCoolNavigationMica.current) {
+                Modifier.background(tabMicaBrush)
+            } else {
+                Modifier.background(pageBg)
+            }
             NavigationView(
                 modifier = modifier
                     .fillMaxSize()

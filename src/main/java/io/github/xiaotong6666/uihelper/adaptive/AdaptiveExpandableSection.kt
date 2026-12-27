@@ -286,9 +286,7 @@ fun AdaptiveExpandableSection(
                             ) + fadeOut(animationSpec = tween(durationMillis = 110)),
                         ) {
                             Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
                                 ExpanderItemSeparator()
                                 Column(

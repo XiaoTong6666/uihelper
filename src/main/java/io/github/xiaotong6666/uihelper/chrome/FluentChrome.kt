@@ -80,6 +80,7 @@ import io.github.composefluent.component.rememberNavigationState
 import io.github.xiaotong6666.uihelper.fluent.FluentContent
 import io.github.xiaotong6666.uihelper.fluent.fluentMicaPageColor
 import io.github.xiaotong6666.uihelper.fluent.resolveFluentIcon
+import io.github.xiaotong6666.uihelper.mode.LocalFluentConfig
 
 private val FluentTopBarHeight = 64.dp
 private val FluentBottomBarHeight = 64.dp
@@ -131,7 +132,8 @@ fun FluentPageScaffold(
 ) {
     FluentContent {
         val colors = FluentTheme.colors
-        val pageBg = remember(colors) { fluentMicaPageColor(colors) }
+        val coolMicaSurface = LocalFluentConfig.current.coolMicaSurface
+        val pageBg = remember(colors, coolMicaSurface) { fluentMicaPageColor(colors, coolMicaSurface) }
         val systemInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
         val safeTop = systemInsets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
         val safeBottom = systemInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
@@ -193,7 +195,8 @@ internal fun FluentShellChrome(
 ) {
     FluentContent {
         val colors = FluentTheme.colors
-        val pageBg = remember(colors) { fluentMicaPageColor(colors) }
+        val coolMicaSurface = LocalFluentConfig.current.coolMicaSurface
+        val pageBg = remember(colors, coolMicaSurface) { fluentMicaPageColor(colors, coolMicaSurface) }
         val tabMicaBrush = remember(colors) { fluentMicaNavBrush(colors) }
         val activeItem = items.getOrNull(selectedIndex) ?: items.first()
         val safeTop = WindowInsets.systemBars.union(WindowInsets.displayCutout)
@@ -203,7 +206,7 @@ internal fun FluentShellChrome(
 
         if (useNavigationRail && !hideBottomBar) {
             val navState = rememberNavigationState(initialExpanded = false)
-            val chromeBackdrop = if (LocalFluentCoolNavigationMica.current) {
+            val chromeBackdrop = if (LocalFluentCoolNavigationMica.current || coolMicaSurface) {
                 Modifier.background(tabMicaBrush)
             } else {
                 Modifier.background(pageBg)
@@ -294,13 +297,18 @@ internal fun FluentShellChrome(
                 }
 
                 if (!hideBottomBar) {
-                    val bottomBarBrush = remember(colors) { fluentMicaNavBrush(colors, overlayAlpha = 0.92f) }
+                    val bottomBarBackground = if (LocalFluentCoolNavigationMica.current || coolMicaSurface) {
+                        val bottomBarBrush = remember(colors) { fluentMicaNavBrush(colors, overlayAlpha = 0.92f) }
+                        Modifier.background(bottomBarBrush)
+                    } else {
+                        Modifier.background(colors.background.layerOnAcrylic.default)
+                    }
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
                             .materialOverlay(MaterialDefaults.acrylicDefault())
-                            .background(bottomBarBrush),
+                            .then(bottomBarBackground),
                     ) {
                         Box(
                             modifier = Modifier

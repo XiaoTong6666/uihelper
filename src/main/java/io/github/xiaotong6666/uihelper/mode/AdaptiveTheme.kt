@@ -130,10 +130,11 @@ fun AdaptiveTheme(
     val scheme = materialColorScheme ?: when {
         glass -> remember(darkTheme) { glasmioColorScheme(darkTheme) }
 
-        fluent -> remember(fluentColors, darkTheme) {
+        fluent -> remember(fluentColors, darkTheme, fluentConfig.coolMicaSurface) {
             fluentToMaterialColorScheme(
                 fluent = requireNotNull(fluentColors),
                 baseScheme = if (darkTheme) darkColorScheme() else lightColorScheme(),
+                coolMicaSurface = fluentConfig.coolMicaSurface,
             )
         }
 
@@ -245,12 +246,17 @@ fun materialCompatibilityColorSchemeFromFluent(
     baseScheme: ColorScheme,
     darkTheme: Boolean,
     accentColor: Color = LocalFluentConfig.current.accentColor,
+    coolMicaSurface: Boolean = LocalFluentConfig.current.coolMicaSurface,
 ): ColorScheme {
     val fluent = remember(darkTheme, accentColor) {
         resolveFluentColors(darkTheme = darkTheme, accentColor = accentColor)
     }
-    return remember(fluent, baseScheme) {
-        fluentToMaterialColorScheme(fluent = fluent, baseScheme = baseScheme)
+    return remember(fluent, baseScheme, coolMicaSurface) {
+        fluentToMaterialColorScheme(
+            fluent = fluent,
+            baseScheme = baseScheme,
+            coolMicaSurface = coolMicaSurface,
+        )
     }
 }
 
